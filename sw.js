@@ -1,7 +1,7 @@
 /* Service worker : fait fonctionner l'application sans réseau.
    POUR PUBLIER UNE MISE À JOUR : modifier index.html, puis CHANGER le numéro ci-dessous (v1 -> v2...). */
-var V = "aai-rapport-v3";
-var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "apple-touch-icon.png"];
+var V = "aai-rapport-v15";
+var FILES = ["./", "index.html", "css/styles.css", "css/theme-pro.css", "css/accueil.css", "img/peugeot-expert.png", "img/roue-av.png", "img/roue-ar.png", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "apple-touch-icon.png", "js/vendor/jszip.min.js", "js/donnees/ressources.js", "js/apercu/outils-pagination.js", "js/editeur/photos-legendes.js", "js/export/word-base.js", "js/donnees/rapport-mesure.js", "js/apercu/rapport.js", "js/editeur/formulaire.js", "js/export/word-rapport.js", "js/donnees/rapport-intervention.js", "js/editeur/intervention.js", "js/app/ambiance-mode.js", "js/export/word-import.js", "js/app/accueil.js", "js/app/sauvegarde-demarrage.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

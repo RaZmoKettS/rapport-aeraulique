@@ -1,0 +1,62 @@
+/* ==========================================================================
+   PAGE D'ACCUEIL (choix du type de rapport) + bandeau « Type de rapport »
+   Apparence seulement : aucun lien avec les pages A4 ni avec l'export Word.
+   ========================================================================== */
+
+/* on n'affiche que l'accueil, ou que l'éditeur */
+#home{display:none;flex:1;min-height:0;overflow:auto}
+body[data-page="home"] #home{display:block}
+body[data-page="home"] main,
+body[data-page="home"] nav.tabs,
+body[data-page="home"] #bun,body[data-page="home"] #bre,
+body[data-page="home"] #bhome,
+body[data-page="home"] [data-act="newrep"],
+body[data-page="home"] [data-act="export"]{display:none!important}
+body[data-page="home"] header.top h1::after{display:none}
+
+.hm-in{max-width:1000px;margin:0 auto;padding:clamp(22px,5vw,54px) clamp(16px,4vw,28px) 48px}
+.hm-t{margin:0 0 6px;font-size:clamp(22px,4.2vw,32px);letter-spacing:-.02em;color:var(--ink,#0f1b2d)}
+.hm-s{margin:0 0 clamp(18px,3vw,30px);color:var(--muted,#6b7a8c);font-size:15px;line-height:1.5}
+.hm-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,24px)}
+@media (max-width:719px){.hm-grid{grid-template-columns:1fr}}
+
+.hm-card{
+  --a:#159D4E;--a2:#0c6b34;--ac:21 157 78;
+  display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:#fff;
+  border:1px solid var(--line,#e1e9f2);box-shadow:var(--sh2,0 12px 32px rgba(16,42,67,.12));
+  transition:transform .35s var(--ease,ease),box-shadow .35s var(--ease,ease);
+}
+.hm-card.hm-mesure{--a:#159DD9;--a2:#0b7fb4;--ac:21 157 217}
+.hm-card:hover{transform:translateY(-4px);box-shadow:0 4px 8px rgba(16,42,67,.08),0 22px 48px rgb(var(--ac) / .28)}
+
+#home button.hm-go{
+  display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;min-height:0;
+  padding:clamp(20px,3.4vw,30px) clamp(18px,3vw,28px) clamp(18px,3vw,26px);margin:0;border:0;border-radius:0;
+  background:linear-gradient(150deg,var(--a2) 0%,var(--a) 72%);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:none;
+}
+#home button.hm-go:hover{background:linear-gradient(150deg,var(--a2) 0%,var(--a) 72%);box-shadow:none;filter:brightness(1.05)}
+#home button.hm-go:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.hm-ic{width:92px;height:78px;margin-bottom:8px}
+#home .mfx-svg{width:100%;max-width:none;height:100%}
+.hm-go b{font-size:clamp(19px,3vw,23px);font-weight:700;letter-spacing:-.01em}
+.hm-go small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.88}
+.hm-go em{font-style:normal;font-size:14px;line-height:1.45;opacity:.92;margin-top:6px;max-width:34ch}
+.hm-cta{margin-top:16px;padding:9px 18px;border-radius:999px;background:#fff;color:var(--a2);font-weight:700;font-size:14px;transition:transform .3s var(--ease,ease)}
+.hm-card:hover .hm-cta{transform:translateX(5px)}
+
+.hm-draft{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:10px 16px;background:#fff;font-size:13px;color:var(--muted,#6b7a8c)}
+.hm-dr{display:flex;flex-direction:column;min-width:0}
+.hm-dr b{color:var(--ink,#0f1b2d);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-dr small{font-size:12px}
+.hm-none{opacity:.8}
+#home button.hm-new{flex:none;min-height:0;padding:7px 14px;border-radius:999px;background:transparent;color:var(--a2);border:1px solid var(--line,#e1e9f2);box-shadow:none;font-size:12px;font-weight:600}
+#home button.hm-new:hover{background:rgb(var(--ac) / .08);border-color:var(--a);box-shadow:none}
+
+/* bandeau « Type de rapport » en haut de l'éditeur */
+.typebar-row{align-items:center;justify-content:flex-start;gap:14px;flex-wrap:nowrap}
+.typebar-row .tb-back{flex:none;white-space:nowrap}
+.tb-cur{min-width:0;line-height:1.25}
+.tb-cur b{display:block;font-size:15px;color:var(--ink,#0f1b2d)}
+.tb-cur small{color:var(--muted,#6b7a8c);font-size:12px}
+
+@media (prefers-reduced-motion:reduce){.hm-card,.hm-cta{transition:none}.hm-card:hover{transform:none}}

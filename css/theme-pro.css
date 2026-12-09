@@ -1,0 +1,332 @@
+/* ==========================================================================
+   THEME PRO — habillage de l'application uniquement.
+   Ne touche PAS aux pages A4 (.sheet, #measure) ni à l'export Word :
+   le .docx est généré par js/export/* et reste identique.
+   Chargé après styles.css : pour revenir à l'ancien style, retirer la ligne
+   <link> de theme-pro.css dans index.html.
+   ========================================================================== */
+:root{
+  --ink:#0f1b2d;          /* titres */
+  --text:#2b3a4a;         /* texte courant */
+  --muted:#6b7a8c;        /* libellés secondaires */
+  --line:#e1e9f2;         /* filets, bordures */
+  --canvas:#eef4fb;       /* fond de l'appli */
+  --card:#ffffff;
+  --blue:#159DD9;         /* accent : bleu AAI (mesure) */
+  --acc:21 157 217;       /* même couleur en R V B, pour les ombres */
+  --blue-d:#0f7fb3;
+  --blue-soft:#e6f4fb;
+  --night:#0d1219;        /* bloc sombre */
+  --green:#159D4E;
+  --red:#d64545;
+  --r:14px;
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --sh1:0 1px 2px rgba(16,42,67,.06),0 4px 14px rgba(16,42,67,.06);
+  --sh2:0 2px 4px rgba(16,42,67,.06),0 12px 32px rgba(16,42,67,.12);
+  --font:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);color:var(--text);
+  background:
+    radial-gradient(circle at 1px 1px,rgb(var(--acc) / .16) 1.4px,transparent 1.6px) 0 0/22px 22px,
+    var(--canvas);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- En-tête : bloc sombre + filet bleu ---------- */
+header.top{
+  background:linear-gradient(120deg,#0b1017 0%,#111b27 100%);
+  position:relative;z-index:30;
+  box-shadow:0 1px 0 rgba(255,255,255,.04),0 8px 24px rgba(8,16,26,.18);
+}
+header.top::after{
+  content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;
+  background:linear-gradient(90deg,var(--blue) 0,var(--blue) 90px,rgb(var(--acc) / .0) 60%);
+}
+header.top h1{font-size:15px;font-weight:600;letter-spacing:.01em}
+header.top .brand img{border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#sv{color:#9fb3c8;font-size:12px;transition:color .3s}
+#sv.err{color:#ffb3aa}
+header.top button.sec{background:rgba(255,255,255,.09);color:#e8f0f8;border:1px solid rgba(255,255,255,.12)}
+header.top button.sec:hover:not(:disabled){background:rgba(255,255,255,.17)}
+header.top button.exp{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgb(var(--acc) / .35)}
+header.top button.exp:hover{background:#1aa8e8}
+
+/* ---------- Boutons ---------- */
+button{
+  border-radius:10px;font-weight:600;letter-spacing:.005em;
+  transition:background-color .2s var(--ease),transform .2s var(--ease),box-shadow .25s var(--ease),opacity .2s,color .2s;
+}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0) scale(.98);transition-duration:.08s}
+#editor button:not(.sec):not(.del):not(.exp):not(.seg){background:var(--blue);box-shadow:0 2px 8px rgb(var(--acc) / .28)}
+#editor button:not(.sec):not(.del):not(.exp):not(.seg):hover{background:#1aa8e8;box-shadow:0 6px 16px rgb(var(--acc) / .35)}
+button.sec{background:#e9f0f7;color:var(--ink)}
+#editor button.sec:hover:not(:disabled){background:#dce8f3}
+button.del{background:#fdeceb;color:var(--red)}
+button.del:hover:not(:disabled){background:var(--red);color:#fff}
+button.exp{background:var(--blue);box-shadow:0 4px 14px rgb(var(--acc) / .3)}
+label.fbtn{background:var(--blue-soft);color:var(--blue-d);font-weight:600;border-radius:10px;transition:background-color .2s var(--ease),transform .2s var(--ease)}
+label.fbtn:hover{background:#d3ecf8;transform:translateY(-1px)}
+button:focus-visible,label.fbtn:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* ---------- Onglets mobile : indicateur qui glisse ---------- */
+@media (max-width:899px){
+  .tabs{position:relative;background:#0f1822;padding:0 6px}
+  .tabs button{background:transparent!important;box-shadow:none!important;color:#8ea4ba;border-bottom:0!important;font-weight:600;transition:color .3s var(--ease)}
+  .tabs button:hover{transform:none}
+  body[data-tab="form"] .tabs button[data-tab="form"],
+  body[data-tab="prev"] .tabs button[data-tab="prev"]{color:#fff}
+  .tabs::after{
+    content:"";position:absolute;bottom:0;left:6px;width:calc(50% - 6px);height:3px;border-radius:3px 3px 0 0;
+    background:var(--blue);transition:transform .38s var(--ease);
+  }
+  body[data-tab="prev"] .tabs::after{transform:translateX(100%)}
+  /* fondu à chaque changement d'onglet */
+  body[data-tab="form"] #editor,body[data-tab="prev"] #preview{animation:tabIn .4s var(--ease)}
+}
+@keyframes tabIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- Zone de saisie : cartes blanches sur fond clair ---------- */
+#editor{
+  background:transparent;border-right:0;
+  scrollbar-width:thin;scrollbar-color:#c3d2e2 transparent;
+}
+#editor::-webkit-scrollbar,#preview::-webkit-scrollbar{width:10px;height:10px}
+#editor::-webkit-scrollbar-thumb,#preview::-webkit-scrollbar-thumb{background:#c3d2e2;border-radius:10px;border:2px solid transparent;background-clip:content-box}
+#editor::-webkit-scrollbar-thumb:hover,#preview::-webkit-scrollbar-thumb:hover{background:#9fb6cd;background-clip:content-box;border:2px solid transparent}
+
+#editor fieldset{
+  border:0;border-radius:var(--r);background:var(--card);
+  box-shadow:var(--sh1);padding:0 18px 18px;margin:0 0 22px;
+  transition:box-shadow .3s var(--ease),transform .3s var(--ease);
+}
+#editor fieldset:hover{box-shadow:var(--sh2)}
+/* le titre de partie : texte net + court filet bleu, comme sur la maquette */
+#editor legend{
+  float:left;width:100%;background:none;color:var(--ink);border-radius:0;
+  padding:18px 0 0;margin:0 0 16px;font-size:16px;font-weight:700;letter-spacing:-.005em;position:relative;
+}
+#editor legend::after{content:"";display:block;width:44px;height:2px;background:var(--blue);margin-top:10px;border-radius:2px}
+#editor legend+*{clear:both}
+/* sélecteur « Type de rapport » collé en haut : léger flou, reste lisible */
+#editor>fieldset:first-of-type{background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sh2)}
+
+#editor .card{
+  background:#f7fafd;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;
+  transition:border-color .25s,background-color .25s,box-shadow .3s var(--ease);
+}
+#editor .card:hover{background:#fff;box-shadow:0 4px 16px rgba(16,42,67,.07)}
+.pt{border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 2px rgba(16,42,67,.04);transition:box-shadow .3s var(--ease),border-color .25s}
+.pt:hover{border-color:#cfe0ee;box-shadow:0 6px 18px rgba(16,42,67,.08)}
+.pt .ph,.pg .l,.mh b,.mh .ar,.pg3 .c,.sub{color:var(--ink)}
+.sub{border-bottom:1px solid var(--line);padding-bottom:6px;font-size:13px;letter-spacing:.02em;text-transform:uppercase;position:relative}
+.sub::after{content:"";position:absolute;left:0;bottom:-1px;width:36px;height:2px;background:var(--blue)}
+.mh .ar{transition:transform .3s var(--ease);display:inline-block}
+.mh .bd{border-radius:999px;background:#eaf1f8}
+.mh .bd.full{background:#dff3e8;color:#12803f}
+.mh .bd.ko{background:#fbe3e0;color:var(--red)}
+
+/* ---------- Champs ---------- */
+label{color:var(--muted);font-weight:500;letter-spacing:.01em}
+input[type=text],input[type=date],input[type=number],textarea,select{
+  background:#fbfdff;border:1px solid #d3deea;border-radius:10px;color:var(--ink);
+  transition:border-color .2s,box-shadow .25s var(--ease),background-color .2s;
+}
+input[type=text]:hover,input[type=date]:hover,input[type=number]:hover,textarea:hover,select:hover{border-color:#b6c8da}
+input[type=text]:focus,input[type=date]:focus,input[type=number]:focus,textarea:focus,select:focus{
+  outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgb(var(--acc) / .15);
+}
+input[type=checkbox]{accent-color:var(--blue)}
+.hint{color:var(--muted)}
+.note{border-radius:10px;border-left-width:3px}
+
+/* ---------- Boutons de choix conforme / non conforme / sans objet ---------- */
+.seg{border-width:1.5px;border-radius:12px;background:#f1f6fb;border-color:#d3deea;color:var(--text);transition:background-color .25s var(--ease),border-color .25s var(--ease),color .2s,transform .2s var(--ease),box-shadow .25s}
+.seg.on{background:var(--green);border-color:var(--green);box-shadow:0 4px 12px rgba(21,157,78,.28)}
+.seg.on.no{background:var(--red);border-color:var(--red);box-shadow:0 4px 12px rgba(214,69,69,.28)}
+.seg.on.na{background:#7b8794;border-color:#7b8794;box-shadow:none}
+
+/* ---------- Photos / légendes ---------- */
+.annw img{border-radius:12px;box-shadow:var(--sh1)}
+.annw.on{outline:3px solid var(--blue);outline-offset:2px;border-radius:12px}
+.mkh{background:var(--blue);box-shadow:0 2px 10px rgb(var(--acc) / .55)}
+
+/* ---------- Séparateur / aperçu ---------- */
+#split{background:transparent;border:0;width:12px}
+#split::after{width:4px;height:48px;left:4px;background:var(--blue);opacity:.35;transition:opacity .25s,height .3s var(--ease)}
+#split:hover::after,#split.on::after{opacity:1;height:72px}
+#preview{scrollbar-width:thin;scrollbar-color:#c3d2e2 transparent}
+.sheet{box-shadow:0 2px 6px rgba(16,42,67,.1),0 18px 40px rgba(16,42,67,.14)}
+
+/* ---------- Toast, export, écran de démarrage ---------- */
+#toast{
+  background:var(--night);border-radius:12px;box-shadow:var(--sh2);font-weight:500;
+  transform:translate(-50%,14px);transition:opacity .3s var(--ease),transform .35s var(--ease);
+}
+#toast.on{transform:translate(-50%,0)}
+#xo{background:rgba(9,17,27,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .35s var(--ease)}
+.xbox{border-radius:22px;transition:transform .45s var(--ease)}
+.xt1{color:var(--ink)}
+.xbar i{background:linear-gradient(90deg,var(--blue),var(--green))}
+#splash{background:radial-gradient(circle at 1px 1px,rgb(var(--acc) / .15) 1.4px,transparent 1.6px) 0 0/22px 22px,#f4f9fd;transition:opacity .6s var(--ease)}
+
+/* ---------- Entrée en douceur au lancement (classe posée une seule fois par le JS) ---------- */
+body.intro header.top{animation:hdrIn .6s var(--ease) both}
+body.intro .tabs{animation:hdrIn .6s .08s var(--ease) both}
+body.intro #editor>fieldset{animation:cardIn .6s var(--ease) both}
+body.intro #editor>fieldset:nth-of-type(2){animation-delay:.07s}
+body.intro #editor>fieldset:nth-of-type(3){animation-delay:.14s}
+body.intro #editor>fieldset:nth-of-type(4){animation-delay:.21s}
+body.intro #editor>fieldset:nth-of-type(5){animation-delay:.28s}
+body.intro #editor>fieldset:nth-of-type(n+6){animation-delay:.35s}
+body.intro #preview{animation:fadeIn .8s .2s var(--ease) both}
+@keyframes hdrIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media (min-width:900px){
+  #editor{padding:22px 26px}
+  #editor fieldset{padding:0 22px 20px}
+}
+
+/* ==========================================================================
+   AMBIANCE PAR TYPE DE RAPPORT  (js/app/ambiance-mode.js)
+   mesure = bleu AAI · intervention = vert AAI
+   ========================================================================== */
+body{transition:background-color .6s}
+body[data-mode="interv"]{--blue:#159D4E;--blue-d:#0f7a3b;--blue-soft:#e3f5ea;--acc:21 157 78}
+header.top::after{transition:background .6s}
+header.top h1::after{
+  content:"Mesure";display:inline-block;margin-left:10px;padding:2px 10px;border-radius:999px;vertical-align:middle;
+  font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  background:rgb(var(--acc) / .18);color:#7fd4f5;border:1px solid rgb(var(--acc) / .35);
+}
+body[data-mode="interv"] header.top h1::after{content:"Intervention";color:#7fe0a5}
+/* boutons « type de rapport » / « cas » : couleur d'accent du mode (et plus le vert conforme) */
+.seg.on[data-act="mode"]{background:var(--blue);border-color:var(--blue);box-shadow:0 4px 14px rgb(var(--acc) / .35)}
+
+/* le bloc « Type de rapport » ne reste plus collé en haut (il mange l'écran, surtout en intervention) */
+#editor>fieldset:first-of-type{position:static!important;background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:var(--sh1)}
+#editor>fieldset{scroll-margin-top:70px}
+
+/* ---------- Barre de sections ---------- */
+#jump{
+  position:sticky;top:0;z-index:20;margin:0 0 16px;border-radius:14px;overflow:hidden;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:var(--sh2);
+}
+#jump .jr{display:flex;gap:6px;padding:8px 10px 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#jump .jr::-webkit-scrollbar{display:none}
+#editor #jump button{
+  flex:none;background:transparent;color:var(--muted);box-shadow:none;max-width:210px;overflow:hidden;text-overflow:ellipsis;border-radius:999px;
+  padding:6px 13px;font-size:13px;font-weight:600;white-space:nowrap;min-height:0;
+  transition:background-color .3s var(--ease),color .3s var(--ease),transform .2s var(--ease);
+}
+#editor #jump button:hover{background:var(--blue-soft);color:var(--blue-d);transform:none;box-shadow:none}
+#editor #jump button.on{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgb(var(--acc) / .35)}
+#jump .pb{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--blue);transform-origin:left;transform:scaleX(0);transition:transform .15s linear,background-color .6s}
+@media (pointer:coarse){#editor #jump button{min-height:0;padding:8px 14px;font-size:14px}}
+
+/* ---------- Rideau de transition ---------- */
+.mfx{position:fixed;inset:0;z-index:30000;pointer-events:auto;overflow:hidden}
+.mfx-curtain{position:absolute;inset:0;will-change:clip-path}
+.mfx-mesure .mfx-curtain{background:linear-gradient(115deg,#0b7fb4 0%,#159DD9 55%,#3cb8ec 100%);animation:curH 1.5s var(--ease) both}
+.mfx-interv .mfx-curtain{background:linear-gradient(200deg,#0c6b34 0%,#159D4E 55%,#2dbd6c 100%);animation:curV 1.5s var(--ease) both}
+@keyframes curH{0%{clip-path:inset(0 100% 0 0)}28%{clip-path:inset(0 0 0 0)}68%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes curV{0%{clip-path:inset(100% 0 0 0)}28%{clip-path:inset(0 0 0 0)}68%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 100% 0)}}
+.mfx-card{position:absolute;left:50%;top:50%;width:min(80vw,300px);text-align:center;color:#fff;opacity:0;transform:translate(-50%,-50%);animation:mfxCard 1.5s var(--ease) both}
+.mfx-card b{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em;margin-top:2px}
+.mfx-card small{display:block;font-size:13px;opacity:.85;margin-top:4px;letter-spacing:.04em;text-transform:uppercase}
+.mfx-svg{width:200px;max-width:60vw;height:auto;display:block;margin:0 auto;overflow:visible}
+@keyframes mfxCard{0%,18%{opacity:0;transform:translate(-50%,-44%) scale(.92)}32%,66%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%,100%{opacity:0;transform:translate(-50%,-56%) scale(1.04)}}
+/* mesure : jauge qui se remplit, aiguille qui oscille, filets d'air */
+.mfx-mesure .g-arc{stroke-dasharray:100;stroke-dashoffset:100;animation:gArc .9s .3s var(--ease) forwards}
+.mfx-mesure .g-needle{transform-origin:100px 112px;transform:rotate(-120deg);animation:gNeedle 1s .3s cubic-bezier(.3,1.3,.5,1) forwards}
+.mfx-mesure .g-air{animation:gAir .9s .4s ease-out both}
+@keyframes gArc{to{stroke-dashoffset:22}}
+@keyframes gNeedle{0%{transform:rotate(-120deg)}60%{transform:rotate(66deg)}78%{transform:rotate(38deg)}100%{transform:rotate(48deg)}}
+@keyframes gAir{0%{opacity:0;transform:translateX(-14px)}100%{opacity:1;transform:none}}
+.mfx-air{position:absolute;left:0;height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));transform:translateX(-40vw);opacity:0;animation:airRun .9s ease-in both}
+@keyframes airRun{0%{transform:translateX(-40vw);opacity:0}20%{opacity:1}100%{transform:translateX(120vw);opacity:0}}
+.mfx-mesure .mfx-air{animation-delay:.25s}
+/* intervention : engrenages qui tournent, coche qui se dessine */
+.mfx-interv .gr-big{transform-origin:88px 88px;animation:grA 1s .25s cubic-bezier(.3,.9,.3,1) both}
+.mfx-interv .gr-small{transform-origin:160px 132px;animation:grB 1s .25s cubic-bezier(.3,.9,.3,1) both}
+.mfx-interv .gr-tick{stroke-dasharray:40;stroke-dashoffset:40;animation:gTick .5s .8s var(--ease) forwards}
+@keyframes grA{from{transform:rotate(-100deg)}to{transform:rotate(36deg)}}
+@keyframes grB{from{transform:rotate(125deg)}to{transform:rotate(-45deg)}}
+@keyframes gTick{to{stroke-dashoffset:0}}
+
+/* ---------- Arrivée du contenu après le rideau : différente selon le mode ---------- */
+body.fx-mesure #editor>fieldset{animation:inL .65s var(--ease) both}
+body.fx-interv #editor>fieldset{animation:inUp .7s var(--ease) both}
+body.fx-cas #editor>fieldset:not(:first-of-type){animation:inUp .5s var(--ease) both}
+body.fx-mesure #editor>fieldset:nth-of-type(1),body.fx-interv #editor>fieldset:nth-of-type(1){animation-delay:.5s}
+body.fx-mesure #editor>fieldset:nth-of-type(2),body.fx-interv #editor>fieldset:nth-of-type(2){animation-delay:.58s}
+body.fx-mesure #editor>fieldset:nth-of-type(3),body.fx-interv #editor>fieldset:nth-of-type(3){animation-delay:.66s}
+body.fx-mesure #editor>fieldset:nth-of-type(4),body.fx-interv #editor>fieldset:nth-of-type(4){animation-delay:.74s}
+body.fx-mesure #editor>fieldset:nth-of-type(n+5),body.fx-interv #editor>fieldset:nth-of-type(n+5){animation-delay:.82s}
+body.fx-mesure #jump,body.fx-interv #jump{animation:hdrIn .6s .5s var(--ease) both}
+body.fx-mesure #preview,body.fx-interv #preview{animation:fadeIn .8s .55s var(--ease) both}
+@keyframes inL{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes inUp{from{opacity:0;transform:translateY(30px) scale(.985)}to{opacity:1;transform:none}}
+
+/* ---------- Écran de démarrage amélioré : sous-titre + trait de chargement ---------- */
+#splash::before{
+  content:"Amélioration des Ambiances Industrielles";position:absolute;left:0;right:0;bottom:21vh;text-align:center;
+  font:600 12px var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  opacity:0;animation:spTag .8s .5s var(--ease) forwards;
+}
+#splash::after{
+  content:"";position:absolute;left:50%;bottom:16vh;width:min(54vw,240px);height:3px;margin-left:calc(min(54vw,240px) / -2);border-radius:3px;
+  background:linear-gradient(90deg,#159DD9,#159D4E) left/0% 100% no-repeat,rgb(21 157 217 / .15);
+  animation:spLoad 1.9s .3s var(--ease) forwards;
+}
+@keyframes spTag{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spLoad{to{background-size:100% 100%,100% 100%}}
+#splash.out::before,#splash.out::after{opacity:0;transition:opacity .3s}
+@keyframes spIn{from{opacity:0;transform:scale(.8) translateY(10px);filter:blur(6px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+
+/* ==========================================================================
+   EXPORT : ancienne animation (styles.css) avec le vrai Peugeot Expert.
+   Seul le fond de la scène est ici : un ciel clair pour que le fourgon blanc ressorte.
+   ========================================================================== */
+.xlogo{width:min(290px,100%);height:auto;aspect-ratio:220/118;border-radius:12px;background:linear-gradient(180deg,#f7fbff 0%,#d3e4f2 100%)}
+/* animation « pro » : décor en parallaxe, roues qui tournent, suspension, départ avec accélération */
+.van{transform-origin:110px 100px;will-change:transform}
+.far,.posts{will-change:transform}
+.wh{will-change:transform}
+#xo.show .far{animation:xfar 8s linear infinite}
+#xo.show .posts{animation:xfar 1.6s linear infinite}
+#xo.done .far{animation-duration:2.6s}
+#xo.done .posts{animation-duration:.55s}
+#xo.show .van{animation:xstart .9s cubic-bezier(.2,.8,.2,1),xbob 1.15s .9s ease-in-out infinite}
+#xo.done .van{animation:xgo 1s cubic-bezier(.55,0,.85,.35) forwards}
+#xo.show .wh{animation:xspin .42s linear infinite}
+#xo.done .wh{animation-duration:.14s}
+#xo.show .road{animation-duration:.28s}
+#xo.done .road{animation-duration:.12s}
+#xo.show .spd2{opacity:1}
+#xo.show .spd2 line{animation:xspd2 .55s linear infinite}
+#xo.show .spd2 line:nth-child(2){animation-delay:.14s}#xo.show .spd2 line:nth-child(3){animation-delay:.28s}#xo.show .spd2 line:nth-child(4){animation-delay:.41s}
+#xo.done .spd2 line{animation-duration:.2s}
+@keyframes xfar{to{transform:translateX(-220px)}}
+@keyframes xstart{0%{transform:translateX(-14px) rotate(-1.4deg)}55%{transform:translateX(1.5px) rotate(.5deg)}100%{transform:none}}
+@keyframes xbob{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-.9px) rotate(.12deg)}45%{transform:translateY(.2px) rotate(-.1deg)}70%{transform:translateY(-.6px) rotate(.08deg)}}
+@keyframes xgo{0%{transform:none}14%{transform:translateX(-6px) rotate(-1.8deg)}100%{transform:translateX(330px) rotate(0)}}
+@keyframes xspd2{0%{opacity:0;transform:translateX(34px)}30%{opacity:.65}100%{opacity:0;transform:translateX(-56px)}}
+
+.imp-m{display:none;margin-top:12px}
+.imp-m button{width:100%}
+@media (max-width:599px){#bimp{display:none}.imp-m{display:block}}
+#dropz{position:fixed;inset:0;z-index:31000;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;
+  background:rgb(var(--acc) / .16);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .25s var(--ease)}
+#dropz>div{padding:34px 48px;border:2px dashed var(--blue);border-radius:22px;background:rgba(255,255,255,.94);text-align:center;box-shadow:var(--sh2);transform:scale(.94);transition:transform .35s var(--ease)}
+#dropz b{display:block;font-size:20px;color:var(--ink)}#dropz small{display:block;margin-top:6px;color:var(--muted);font-size:13px}
+body.dropping #dropz{opacity:1}body.dropping #dropz>div{transform:none}
