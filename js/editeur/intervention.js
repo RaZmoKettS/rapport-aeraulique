@@ -25,7 +25,7 @@ function itvEd(sid,i,b){var p="secs."+sid+".blocks."+i,A=function(a,x,y){return 
     +(b.hasSit?'<div style="margin-top:6px"><input type="text" list="sitl" data-p="'+q+'sit" value="'+esc(r.sit||"")+'" placeholder="Situation (Intérieur / Extérieur)"></div>':"")
     +(b.hasVal?'<div style="margin-top:6px">'+ni(q+"v",r.v,"Valeur relevée (ex. 25 A)",1)+"</div>":"")
     +'<div style="margin-top:6px">'+ni(q+"o",r.o,"Observation",1)+"</div></div>";});
-  return h+'<div class="row" style="justify-content:flex-start;flex-wrap:wrap">'+bt("exp","call","✔ Tout correct")+bt("sec","cradd","+ Point")+bt("sec","cval",b.hasVal?"− Valeur":"+ Valeur")+bt("sec","csit",b.hasSit?"− Situation":"+ Situation")+bt("sec","bdup","⧉ Dupliquer")+bt("del","bdel","✕ Supprimer")+"</div></div>";}
+  return h+'<div class="row" style="justify-content:flex-start;flex-wrap:wrap">'+bt("exp","call","✔ Tout correct")+bt("sec","cclean","🧹 Retirer les points non vérifiés")+bt("sec","cradd","+ Point")+bt("sec","cval",b.hasVal?"− Valeur":"+ Valeur")+bt("sec","csit",b.hasSit?"− Situation":"+ Situation")+bt("sec","bdup","⧉ Dupliquer")+bt("del","bdel","✕ Supprimer")+"</div></div>";}
 
  cmpY(b);
  h='<div class="card"><b>Mesures de débit</b><div class="hint">Q (m³/h) = V × π × Ø² / 4 × 3600, calculé automatiquement. Un Ø vide reprend celui de l\'année précédente. (5 années maximum conseillées.)</div>'
@@ -46,7 +46,12 @@ function itvAct(a,d,S,L,K,i,j){
  else if(a==="crdel"||a==="cmdel"||a==="prdel")K.rows.splice(j,1);
  else if(a==="cradd")K.rows.push({l:"",sit:"",s:"",v:"",o:""});
  else if(a==="call")K.rows.forEach(function(r){if(!r.s)r.s="OK";});
- else if(a==="cval")K.hasVal=!K.hasVal;
+ else if(a==="cclean"){var vide=K.rows.filter(function(r){return !r.s;}).length;
+   if(!vide){alert("Tous les points ont déjà un état (Correct / Défaut / N/A).");return false;}
+   if(vide===K.rows.length){alert("Aucun point n'est encore renseigné : rien n'est retiré.\nChoisissez d'abord Correct / Défaut / N/A pour les points à vérifier.");return false;}
+   if(!confirm("Retirer les "+vide+" point(s) sans état (ni Correct, ni Défaut, ni N/A) de « "+(K.name||"cet équipement")+" » ?"))return false;
+   K.rows=K.rows.filter(function(r){return !!r.s;});}
+  else if(a==="cval")K.hasVal=!K.hasVal;
  else if(a==="csit")K.hasSit=!K.hasSit;
  else if(a==="chkadd"){var el=document.getElementById("chkpre");S.blocks.forEach(function(x){if(x.t==="chk")x.open=false;});S.blocks.push(CHK(el?el.value:"libre"));}
  else if(a==="cmadd"){var c=S.blocks.filter(function(x){return x.t==="cmp";})[0];if(c)c.rows.push(cmpRow(c.years.length));}
