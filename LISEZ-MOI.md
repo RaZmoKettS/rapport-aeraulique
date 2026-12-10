@@ -1,6 +1,6 @@
 # Générateur de rapports AAI — organisation des fichiers
 
-Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis changer le numéro de version dans `sw.js` (`aai-rapport-v15` -> `v16`).
+Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis changer le numéro de version dans `sw.js` (`aai-rapport-v18` -> `v19`).
 
 | Fichier | Rôle |
 |---|---|
@@ -30,3 +30,13 @@ L'ordre des `<script>` dans `index.html` compte : ne pas le changer.
 ## Ajouter un cas ou un modèle de vérification
 - Nouveau modèle : ajouter une ligne dans `PRE` (`rapport-intervention.js`).
 - Nouveau cas : l'ajouter dans `CAS` et `ITV_CAS` (ordre et parties actives), puis ses blocs dans `itvSecs`.
+
+
+## Ajouts récents
+- **Instruments de mesure et certificats d'étalonnage** (les 2 rapports) : tableau « Type d'appareil / Référence / Certificat d'étalonnage » + bouton **📄 Importer un PDF** : chaque page du PDF est ajoutée en pleine page à la suite du rapport (aperçu et Word). Le modèle est dans `js/donnees/rapport-mesure.js` (`BASE.instr`, `INSTR`) et `js/donnees/rapport-intervention.js` (`i_app`). Le rendu du PDF utilise `js/vendor/pdf.min.js` + `pdf.worker.min.js` (chargés seulement à l'import).
+- **Rapport de mesure, côté électrique** : intensité des phases L1/L2/L3 + paramètres du variateur de fréquence, présents dans les 3 types de contrôle (non spécifique, spécifique, recyclage). Le bloc est défini une seule fois par `ELEC(lib)` dans `js/donnees/rapport-mesure.js` ; `lib` adapte le titre (ventilateur de soufflage / d'extraction, d'extraction, de recyclage). Si un ventilateur n'a pas de variateur, supprimer simplement le bloc dans l'éditeur.
+- **Logo AAI** : `img/logo-aai.svg` (vectoriel) pour l'en-tête et l'écran de démarrage. Le Word garde l'image PNG d'origine (`ressources.js`).
+- **Tablette** (iPad, Android, 600 à 1180 px, portrait et paysage) : en-tête sur une seule ligne (logo, type de rapport, boutons courts), accueil en grandes cartes centrées, zones tactiles confortables. Les règles sont à la fin de `css/accueil.css`. Moins de 900 px : onglets Formulaire / Aperçu ; à partir de 900 px : formulaire et aperçu côte à côte.
+
+- **Fluidité tablette** : l'aperçu A4 n'est plus redessiné à chaque événement mais une fois, juste après le clic (`schedulePreview` dans `js/editeur/formulaire.js`, 40 ms pour une case, 250 ms pendant la frappe) ; la pagination (`renderPreview`, `js/apercu/rapport.js`) ne fait plus qu'une passe quand les numéros de page du sommaire ne changent pas ; effets visuels allégés sur écran tactile à la fin de `css/theme-pro.css`.
+- **Cases ☐ / ☒ dans le Word** : écrites dans leur propre run en police « MS Gothic » (`wr()` dans `js/export/word-base.js`). Calibri n'a pas ces symboles et Word les remplaçait par un autre caractère (« ≈ »).

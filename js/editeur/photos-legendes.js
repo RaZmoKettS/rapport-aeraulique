@@ -2,7 +2,7 @@
 var ANN=null,DRAG=null,bakeT={};
 function itemsCtl(key){var h="",bt=function(a,i,l,c){return '<button class="'+(c||"sec")+'" data-act="'+a+'" data-k="'+key+'" data-i="'+i+'">'+l+"</button>";};
  getItems(key).forEach(function(x,k){
-  h+='<div class="card"><div class="row"><b>Photo / schéma '+(k+1)+"</b><span>"+bt("itemup",k,"↑")+" "+bt("itemdown",k,"↓")+" "+bt("itemdel",k,"✕","del")+"</span></div>";
+  h+='<div class="card"><div class="row"><b>'+(x.src?"Page PDF · "+esc(x.src):"Photo / schéma "+(k+1))+"</b><span>"+bt("itemup",k,"↑")+" "+bt("itemdown",k,"↓")+" "+bt("itemdel",k,"✕","del")+"</span></div>";
   if(x.t==="text"){h+='<textarea data-p="'+ipath(key)+"."+k+'.v">'+esc(x.v)+"</textarea></div>";return;}
   var on=ANN===key+"#"+k,nt=x.img.notes||[];
   h+='<div class="annw'+(on?" on":"")+'" data-ak="'+key+'" data-ai="'+k+'"><img src="'+x.img.data+'" draggable="false">'
@@ -10,7 +10,7 @@ function itemsCtl(key){var h="",bt=function(a,i,l,c){return '<button class="'+(c
    +'<div class="row" style="justify-content:flex-start">'+bt("annon",k,on?"✔ Terminer":"🏷 Ajouter une légende",on?"exp":"sec")+"</div>"
    +(on?'<div class="hint" style="color:#b9590b">Touchez la photo là où la flèche doit pointer : le texte se place sur le côté (bouton ⇄ pour changer de côté). Glissez le numéro orange pour déplacer la flèche.</div>':"")
    +nt.map(function(n,m){return '<div class="chk"><b>'+(m+1)+'</b><input type="text" data-ik="'+key+'" data-ii="'+k+'" data-in="'+m+'" value="'+esc(n.t)+'" placeholder="Texte de la légende"><button class="sec" data-act="nflip" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'">⇄</button><button class="del" data-act="ndel" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'">✕</button></div>';}).join("")+"</div>";});
- return h+'<div class="row" style="justify-content:flex-start"><label class="fbtn">+ Photo / image <input type="file" accept="image/*" multiple data-img="items:'+key+'"></label><label class="fbtn cam">📷 Prendre une photo <input type="file" accept="image/*" capture="environment" data-img="items:'+key+'"></label></div>';}
+ return h+'<div class="row" style="justify-content:flex-start"><label class="fbtn">+ Photo / image <input type="file" accept="image/*" multiple data-img="items:'+key+'"></label><label class="fbtn cam">📷 Prendre une photo <input type="file" accept="image/*" capture="environment" data-img="items:'+key+'"></label><label class="fbtn">📄 Importer un PDF <input type="file" accept="application/pdf,.pdf" multiple data-pdf="'+key+'"></label></div>';}
 function bake(img,cb){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=img.w;c.height=img.h;var x=c.getContext("2d");x.drawImage(im,0,0,img.w,img.h);
   var fs=Math.max(16,Math.round(img.w/34));x.font="bold "+fs+"px Calibri,Arial,sans-serif";x.textBaseline="top";x.lineJoin="round";x.lineCap="round";
   (img.notes||[]).forEach(function(n){var t=String(n.t||"").trim(),tx=n.x*img.w,ty=n.y*img.h,ls=[],cur="",mw=img.w*0.3,pad=Math.round(fs*0.4),bw=0,bh=0,bx=0,by=0,sx,sy,hl=fs*1.1,lw=Math.max(3,fs/6),side=n.s||(n.x<0.5?"r":"l");
@@ -44,3 +44,32 @@ function loadImg(file,cb){
     cb({data:c.toDataURL("image/jpeg",0.85),w:c.width,h:c.height});};im.src=fr.result;};
   fr.readAsDataURL(file);
 }
+
+/* ---- Import d'un PDF (certificat d'étalonnage…) : chaque page devient une image pleine page du rapport ---- */
+var PDFQ=null;
+function pdfLib(ok,ko){
+  if(window.pdfjsLib){ok(window.pdfjsLib);return;}
+  if(!PDFQ){PDFQ=[];var s=document.createElement("script");s.src="js/vendor/pdf.min.js";
+    s.onload=function(){var q=PDFQ;PDFQ=null;window.pdfjsLib.GlobalWorkerOptions.workerSrc="js/vendor/pdf.worker.min.js";q.forEach(function(f){f[0](window.pdfjsLib);});};
+    s.onerror=function(){var q=PDFQ;PDFQ=null;q.forEach(function(f){f[1]();});};document.head.appendChild(s);}
+  PDFQ.push([ok,ko]);}
+function importPdf(file,key){
+  var fail=function(){alert("PDF illisible : « "+file.name+" ».\nVérifiez qu'il n'est pas protégé par un mot de passe, ou importez une photo du certificat.");};
+  var fr=new FileReader();fr.onerror=fail;
+  fr.onload=function(){pdfLib(function(lib){
+    lib.getDocument({data:new Uint8Array(fr.result)}).promise.then(function(doc){
+      var n=doc.numPages,p=1,add=[];
+      if(n>10&&!confirm("Ce PDF contient "+n+" pages. Toutes les ajouter au rapport ?"))return;
+      (function next(){
+        if(p>n){var L=getItems(key);add.forEach(function(it){L.push(it);});renderEditor();renderPreview();return;}
+        doc.getPage(p).then(function(pg){
+          var v1=pg.getViewport({scale:1}),s=Math.min(3,1800/Math.max(v1.width,v1.height)),v=pg.getViewport({scale:s}),
+              c=document.createElement("canvas"),x;
+          c.width=Math.round(v.width);c.height=Math.round(v.height);x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+          return pg.render({canvasContext:x,viewport:v}).promise.then(function(){
+            add.push({t:"img",full:1,src:file.name+(n>1?" ("+p+"/"+n+")":""),img:{data:c.toDataURL("image/jpeg",0.85),w:c.width,h:c.height}});p++;next();});
+        }).catch(fail);
+      })();
+    }).catch(fail);
+  },fail);};
+  fr.readAsArrayBuffer(file);}

@@ -32,10 +32,18 @@ function X(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&l
    ================================================================== */
 function wr(t,o){
   o=o||{};var sz=o.sz||22;
-  var rp='<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>'+(o.b?'<w:b/>':'')+(o.i?'<w:i/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+'<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>'+(o.u?'<w:u w:val="single"/>':'');
-  return '<w:r><w:rPr>'+rp+'</w:rPr>'+String(t).split(/(\r?\n|\t)/).map(function(x){
+  /* ☐ et ☒ n'existent pas dans Calibri : Word les remplace alors par un autre symbole (« ≈ »).
+     On les écrit donc dans leur propre run avec « MS Gothic » (la police des cases à cocher de Word). */
+  var tail=(o.b?'<w:b/>':'')+(o.i?'<w:i/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+'<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>'+(o.u?'<w:u w:val="single"/>':'');
+  var fTxt='<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>',
+      fBox='<w:rFonts w:ascii="MS Gothic" w:hAnsi="MS Gothic" w:eastAsia="MS Gothic" w:cs="MS Gothic" w:hint="eastAsia"/>';
+  var body=function(seg){return String(seg).split(/(\r?\n|\t)/).map(function(x){
     if(x==="\t")return '<w:tab/>';if(/^\r?\n$/.test(x))return '<w:br/>';if(x==="")return '';
-    return '<w:t xml:space="preserve">'+X(x)+'</w:t>';}).join("")+'</w:r>';
+    return '<w:t xml:space="preserve">'+X(x)+'</w:t>';}).join("");};
+  var out=String(t).split(/([☐☒])/).map(function(seg){
+    if(seg==="")return '';
+    return '<w:r><w:rPr>'+(/^[☐☒]$/.test(seg)?fBox:fTxt)+tail+'</w:rPr>'+body(seg)+'</w:r>';}).join("");
+  return out||'<w:r><w:rPr>'+fTxt+tail+'</w:rPr></w:r>';
 }
 function wp(runs,o){
   o=o||{};
@@ -78,7 +86,7 @@ function phW(t){
   return wp('',{af:0})+'<w:tbl><w:tblPr><w:tblW w:w="9072" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="9072"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="3969" w:hRule="atLeast"/></w:trPr>'
    +wcell(9072,wp(wr(t||"Espace réservé – Photo",{i:1,c:"7F8C8D"}),{jc:"center",af:0}),{bd:bd})+'</w:tr></w:tbl>'+wp('',{af:0});}
 function itemsW(items){var o="";(items||[]).forEach(function(it){
-  if(it.t==="img"&&it.img)o+=wimgOf(it.img,600,520);
+  if(it.t==="img"&&it.img)o+=it.full?wp("",{pb:1,af:0})+wimgOf(it.img,590,740):wimgOf(it.img,600,520);
   else if(it.t==="text")o+=txtW(it.v);});return o;}
 function wimgOf(c,mw,mh){var z=imgSize(c,mw,mh);IM.push(c.data);return wimg(IM.length-1,z.w*9525,z.h*9525);}
 

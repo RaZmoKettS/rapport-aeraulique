@@ -30,7 +30,7 @@ function blockEd(sid,i,b){if(b.t==="chk"||b.t==="cmp"||b.t==="synth"||b.t==="per
    h2+='<div class="pt"><div class="ph"><span>Point n°</span><input type="text" inputmode="numeric" enterkeyhint="next" data-p="'+q+'n" value="'+esc(r.n)+'"><button class="del"'+D("pdel",j)+"✕</button></div>"
     +'<div class="pg3"><span></span><span class="c">Débit Q<small>m³/h</small></span><span class="c">Vitesse V<small>m/s</small></span><span class="c">Pression ΔP<small>Pa</small></span>'
     +'<span class="l">Mesuré</span>'+ni("q","Q")+ni("v","V")+ni("p","ΔP")+'<span class="l">Réf.</span>'+ni("qr","réf.")+ni("vr","réf.")+ni("pr","réf.")
-    +'<span class="l">Conforme</span><button class="seg'+(r.ok==="OK"?" on":"")+'"'+D("okset",j,"OK")+'OK</button><button class="seg'+(r.ok==="NON"?" on no":"")+'"'+D("okset",j,"NON")+"NON</button><span></span></div></div>";});
+    +'<span class="l">Suit les exig.</span><button class="seg'+(r.ok==="OK"?" on":"")+'"'+D("okset",j,"OK")+'OUI</button><button class="seg'+(r.ok==="NON"?" on no":"")+'"'+D("okset",j,"NON")+"NON</button><span></span></div></div>";});
   return h2+'<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sec"'+D("padd")+'+ Point</button><button class="sec"'+D("mdup")+'⧉ Dupliquer la machine</button><button class="del"'+D("bdel")+"✕ Supprimer</button></div></div>";}
  if(b.t==="h")return '<div class="sub">'+esc(F(b.v))+"</div>";
  if(b.t==="text")return /\[_{3,}\]|\{\{/.test(b.v)?'<div class="card">'+slots(p+".v",b.v)+"</div>":'<div class="hint" style="margin:6px 0">'+mk(b.v)+"</div>";
@@ -66,16 +66,23 @@ function renderEditor(){var NUM={};secList().forEach(function(s){NUM[s.k]=s.n;})
   else S.blocks.forEach(function(b,i){h+=blockEd(k,i,b);});
   h+=extraBar(k)+(S.fixed?"":'<div class="row" style="flex-wrap:wrap;justify-content:flex-start">'+(k==="mesures"?[["mach","+ Ajouter une machine"]]:AB).filter(function(a){return !(a[0]==="items"&&S.blocks.some(function(b){return b.t==="items";}));}).map(function(a){return '<button class="sec" data-act="badd" data-k="'+k+'" data-b="'+a[0]+'">'+a[1]+"</button>";}).join("")+"</div>")+"</fieldset>";});
  document.getElementById("editor").innerHTML=h;initPads();}
+/* Aperçu différé : la case/le champ réagit tout de suite, l'aperçu A4 (lourd) se redessine juste après, une seule fois même si plusieurs événements arrivent (input + change). */
+var PVT=0;
+function schedulePreview(ms){clearTimeout(PVT);PVT=setTimeout(function(){PVT=0;renderPreview();},ms==null?40:ms);}
+function flushPreview(){if(PVT){clearTimeout(PVT);PVT=0;renderPreview();}}
+window.addEventListener("pagehide",flushPreview);document.addEventListener("visibilitychange",function(){if(document.hidden)flushPreview();});
 function onChange(e){var t=e.target,p=t.getAttribute("data-p"),sp=t.getAttribute("data-sp"),ik=t.getAttribute("data-ik");
  if(ik){var ii=+t.getAttribute("data-ii");getItems(ik)[ii].img.notes[+t.getAttribute("data-in")].t=t.value;rebake(ik,ii);return;}
  if(sp){var n=+t.getAttribute("data-n"),k=0;setPath(sp,String(getPath(sp)).replace(TKG,function(m){if(k++!==n)return m;
-  if(t.type==="checkbox")return (t.checked?"☒":"☐")+m.slice(1);var v=t.value.replace(/[{}]/g,"");return v.trim()?"{{"+v+"}}":"[________]";}));renderPreview();return;}
+  if(t.type==="checkbox")return (t.checked?"☒":"☐")+m.slice(1);var v=t.value.replace(/[{}]/g,"");return v.trim()?"{{"+v+"}}":"[________]";}));schedulePreview(e.type==="input"&&t.type!=="checkbox"?250:40);return;}
  if(!p)return;setPath(p,t.type==="checkbox"?t.checked:t.value);
  var m=/^types\.(\w+)$/.exec(p);if(m&&e.type==="change"){syncType(m[1],t.checked);renderEditor();}
- renderPreview();}
+ schedulePreview(e.type==="input"&&t.type!=="checkbox"&&t.tagName!=="SELECT"?250:40);}
 function putImg(key,c){if(key.indexOf("sign:")===0){var q=key.slice(5).split("|");state.secs[q[0]].blocks[+q[1]].img=c;}else getItems(key.slice(6)).push({t:"img",img:c});renderEditor();renderPreview();}
 var ED=document.getElementById("editor");ED.addEventListener("input",onChange);
-ED.addEventListener("change",function(e){var k=e.target.getAttribute("data-img");
+ED.addEventListener("change",function(e){var kp=e.target.getAttribute("data-pdf");
+ if(kp){Array.prototype.forEach.call(e.target.files,function(f){importPdf(f,kp);});e.target.value="";return;}
+ var k=e.target.getAttribute("data-img");
  if(k){Array.prototype.forEach.call(e.target.files,function(f){loadImg(f,function(c){putImg(k,c);});});return;}onChange(e);});
 document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;
  var d=b.dataset,a=d.act,S=state.secs[d.k],L=S?S.blocks:null,i=+d.i,j=+d.j,K=L&&L[i],O=state.order;
@@ -112,7 +119,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
   if(a==="itemadd")IL.push({t:"text",v:""});else if(a==="itemph")IL.push({t:"ph",v:"Espace réservé – Photo / schéma"});
   else if(a==="itemdel")IL.splice(i,1);else sw(IL,i,a==="itemup"?i-1:i+1);}
  else if(!itvAct(a,d,S,L,K,i,j))return;
- renderEditor();renderPreview();});
+ renderEditor();schedulePreview(30);});
 window.addEventListener("resize",fit);
 ED.addEventListener("keydown",function(e){var t=e.target;if(e.key!=="Enter"||t.tagName!=="INPUT"||t.type==="checkbox"||t.type==="file")return;
  var f=Array.prototype.filter.call(ED.querySelectorAll("input,textarea,select"),function(x){return x.type!=="file"&&x.type!=="checkbox"&&x.offsetParent!==null;}),k=f.indexOf(t);

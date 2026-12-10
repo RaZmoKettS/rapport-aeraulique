@@ -6,8 +6,8 @@ function ttl(k){return String(state.secs[k].titre||"").trim().toUpperCase();}
 function secList(){var n=0,L=[];state.order.forEach(function(k){if(state.on[k]&&state.secs[k]){n++;L.push({k:k,n:n});}});return L;}
 function HT(b){if(b.t==="chk")return String(b.name||"").trim()||"Équipement [________]";return b.t==="mach"?"Machine / équipement : "+(String(b.name||"").trim()||"[________]"):F(b.v);}
 function vv(x){return String(x==null?"":x).trim()||"[_____]";}
-function machTbl(b){return {t:"table",cols:["Point N°","Débit Q mesuré (m³/h)","Débit Q réf. (m³/h)","Vitesse V mesurée (m/s)","Vitesse V réf. (m/s)","Pression ΔP mesurée (Pa)","Pression ΔP réf. (Pa)","Écart vs Réf / Conformité"],
- rows:b.rows.map(function(r){return [vv(r.n),vv(r.q),vv(r.qr),vv(r.v),vv(r.vr),vv(r.p),vv(r.pr),(r.ok==="OK"?"☒":"☐")+" OK   "+(r.ok==="NON"?"☒":"☐")+" NON"];}),w1:6,wl:17};}
+function machTbl(b){return {t:"table",cols:["Point N°","Débit Q mesuré (m³/h)","Débit Q réf. (m³/h)","Vitesse V mesurée (m/s)","Vitesse V réf. (m/s)","Pression ΔP mesurée (Pa)","Pression ΔP réf. (Pa)","Écart vs Réf / Suit les exigences"],
+ rows:b.rows.map(function(r){return [vv(r.n),vv(r.q),vv(r.qr),vv(r.v),vv(r.vr),vv(r.p),vv(r.pr),(r.ok==="OK"?"☒":"☐")+" OUI   "+(r.ok==="NON"?"☒":"☐")+" NON"];}),w1:6,wl:17};}
 function tocEntries(){var E=[];secList().forEach(function(s){E.push({id:s.k,n:s.n+".",t:ttl(s.k),l:1});var j=0;
  state.secs[s.k].blocks.forEach(function(b){if(isH(b)){j++;E.push({id:s.k+"_"+j,n:s.n+"."+j,t:HT(b),l:2});}});});return E;}
 function getItems(key){var p=key.split("|");return state.secs[p[0]].blocks[+p[1]].items;}
@@ -16,7 +16,7 @@ function ipath(key){var p=key.split("|");return "secs."+p[0]+".blocks."+p[1]+".i
 function txtU(U,t,st){String(t||"").split(/\r?\n/).forEach(function(l){var m=/^\s*[-–•]\s+(.*)$/.exec(l),h=l.trim()===""?"&nbsp;":mk(m?m[1]:l);
  if(st==="i")h="<i>"+h+"</i>";if(st==="b")h="<b>"+h+"</b>";U.push(blk(m?"<ul><li>"+h+"</li></ul>":"<p>"+h+"</p>"));});}
 function itemsU(U,items){(items||[]).forEach(function(it){
- if(it.t==="img"&&it.img)U.push(imgBlk(it.img,600,520));
+ if(it.t==="img"&&it.img){var ib=it.full?imgBlk(it.img,590,760):imgBlk(it.img,600,520);if(it.full)ib.brk=true;U.push(ib);}
  else if(it.t==="text")txtU(U,it.v);});}
 function kvH(r){var o=(r.o||[]).map(function(x){return (x.c?"☒ ":"☐ ")+mk(x.l);}),h=r.l?"<b>"+esc(r.l)+" :</b>"+(r.nl?"<br>":" "):"";
  return h+mk(r.v)+(r.v&&o.length?"&nbsp;&nbsp;":"")+o.join(r.v?"&nbsp;&nbsp;":"<br>");}
@@ -47,5 +47,8 @@ function buildUnits(pm){var U=[],I=state.info;TB={};if(state.mode==="interv")cov
    else if(b.t==="cmp")cmpTbls(b).forEach(function(t,x){tblU(U,t,"c"+k+"_"+i+"_"+x);U.push(blk('<div style="height:10px"></div>'));});else if(b.t==="perio")tblU(U,perioTbl(b),"p"+k+"_"+i);else if(b.t==="synth")synthU(U,k,i);else if(b.t==="text")txtU(U,b.v,b.st);else if(b.t==="kv")kvU(U,b);else if(b.t==="table")tblU(U,b,"t"+k+"_"+i);
    else if(b.t==="lines")lnU(U,b);else if(b.t==="items")itemsU(U,b.items);else if(b.t==="sign")signU(U,b);});});
  return U;}
-function renderPreview(){var pages=paginate(buildUnits({}));PM=pageMap(pages);pages=paginate(buildUnits(PM));PM=pageMap(pages);
+/* Pagination en 1 passe si les numéros de page (sommaire) sont inchangés ; sinon on répète (3 passes max) : même résultat qu'avant, 2x moins de mesures. */
+function renderPreview(){var pages=paginate(buildUnits(PM||{})),m=pageMap(pages),n=0;
+ while(JSON.stringify(m)!==JSON.stringify(PM)&&n++<3){PM=m;pages=paginate(buildUnits(PM));m=pageMap(pages);}
+ PM=m;
  document.getElementById("pages").innerHTML=pages.map(function(p,k){return sheet(unitsToHtml(p),k,pages.length);}).join("");NP=pages.length;fit();}

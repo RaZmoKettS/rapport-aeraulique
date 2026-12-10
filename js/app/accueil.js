@@ -48,7 +48,9 @@ function open(m){
   if(typeof flushSave==="function")flushSave();     /* enregistre l'autre type avant de changer */
   READY=false;
   var restored=false,when=0,o=draftOf(m);
-  if(o){applySaved(o.state);restored=true;when=o.t;}
+  if(o){applySaved(o.state);restored=true;when=o.t;
+    /* brouillon de mesure créé avant l'ajout de la partie « Instruments de mesure » : on la propose (décochée) */
+    if(m==="mesure"&&!state.secs.instr&&state.order.indexOf("concl")>-1){mk1("instr",BASE.instr);state.on.instr=false;state.order.splice(state.order.indexOf("concl"),0,"instr");}}
   else if(slotOf(state.mode)!==m)setMode(m,1);       /* nouveau brouillon (l'en-tête est repris) */
   if(HTM){clearTimeout(HTM);HTM=null;}
   HS=[];HI=-1;                                       /* annuler / rétablir repart de zéro */

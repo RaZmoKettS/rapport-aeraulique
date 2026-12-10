@@ -42,14 +42,14 @@ async function saveBlob(blob,fn,fromTap){
   setTimeout(function(){URL.revokeObjectURL(a.href);},60000);}
 function splash(){var s=document.getElementById("splash");if(!s)return;
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches){s.remove();return;}
-  document.getElementById("splogo").src=IMG_LOGO;var h="";
+  var spl=document.getElementById("splogo");spl.onerror=function(){spl.onerror=null;spl.src=IMG_LOGO;};spl.src="img/logo-aai.svg";var h="";
   for(var i=0;i<12;i++)h+='<i style="top:'+(10+i*7.4)+'%;width:'+(90+(i*53)%170)+'px;--d:'+(0.9+(i%4)*0.18)+'s;--t:'+(0.55+(i%6)*0.17)+'s"></i>';
   s.insertAdjacentHTML("beforeend",h);requestAnimationFrame(function(){s.classList.add("go");});
   var end=function(){if(!s.classList.contains("out")){document.body.classList.add("intro");setTimeout(function(){document.body.classList.remove("intro");},1800);}s.classList.add("out");setTimeout(function(){if(s.parentNode)s.remove();},600);};
   setTimeout(end,2600);s.addEventListener("click",end);}
 function startApp(){
   splash();
-  document.getElementById("hlogo").src=IMG_LOGO;
+  var hl=document.getElementById("hlogo");hl.onerror=function(){hl.onerror=null;hl.src=IMG_LOGO;};hl.src="img/logo-aai.svg";
   var done=false,pending=3,raws={leg:null,mesure:null,interv:null};
   function fin(timedOut){
     if(done)return;done=true;

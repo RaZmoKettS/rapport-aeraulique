@@ -37,6 +37,7 @@ var ITV_CAS={
  huile:{ord:["i_inst","i_verif","i_mes","i_app","i_act","i_bon","i_perio","i_concl"],on:["i_inst","i_verif","i_mes","i_app","i_concl"]},
  cta:{ord:["i_inst","i_verif","i_act","i_app","i_mes","i_bon","i_perio","i_concl"],on:["i_inst","i_verif","i_act","i_app","i_mes","i_bon","i_perio","i_concl"]},
  poussiere:{ord:["i_inst","i_verif","i_app","i_mes","i_act","i_bon","i_perio","i_concl"],on:["i_inst","i_verif","i_app","i_mes","i_concl"]}};
+function tiB(b,t){b.ti=t;return b;}
 function itvSecs(c){
  var verif={huile:[CHK("desh"),CHK("vent")],cta:[CHK("cta","Groupe CTA 1"),CHK("cta","Groupe CTA 2")],poussiere:[CHK("cab"),CHK("depo")]}[c].map(function(x){x.open=false;return x;}),
   pol={huile:"{{Brouillards d'huile}}",cta:ZL,poussiere:"{{Poussières}}"}[c],
@@ -47,7 +48,9 @@ function itvSecs(c){
  i_verif:{titre:c==="cta"?"ENTRETIEN DES CTA":"VÉRIFICATIONS PAR ÉQUIPEMENT",blocks:verif},
  i_act:{titre:"ACTIONS RÉALISÉES",blocks:[act]},
  i_mes:{titre:"TABLEAU DE MESURES",blocks:[CMP({huile:2,cta:1,poussiere:3}[c]),LN("Observations et analyse des écarts :",4)]},
- i_app:{titre:"APPAREIL DE MESURES",blocks:[KV(1,[C("Installation",[],{v:ZL}),C("Polluants spécifiques",[],{v:pol}),C("Matériel de mesure",[],{v:"{{Multimètre TESTO – anémomètre (sonde à fil chaud)}}"})],1),LN("Prises d'intensité des moteurs :",3)]},
+ i_app:{titre:"APPAREILS DE MESURE ET CERTIFICATS D'ÉTALONNAGE",blocks:[KV(1,[C("Installation",[],{v:ZL}),C("Polluants spécifiques",[],{v:pol})],1),
+   tiB(TBL(INSTR,[["Multimètre TESTO",Z,Z],["Anémomètre (sonde à fil chaud)",Z,Z],[Z,Z,Z]],26),"Appareils de mesure et certificats d'étalonnage"),
+   tiB(IT([]),"Certificats d'étalonnage (PDF / photos)"),LN("Prises d'intensité des moteurs :",3)]},
  i_bon:{titre:"BON D'INTERVENTION",blocks:[IT([])]},
  i_perio:{titre:"CONTRÔLE ET PRÉCONISATIONS (PÉRIODICITÉ)",blocks:[PERIO()]},
  i_concl:{titre:"CONCLUSION ET PRÉCONISATIONS",blocks:[{t:"synth"},LN("Bilan et préconisations :",5),SG()]}};}
@@ -59,7 +62,7 @@ function setMode(m,force,cas){cas=cas||state.cas||"huile";
  if(m==="interv"){state.info.titre="RAPPORT D'INTERVENTION";state.info.sous="";if(!state.info.interv)state.info.interv="Maintenance préventive";
   var S=itvSecs(cas),C0=ITV_CAS[cas];C0.ord.forEach(function(k){mk1(k,S[k]);state.order.push(k);state.on[k]=C0.on.indexOf(k)>-1;});}
  else{state.info.titre="Rapport de mesure aéraulique et de contrôle périodique";state.info.sous=DEFSOUS;
-  ["ident","schemas","mesures","concl","cta"].forEach(function(k){mk1(k,BASE[k]);state.order.push(k);});}
+  ["ident","schemas","mesures","instr","concl","cta"].forEach(function(k){mk1(k,BASE[k]);state.order.push(k);});}
  renderEditor();renderPreview();}
 
 /* ---- Calculs : Q (m³/h) = V × π × Ø² / 4 × 3600 ---- */

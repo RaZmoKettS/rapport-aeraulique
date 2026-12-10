@@ -60,3 +60,51 @@ body[data-page="home"] header.top h1::after{display:none}
 .tb-cur small{color:var(--muted,#6b7a8c);font-size:12px}
 
 @media (prefers-reduced-motion:reduce){.hm-card,.hm-cta{transition:none}.hm-card:hover{transform:none}}
+
+/* logo AAI vectoriel (img/logo-aai.svg) : net à toutes les tailles, sans marges transparentes */
+header.top .brand img{box-sizing:border-box;height:46px;width:auto;padding:7px 11px}
+@media (max-width:599px){header.top .brand img{height:38px;padding:5px 9px}}
+
+/* ==========================================================================
+   TABLETTE (iPad, tablettes Android) : de 600 à 1180 px, portrait et paysage
+   ========================================================================== */
+@media (min-width:600px) and (max-width:1180px){
+  /* en-tête : logo + pastille du type, boutons en libellés courts => tout tient sur une ligne */
+  header.top{gap:8px}
+  header.top .brand{min-width:0;flex:0 1 auto}
+  header.top .brand h1{display:flex;align-items:center;font-size:0;margin:0}
+  header.top .brand h1::after{font-size:11px}
+  header.top .hb{min-width:0;gap:6px;flex:1 1 auto;justify-content:flex-end}
+  header.top .hb .lg{display:none}
+  header.top .hb .sm{display:inline}
+  #bimp{display:inline-flex}
+  .imp-m{display:none}
+  #sv{display:none}
+}
+/* les poignées de légende des photos se déplacent au doigt sans faire défiler la page */
+.mkh{touch-action:none}
+/* confort tactile (tablette, téléphone) */
+@media (pointer:coarse){
+  #home button.hm-go{min-height:0}
+  #home button.hm-new{min-height:40px;padding:8px 16px}
+  .typebar-row .tb-back{min-height:44px}
+}
+/* tablette en portrait : la page d'accueil garde deux cartes bien proportionnées */
+@media (min-width:720px) and (max-width:1180px){.hm-in{max-width:860px}}
+/* encoche / barre système : l'accueil respecte les zones sûres */
+#home{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+
+/* accueil sur tablette : grandes cartes, bien centrées dans l'écran */
+@media (min-width:720px) and (max-width:1180px){
+  #home .hm-in{min-height:100%;max-width:980px;display:flex;flex-direction:column;justify-content:center;padding-top:24px;padding-bottom:40px}
+  .hm-t{font-size:34px}
+  .hm-s{font-size:16px}
+  #home button.hm-go{padding:38px 32px 30px}
+  .hm-ic{width:128px;height:108px;margin-bottom:14px}
+  .hm-go b{font-size:28px}
+  .hm-go small{font-size:13px}
+  .hm-go em{font-size:16px}
+  .hm-cta{font-size:16px;padding:12px 24px;margin-top:22px}
+  .hm-draft{min-height:68px;font-size:14px}
+  .hm-dr b{font-size:14px}
+}

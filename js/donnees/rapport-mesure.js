@@ -12,7 +12,8 @@ function TBL(c,r,w){return {t:"table",cols:c,rows:r,w1:w||0};}
 function LN(l,n){return {t:"lines",l:l,n:n,v:""};}
 function IT(a){return {t:"items",items:a};}
 function R(n,r){var o=[];for(var i=0;i<n;i++)o.push(r.slice());return o;}
-var CONF=["Paramètres à contrôler","Valeur de référence","Valeur mesurée","Conformité"];
+var CONF=["Paramètres à contrôler","Valeur de référence","Valeur mesurée","Suit les exigences"];
+var INSTR=["Type d'appareil","Référence (marque, modèle, n° de série)","Certificat d'étalonnage (n°, date)"];
 /* ---- Parties de base (modifiez les textes ici, puis F5) ---- */
 function SG(){return {t:"sign",date:new Date().toISOString().slice(0,10),box:1,img:null};}
 function MACH(){return {t:"mach",name:"",rows:[1,2,3,4].map(function(i){return {n:String(i),q:"",qr:"",v:"",vr:"",p:"",pr:"",ok:""};})};}
@@ -24,10 +25,13 @@ var BASE={
  mesures:{titre:"RELEVÉ DES NOUVELLES MESURES (RÉSEAU ET CAPTAGES)",req:true,blocks:[
   T("Reportez ici les mesures effectuées pour chaque point numéroté sur le schéma.","i"),
   MACH()]},
- concl:{titre:"CONCLUSION, ENTRETIEN ET CONFORMITÉ",req:true,blocks:[
+ instr:{titre:"INSTRUMENTS DE MESURE ET CERTIFICATS D'ÉTALONNAGE",blocks:[
+  T("Appareils utilisés pour ce contrôle. Importez le certificat d'étalonnage de chaque appareil (PDF ou photo) : ses pages sont ajoutées à la suite du rapport.","i"),
+  TBL(INSTR,R(3,[Z,Z,Z]),26),IT([])]},
+ concl:{titre:"CONCLUSION, ENTRETIEN ET RESPECT DES EXIGENCES",req:true,blocks:[
   T("**Rappel réglementaire (Art. 5) :** Les présents contrôles périodiques ne dispensent pas le chef d'établissement de l'entretien, du nettoyage de l'installation et du remplacement des éléments défectueux."),
   T("Bilan de l'installation :","b"),
-  KV(1,[C("",["Installation **CONFORME** aux valeurs de référence et aux exigences de l'Arrêté du 08/10/1987.","Installation **NON CONFORME** (voir observations et actions correctives)."],{ti:"Bilan de l'installation"})],1),
+  KV(1,[C("",["L'installation **SUIT les exigences** de l'Arrêté du 08/10/1987.","L'installation **NE SUIT PAS les exigences** de l'Arrêté du 08/10/1987 (voir observations et actions correctives)."],{ti:"Bilan de l'installation"})],1),
   LN("Observations et actions correctives nécessaires :",6),
   SG()]},
  cta:{titre:"ANNEXE INTERNE : RELEVÉ DE FONCTIONNEMENT CTA (DOUBLE FLUX)",pb:true,blocks:[
@@ -41,30 +45,39 @@ var BASE={
   TBL(["Local / Zone de travail","Température ambiante T° (°C)","Vitesse d'air ressentie V (m/s)","Débit Q (m³/h)"],R(2,[ZL,Z,Z,Z]),34),
   LN("Observations sur l'état de la CTA (filtres, courroies…) et le ressenti en salle :",4)]}
 };
+/* Côté électrique réutilisable (intensité des 3 phases + paramètres du variateur) : lib = ventilateur concerné */
+function ELEC(lib){var r=[
+ H("Côté électrique : "+lib+" (tri-phasé)"),
+ TBL(CONF,[["Intensité absorbée – phase L1",Z+" A",Z+" A","☐ OUI ☐ NON"],["Intensité absorbée – phase L2",Z+" A",Z+" A","☐ OUI ☐ NON"],["Intensité absorbée – phase L3",Z+" A",Z+" A","☐ OUI ☐ NON"]],34),
+ H("Côté électrique : paramètres du variateur de fréquence (si le ventilateur en possède un)"),
+ TBL(["Paramètre du variateur","Valeur de référence / consigne","Valeur relevée"],[["Fréquence de sortie",Z+" Hz",Z+" Hz"],["Tension de sortie",Z+" V",Z+" V"],["Intensité de sortie",Z+" A",Z+" A"],["Vitesse de rotation",Z+" tr/min",Z+" tr/min"],["Puissance absorbée",Z+" kW",Z+" kW"]],34)];
+ r[1].ti="Intensité des 3 phases (tri-phasé)";r[3].ti="Paramètres du variateur de fréquence";return r;}
 /* ---- Types de contrôle (cases à cocher) : chacun ajoute sa partie ---- */
 var TYPES=[
  {k:"non",l:"Locaux à pollution non spécifique",tag:"Art. 3",titre:"LOCAUX À POLLUTION NON SPÉCIFIQUE (Article 3)",blocks:[
-  TBL(CONF,[["Débit global minimal d'air neuf",Z+" m³/h",Z+" m³/h","☐ OUI ☐ NON"],["Débit minimal d'air neuf par local",Z+" m³/h",Z+" m³/h","☐ OUI ☐ NON"]],34),
-  KV(1,[C("Contrôle des filtres installés",["OUI","NON"],{nl:1,v:"Classe d'efficacité : [_____] │ Perte de charge initiale : [____] Pa │ Max admise : [____] Pa │ **Relevée :** [____] Pa. Conformité des filtres de rechange (dimensions, efficacité) ?"}),
+  TBL(CONF,[["Débit global minimal d'air neuf",Z+" m³/h",Z+" m³/h","☐ OUI ☐ NON"],["Débit minimal d'air neuf par local",Z+" m³/h",Z+" m³/h","☐ OUI ☐ NON"]],34)].concat(ELEC("ventilateur de soufflage / d'extraction"),[
+  KV(1,[C("Contrôle des filtres installés",["OUI","NON"],{nl:1,v:"Classe d'efficacité : [_____] │ Perte de charge initiale : [____] Pa │ Max admise : [____] Pa │ **Relevée :** [____] Pa. Filtres de rechange adaptés (dimensions, efficacité) ?"}),
    C("Examen visuel des équipements (Art. 3.2)",["OK","À nettoyer/réparer"],{nl:1,v:"État des gaines, ventilateurs, systèmes d'introduction/extraction :"}),
-   C("Examen mécanique des équipements",["OK","À nettoyer/réparer"],{nl:1,v:"État des systèmes de traitement de l'air (humidificateur, batterie) :"})])]},
+   C("Examen mécanique des équipements",["OK","À nettoyer/réparer"],{nl:1,v:"État des systèmes de traitement de l'air (humidificateur, batterie) :"})])])},
  {k:"spec",l:"Locaux à pollution spécifique",tag:"Art. 4",titre:"LOCAUX À POLLUTION SPÉCIFIQUE (Article 4)",blocks:[
   KV(1,[C("Polluant(s) représentatif(s)",[],{v:ZL})],1),
   H("Mesures globales de l'installation"),
   TBL(CONF,[["Débit global d'air extrait",Z+" m³/h",Z+" m³/h","☐ OUI ☐ NON"]],34),
+  ].concat(ELEC("ventilateur d'extraction"),[
   KV(1,[C("Examen visuel des équipements (Annuel - Art. 4.2.a)",["OK","Action requise"],{nl:1,v:"État des systèmes de captage, gaines, dépoussiéreurs, épurateurs, apport d'air de compensation :"}),
-   C("Systèmes de surveillance",["OK","Défaut constaté"],{nl:1,v:"Contrôle de l'état et du bon fonctionnement :"})])]},
+   C("Systèmes de surveillance",["OK","Défaut constaté"],{nl:1,v:"Contrôle de l'état et du bon fonctionnement :"})])])},
  {k:"rec",l:"Locaux avec système de recyclage",tag:"Art. 4.2.b",titre:"LOCAUX AVEC SYSTÈME DE RECYCLAGE",blocks:[
   H("Cas spécifique : présence d'un système de recyclage (contrôle semestriel – Art. 4.2.b)"),
-  T("- Débit d'air neuf introduit : **"+Z+" m³/h**\n- Concentration en polluants/poussières dans l'atelier : **"+Z+"**\n- Concentration en polluants/poussières dans les gaines de recyclage/rejet : **"+Z+"**"),
+  T("- Débit d'air neuf introduit : **"+Z+" m³/h**\n- Concentration en polluants/poussières dans l'atelier : **"+Z+"**\n- Concentration en polluants/poussières dans les gaines de recyclage/rejet : **"+Z+"**")].concat(ELEC("ventilateur de recyclage / d'extraction"),[
   KV(1,[C("",["OK","Défaut constaté"],{ti:"Systèmes de surveillance",v:"Contrôle de tous les systèmes de surveillance mis en œuvre."})],1),
-  LN("Note :",2)]}
+  LN("Note :",2)])}
 ];
 (function(){var all=Object.keys(BASE).map(function(k){return BASE[k];}).concat(TYPES);
  all.forEach(function(d){d.blocks.forEach(function(b){if(b.t==="table")b.rows=b.rows.map(function(r){return r.map(function(v){return v===""?"[________]":v;});});});});
  
  BASE.cta.blocks[2].ti="Mesures par flux";BASE.cta.blocks[5].ti="Relevés d'ambiance";
- TYPES[0].blocks[0].ti="Débits d'air neuf";TYPES[1].blocks[2].ti="Débit global d'air extrait";})();
+ TYPES[0].blocks[0].ti="Débits d'air neuf";TYPES[1].blocks[2].ti="Débit global d'air extrait";
+ BASE.instr.blocks[1].ti="Appareils de mesure et certificats d'étalonnage";BASE.instr.blocks[2].ti="Certificats d'étalonnage (PDF / photos)";})();
 var NEWB={mach:function(){return MACH();},h:function(){return H("Nouveau sous-titre");},text:function(){return T("");},kv:function(){return KV(2,[C("Champ",[],{v:Z})]);},
  table:function(){return TBL(["Désignation","Valeur mesurée","Observation"],R(3,[Z,Z,Z]));},lines:function(){return LN("Observations :",4);},items:function(){return IT([]);}};
 var AB=[["items","+ Photo / schéma"]];
@@ -72,7 +85,7 @@ var AB=[["items","+ Photo / schéma"]];
 var state={info:{titre:"Rapport de mesure aéraulique et de contrôle périodique",sous:"Conforme aux articles 3, 4 et 5 de l'Arrêté du 8 octobre 1987 (modifié par l'arrêté du 20 décembre 2021) relatif au contrôle périodique des installations d'aération et d'assainissement des locaux de travail.",client:"",affaire:"",site:"",operateur:"",responsable:"",date:new Date().toISOString().slice(0,10)},
  mode:"mesure",toc:true,order:[],on:{},secs:{},types:{non:false,spec:false,rec:false}};
 function mk1(id,d,tag){var S=state.secs[id]={titre:d.titre,blocks:JSON.parse(JSON.stringify(d.blocks)),pb:!!d.pb,tag:tag||"",fixed:!!d.fixed,req:!!d.req};S.o=S.titre+JSON.stringify(S.blocks);state.on[id]=true;}
-["ident","schemas","mesures","concl","cta"].forEach(function(k){mk1(k,BASE[k]);state.order.push(k);});
+["ident","schemas","mesures","instr","concl","cta"].forEach(function(k){mk1(k,BASE[k]);state.order.push(k);});
 function syncType(k,on){var d=TYPES.filter(function(t){return t.k===k;})[0],id="t_"+k,O=state.order;
  if(on){if(state.secs[id])return;mk1(id,d,k);var i=O.indexOf("ident")+1;while(O[i]&&/^t_/.test(O[i]))i++;O.splice(i,0,id);}
  else if(state.secs[id]){var S=state.secs[id];

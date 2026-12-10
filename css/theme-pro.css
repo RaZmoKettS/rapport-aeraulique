@@ -330,3 +330,23 @@ body.fx-mesure #preview,body.fx-interv #preview{animation:fadeIn .8s .55s var(--
 #dropz>div{padding:34px 48px;border:2px dashed var(--blue);border-radius:22px;background:rgba(255,255,255,.94);text-align:center;box-shadow:var(--sh2);transform:scale(.94);transition:transform .35s var(--ease)}
 #dropz b{display:block;font-size:20px;color:var(--ink)}#dropz small{display:block;margin-top:6px;color:var(--muted);font-size:13px}
 body.dropping #dropz{opacity:1}body.dropping #dropz>div{transform:none}
+
+/* ---------- Tablette / écrans tactiles : moins d'effets coûteux, réaction immédiate au toucher ----------
+   (n'affecte ni les pages A4 de l'aperçu, ni le .docx) */
+@media (hover:none),(pointer:coarse){
+  *{-webkit-tap-highlight-color:transparent}
+  button,label,select,input[type=checkbox],.seg,.chk,[data-act]{touch-action:manipulation}
+  /* pas d'animation d'ombre/déplacement sur les cartes (survol « collant » au doigt) */
+  #editor fieldset,#editor .card,.pt{transition:none}
+  #editor fieldset:hover{box-shadow:var(--sh1)}
+  #editor .card:hover{background:#f7fafd;box-shadow:none}
+  .pt:hover{border-color:var(--line);box-shadow:0 1px 2px rgba(16,42,67,.04)}
+  /* le flou d'arrière-plan est très coûteux sur tablette : fond opaque à la place */
+  #editor>fieldset:first-of-type{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
+  /* boutons de choix et cases : changement de couleur quasi instantané, sans ombre animée */
+  .seg{transition:background-color .1s,border-color .1s,color .1s}
+  button{transition:background-color .1s,opacity .1s,color .1s}
+  /* pages A4 : ombre simple (une grosse ombre floue par page ralentit le défilement) */
+  .sheet{box-shadow:0 1px 4px rgba(16,42,67,.2)}
+  #pages{contain:layout style}
+}
