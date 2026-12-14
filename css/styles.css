@@ -220,3 +220,12 @@ button:disabled{opacity:.35;cursor:default}
 #split::after{content:"";position:absolute;top:50%;left:2px;width:4px;height:46px;margin-top:-23px;border-radius:3px;background:#4A7EBB;opacity:.4}
 #split:hover::after,#split.on::after{opacity:1}
 @media (max-width:899px){#split{display:none}}
+
+/* ==========================================================================
+   Retirer / remettre une partie entière (formulaire.js : secoff / secon)
+   ========================================================================== */
+.part-outils{display:flex;justify-content:flex-end;margin:-6px 0 8px}
+.part-outils .sec{font-size:12px;padding:4px 10px}
+fieldset.part-off{opacity:.75;border-style:dashed}
+fieldset.part-off .row{justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.mh .mh-del{margin-left:8px;padding:2px 8px}

@@ -1,6 +1,6 @@
 # Générateur de rapports AAI — organisation des fichiers
 
-Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v24` -> `v25`).
+Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v25` -> `v26`).
 
 📘 **Pour apprendre le code :** lire `GUIDE-DU-CODE.md`.
 
@@ -29,6 +29,7 @@ Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier 
 | `img/peugeot-expert.png`, `img/roue-av.png`, `img/roue-ar.png` | Photo du Peugeot Expert (fond transparent) et ses deux roues, découpées pour tourner utilisée dans l'animation d'export (`index.html`, bloc `<svg class="vsvg">`). |
 | `js/app/sauvegarde-demarrage.js` | Sauvegarde automatique, démarrage, écran d'accueil. |
 | `js/app/historique.js` + `css/historique.css` | **Historique des rapports** (liste sur l'accueil) : archivage automatique, réouverture, recherche, suppression. |
+| `js/app/animation-export.js` + `css/animation-export.css` | Animation de l'export Word (feuilles, étapes, confettis). Apparence seulement. |
 | `js/vendor/jszip.min.js` | Bibliothèque externe (création du .docx). |
 
 L'ordre des `<script>` dans `index.html` compte : ne pas le changer.
@@ -39,6 +40,10 @@ L'ordre des `<script>` dans `index.html` compte : ne pas le changer.
 
 
 ## Ajouts récents
+- **Retirer / remettre une partie entière** : bouton « ✕ Retirer cette partie » en haut de chaque partie facultative. Une partie retirée reste affichée en bandeau pointillé avec « + Ajouter cette partie » ; son contenu est conservé. Un équipement des vérifications se supprime aussi d'un ✕, même fermé.
+- **Rapport de mesure = rapport initial, partout** : plus aucune mention du contrôle périodique (titre, phrase sous le titre, rappel, « Type de locaux »). Les anciens brouillons sont mis à jour à l'ouverture (`migrerBrouillon()`, fin de `js/donnees/rapport-mesure.js`). Dans le rapport d'intervention, choisir la nature « Contrôle périodique annuel » ajoute d'office la partie correspondante.
+- **Mise à jour automatique** : quand une nouvelle version est publiée, l'appli se recharge seule (brouillon enregistré avant) : plus besoin de la fermer / rouvrir.
+- **Animation d'export** (`js/app/animation-export.js`, `css/animation-export.css`) : feuilles qui volent dans la camionnette, étapes cochées, confettis AAI.
 - **Historique des rapports** (bas de l'accueil) : chaque rapport est rangé automatiquement à l'export Word, au « Nouveau rapport », et quand on rouvre un ancien rapport. Recherche par client, site, n° d'affaire ou date ; **Ouvrir** pour le reprendre, 🗑 pour le supprimer. Stocké uniquement sur l'appareil (IndexedDB), jamais envoyé sur Internet. Un même rapport n'est jamais en double : son numéro `state.hid` permet de le mettre à jour.
 - **Base de données des appareils** : bouton **🗂 Appareils** (en-tête et accueil). On y saisit type, référence, n° de certificat et date d'étalonnage. Dans chaque tableau « Instruments de mesure », un menu déroulant remplit la ligne. ⚠ si l'étalonnage a plus d'un an. Export / import en .csv (Excel) pour partager la liste entre tablettes.
 - **Rôles des 2 rapports** : le rapport de mesure sert au rapport **initial** (Dossier de Valeurs de Référence). Le **contrôle annuel** est une partie du rapport d'intervention : « Contrôle périodique annuel (arrêté du 8 octobre 1987) », proposée décochée dans les 3 cas (`i_ctrl` dans `js/donnees/rapport-intervention.js`).

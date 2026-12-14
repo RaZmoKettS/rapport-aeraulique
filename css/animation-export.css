@@ -1,0 +1,94 @@
+/* ==========================================================================
+   ANIMATION DE L'EXPORT WORD — feuilles volantes, étapes, confettis
+   (le comportement est dans js/app/animation-export.js)
+   #xo.show = export en cours, #xo.done = document prêt
+   ========================================================================== */
+
+/* ---------- 1. Feuilles qui volent dans la camionnette ---------- */
+.xfeuille {
+  opacity: 0;
+  transform-box: fill-box;          /* les transformations se font autour de la feuille elle-même */
+  transform-origin: center;
+}
+#xo.show .xfeuille { animation: xfeuille 1.05s cubic-bezier(.45, .05, .55, .95) infinite; }
+#xo.show .xfeuille:nth-child(2) { animation-delay: .35s; }
+#xo.show .xfeuille:nth-child(3) { animation-delay: .7s; }
+#xo.done .xfeuille { animation: none; opacity: 0; }   /* plus de feuilles quand le camion part */
+
+/* Trajectoire en arc : du coin haut droit jusqu'à l'arrière du camion, en rétrécissant */
+@keyframes xfeuille {
+  0%   { opacity: 0; transform: translate(185px, -8px) rotate(-25deg) scale(1.5); }
+  12%  { opacity: 1; }
+  55%  { transform: translate(130px, 4px) rotate(14deg) scale(1.25); }
+  85%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(78px, 46px) rotate(-6deg) scale(.4); }
+}
+
+/* ---------- 2. Étapes qui se cochent ---------- */
+#xsteps {
+  list-style: none;
+  margin: 12px auto 4px;
+  padding: 0;
+  display: inline-block;
+  text-align: left;
+  font-size: 13px;
+  color: #8193a5;
+  max-height: 90px;
+  overflow: hidden;
+  transition: max-height .4s ease, opacity .3s ease, margin .4s ease;
+}
+#xsteps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  transition: color .25s ease;
+}
+/* La pastille : un rond vide qui devient une coche verte */
+#xsteps li i {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid #c5d3df;
+  transition: background .25s ease, border-color .25s ease, transform .3s cubic-bezier(.2, 1.6, .4, 1);
+}
+#xsteps li.ok { color: #0f1b2d; }
+#xsteps li.ok i { background: #159D4E; border-color: #159D4E; transform: scale(1.15); }
+#xsteps li.ok i::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 4px;
+  height: 7px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+/* Document prêt : les étapes se replient pour laisser la place aux boutons */
+#xo.done #xsteps { max-height: 0; opacity: 0; margin: 0; transition-delay: 1.1s; }
+
+/* ---------- 3. Confettis ---------- */
+#xo .xbox { position: relative; overflow: visible; }   /* les confettis peuvent sortir de la carte */
+.xconfettis { position: absolute; left: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.xconfettis i {
+  position: absolute;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: xconfetti 1.25s cubic-bezier(.15, .7, .3, 1) forwards;
+}
+/* Chaque confetti part vers (--x, --y), tourne de --r, puis retombe un peu en disparaissant */
+@keyframes xconfetti {
+  0%   { opacity: 1; transform: translate(0, 0) rotate(0) scale(.4); }
+  70%  { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 40px)) rotate(var(--r)) scale(.9); }
+}
+
+/* Personnes qui préfèrent moins d'animations (réglage du système) : on coupe tout */
+@media (prefers-reduced-motion: reduce) {
+  .xfeuille, .xconfettis { display: none; }
+}

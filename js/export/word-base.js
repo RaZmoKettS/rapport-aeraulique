@@ -6,7 +6,7 @@ function showX(st,t1,t2){
 }
 async function exportWord(){
   if(!window.JSZip){alert("Bibliothèque JSZip absente : export impossible.");return;}
-  // t0 = heure de départ : sert à garantir que l'animation dure au moins 0,9 s même si l'export est instantané
+  // t0 = heure de départ : sert à garantir que l'animation dure au moins 1,1 s (le temps de cocher les 3 étapes) même si l'export est instantané
   var t0=Date.now();
   try{
     showX("work","Génération du document Word…","Assemblage dans le modèle AAI");
@@ -14,7 +14,7 @@ async function exportWord(){
     // 1) contenu en XML Word ; 2) assemblage dans le modèle ; 3) attente éventuelle pour que le camion soit vu
     var xml=buildWordXml();
     var blob=await makeDocx(window.JSZip,TPL_B64,xml,fmtDate(state.info.date),IM,NP);
-    var wait=900-(Date.now()-t0);if(wait>0)await new Promise(function(r){setTimeout(r,wait);});
+    var wait=1100-(Date.now()-t0);if(wait>0)await new Promise(function(r){setTimeout(r,wait);});
     // nom du fichier : première ligne du titre, caractères spéciaux remplacés par _
     var nom=String(state.info.site||"").trim().replace(/[^\w\-]+/g,"_"),fn=(state.mode==="interv"?"Rapport_intervention":"Rapport_mesure_aeraulique")+(nom?"_"+nom:"")+".docx";
     LAST={blob:blob,fn:fn};

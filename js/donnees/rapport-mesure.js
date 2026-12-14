@@ -93,7 +93,7 @@ function MACH() {
    -------------------------------------------------------------------------- */
 var BASE = {
 
-  ident: { titre: "IDENTIFICATION ET OBJET DU CONTRÔLE", fixed: true, req: true, pb: true, blocks: [
+  ident: { titre: "IDENTIFICATION ET OBJET DU RAPPORT", fixed: true, req: true, pb: true, blocks: [
     KV(2, [
       C("Date", [], { v: "{date}" }),               // {date}, {site}… sont remplacés par l'en-tête du rapport
       C("Opérateur", [], { v: "{operateur}" }),
@@ -116,19 +116,19 @@ var BASE = {
     IT([])
   ]},
 
-  mesures: { titre: "RELEVÉ DES NOUVELLES MESURES (RÉSEAU ET CAPTAGES)", req: true, blocks: [
+  mesures: { titre: "RELEVÉ DES MESURES DE RÉFÉRENCE (RÉSEAU ET CAPTAGES)", req: true, blocks: [
     T("Reportez ici les mesures effectuées pour chaque point numéroté sur le schéma.", "i"),
     MACH()
   ]},
 
   instr: { titre: "INSTRUMENTS DE MESURE ET CERTIFICATS D'ÉTALONNAGE", blocks: [
-    T("Appareils utilisés pour ce contrôle. Importez le certificat d'étalonnage de chaque appareil (PDF ou photo) : ses pages sont ajoutées à la suite du rapport.", "i"),
+    T("Appareils utilisés pour ces mesures. Importez le certificat d'étalonnage de chaque appareil (PDF ou photo) : ses pages sont ajoutées à la suite du rapport.", "i"),
     TBL(INSTR, R(3, [Z, Z, Z]), 26),
     IT([])
   ]},
 
   concl: { titre: "CONCLUSION, ENTRETIEN ET RESPECT DES EXIGENCES", req: true, blocks: [
-    T("**Rappel réglementaire (Art. 5) :** Les présents contrôles périodiques ne dispensent pas le chef d'établissement de l'entretien, du nettoyage de l'installation et du remplacement des éléments défectueux."),
+    T("**Rappel réglementaire :** Les mesures du présent rapport ne dispensent pas le chef d'établissement de l'entretien, du nettoyage de l'installation et du remplacement des éléments défectueux."),
     T("Bilan de l'installation :", "b"),
     KV(1, [
       C("", [
@@ -185,7 +185,7 @@ function ELEC(lib) {
 
 
 /* --------------------------------------------------------------------------
-   5. TYPES DE CONTRÔLE (cases à cocher dans le formulaire)
+   5. TYPES DE LOCAUX (cases à cocher dans le formulaire)
    Cocher un type ajoute sa partie au rapport, juste après « Identification ».
    k = code interne, l = libellé, tag = article de l'arrêté.
    -------------------------------------------------------------------------- */
@@ -229,7 +229,7 @@ var TYPES = [
   { k: "rec", l: "Locaux avec système de recyclage", tag: "Art. 4.2.b",
     titre: "LOCAUX AVEC SYSTÈME DE RECYCLAGE",
     blocks: [
-      H("Cas spécifique : présence d'un système de recyclage (contrôle semestriel – Art. 4.2.b)"),
+      H("Cas spécifique : présence d'un système de recyclage (Art. 4.2.b)"),
       T("- Débit d'air neuf introduit : **" + Z + " m³/h**\n"
         + "- Concentration en polluants/poussières dans l'atelier : **" + Z + "**\n"
         + "- Concentration en polluants/poussières dans les gaines de recyclage/rejet : **" + Z + "**")
@@ -292,13 +292,18 @@ var AB = [["items", "+ Photo / schéma"]];   // boutons proposés sous chaque pa
    secs   = contenu de chaque partie
    types  = types de contrôle cochés
    -------------------------------------------------------------------------- */
+/* Phrase sous le titre. L'ancienne (gardée pour mettre à jour les vieux brouillons) parlait du contrôle périodique,
+   qui se fait désormais dans le rapport d'intervention. */
+var SOUS_MESURE = "Établi conformément à l'article 2 de l'Arrêté du 8 octobre 1987 (modifié par l'arrêté du 20 décembre 2021) : valeurs de référence de l'installation d'aération et d'assainissement des locaux de travail, relevées lors de sa mise en service ou de sa modification.";
+var SOUS_ANCIEN = "Conforme aux articles 3, 4 et 5 de l'Arrêté du 8 octobre 1987 (modifié par l'arrêté du 20 décembre 2021) relatif au contrôle périodique des installations d'aération et d'assainissement des locaux de travail.";
+
 /* Titre par défaut du rapport de mesure (modifiable dans « En-tête du rapport ») */
 var TITRE_MESURE = "Rapport de mesure aéraulique initial\nDossier de valeurs de référence";
 
 var state = {
   info: {
     titre: TITRE_MESURE,
-    sous: "Conforme aux articles 3, 4 et 5 de l'Arrêté du 8 octobre 1987 (modifié par l'arrêté du 20 décembre 2021) relatif au contrôle périodique des installations d'aération et d'assainissement des locaux de travail.",
+    sous: SOUS_MESURE,
     client: "", affaire: "", site: "", operateur: "", responsable: "",
     date: new Date().toISOString().slice(0, 10)
   },
@@ -354,5 +359,60 @@ function syncType(k, on) {
     delete state.on[id];
   } else {
     state.types[k] = true;                       // l'utilisateur a refusé : on garde la case cochée
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   9. MISE À JOUR DES ANCIENS BROUILLONS
+   Un brouillon enregistré garde la structure qu'il avait à sa création.
+   Cette fonction le remet au goût du jour quand on l'ouvre (accueil.js),
+   sans toucher à ce qui a été saisi.
+   -------------------------------------------------------------------------- */
+function migrerBrouillon() {
+  var S = state.secs, I = state.info;
+
+  if (state.mode === "interv") {
+    /* « Contrôle périodique annuel » ajouté (non inclus) juste après le tableau de mesures */
+    if (!S.i_ctrl && state.cas && state.order.indexOf("i_mes") > -1) {
+      mk1("i_ctrl", itvSecs(state.cas).i_ctrl);
+      state.on.i_ctrl = false;
+      state.order.splice(state.order.indexOf("i_mes") + 1, 0, "i_ctrl");
+    }
+    return;
+  }
+
+  /* Rapport de mesure = rapport initial : on retire toute trace du contrôle périodique */
+  if (I.titre === "Rapport de mesure aéraulique et de contrôle périodique") I.titre = TITRE_MESURE;
+  if (I.sous === SOUS_ANCIEN) I.sous = SOUS_MESURE;
+
+  if (S.ident) {
+    S.ident.titre = BASE.ident.titre;
+    var nature = S.ident.blocks[1] && S.ident.blocks[1].rows[0];
+    if (nature && nature.o) {
+      nature.o = nature.o.filter(function (x) { return !/Contr[ôo]le Annuel/i.test(x.l); });
+      if (nature.o.length === 1) nature.o[0].c = true;
+    }
+  }
+  if (S.mesures && S.mesures.titre === "RELEVÉ DES NOUVELLES MESURES (RÉSEAU ET CAPTAGES)") S.mesures.titre = BASE.mesures.titre;
+
+  /* Remplacement des anciennes phrases dans les textes et titres de toutes les parties */
+  var remplacements = [
+    ["**Rappel réglementaire (Art. 5) :** Les présents contrôles périodiques ne dispensent pas", "**Rappel réglementaire :** Les mesures du présent rapport ne dispensent pas"],
+    ["(contrôle semestriel – Art. 4.2.b)", "(Art. 4.2.b)"],
+    ["(Annuel - Art. 4.2.a)", "(Art. 4.2.a)"],
+    ["Appareils utilisés pour ce contrôle.", "Appareils utilisés pour ces mesures."]
+  ];
+  Object.keys(S).forEach(function (k) {
+    var avant = JSON.stringify(S[k].blocks), apres = avant;
+    remplacements.forEach(function (r) { apres = apres.split(r[0]).join(r[1]); });
+    if (apres !== avant) S[k].blocks = JSON.parse(apres);
+  });
+
+  /* Partie « Instruments de mesure » ajoutée (non incluse) si le brouillon est très ancien */
+  if (!S.instr && state.order.indexOf("concl") > -1) {
+    mk1("instr", BASE.instr);
+    state.on.instr = false;
+    state.order.splice(state.order.indexOf("concl"), 0, "instr");
   }
 }
