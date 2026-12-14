@@ -100,10 +100,11 @@ var BASE = {
       C("Site", [], { v: "{site}" }),
       C("Responsable", [], { v: "{responsable}" })
     ]),
+    /* Le rapport de mesure sert uniquement au rapport INITIAL.
+       Le contrôle annuel se fait dans le rapport d'intervention (partie « Contrôle périodique annuel »). */
     KV(1, [
       C("Nature de l'intervention", [
-        "Établissement du **Dossier de Valeurs de Référence** (Art. 2a)",
-        "**Contrôle Annuel** (Art. 3.2 ou Art. 4.2.a)"
+        "Établissement du **Dossier de Valeurs de Référence** (Art. 2a)"
       ], { nl: 1 })
     ])
   ]},
@@ -217,7 +218,7 @@ var TYPES = [
       TBL(CONF, [["Débit global d'air extrait", Z + " m³/h", Z + " m³/h", "☐ OUI ☐ NON"]], 34)
     ].concat(ELEC("ventilateur d'extraction"), [
       KV(1, [
-        C("Examen visuel des équipements (Annuel - Art. 4.2.a)", ["OK", "Action requise"], { nl: 1,
+        C("Examen visuel des équipements (Art. 4.2.a)", ["OK", "Action requise"], { nl: 1,
           v: "État des systèmes de captage, gaines, dépoussiéreurs, épurateurs, apport d'air de compensation :" }),
         C("Systèmes de surveillance", ["OK", "Défaut constaté"], { nl: 1,
           v: "Contrôle de l'état et du bon fonctionnement :" })
@@ -262,6 +263,8 @@ var TYPES = [
   TYPES[1].blocks[2].ti   = "Débit global d'air extrait";
   BASE.instr.blocks[1].ti = "Appareils de mesure et certificats d'étalonnage";
   BASE.instr.blocks[2].ti = "Certificats d'étalonnage (PDF / photos)";
+
+  BASE.ident.blocks[1].rows[0].o[0].c = true;   // « Dossier de Valeurs de Référence » coché d'office
 })();
 
 
@@ -289,9 +292,12 @@ var AB = [["items", "+ Photo / schéma"]];   // boutons proposés sous chaque pa
    secs   = contenu de chaque partie
    types  = types de contrôle cochés
    -------------------------------------------------------------------------- */
+/* Titre par défaut du rapport de mesure (modifiable dans « En-tête du rapport ») */
+var TITRE_MESURE = "Rapport de mesure aéraulique initial\nDossier de valeurs de référence";
+
 var state = {
   info: {
-    titre: "Rapport de mesure aéraulique et de contrôle périodique",
+    titre: TITRE_MESURE,
     sous: "Conforme aux articles 3, 4 et 5 de l'Arrêté du 8 octobre 1987 (modifié par l'arrêté du 20 décembre 2021) relatif au contrôle périodique des installations d'aération et d'assainissement des locaux de travail.",
     client: "", affaire: "", site: "", operateur: "", responsable: "",
     date: new Date().toISOString().slice(0, 10)

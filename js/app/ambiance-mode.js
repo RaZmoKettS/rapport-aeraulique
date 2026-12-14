@@ -6,7 +6,7 @@
 (function(){
 "use strict";
 var MODES={
- mesure:{t:"Rapport de mesure",s:"Arrêté du 8 octobre 1987"},
+ mesure:{t:"Rapport de mesure initial",s:"Arrêté du 8 octobre 1987"},
  interv:{t:"Rapport d'intervention",s:"Maintenance préventive"}
 };
 var NS="http://www.w3.org/2000/svg";

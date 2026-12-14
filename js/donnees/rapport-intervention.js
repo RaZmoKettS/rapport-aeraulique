@@ -139,20 +139,22 @@ function PERIO() {
 /* --------------------------------------------------------------------------
    4. LES 3 CAS D'INSTALLATION
    ord = ordre des parties ; on = parties cochées au départ (les autres restent cochables)
+   « i_ctrl » (contrôle périodique annuel) est proposé dans les 3 cas, décoché :
+   on le coche quand l'intervention est un contrôle annuel.
    -------------------------------------------------------------------------- */
 var CAS = [["huile", "Brouillard d'huile"], ["cta", "CTA"], ["poussiere", "Dépoussiéreur"]];
 
 var ITV_CAS = {
   huile: {
-    ord: ["i_inst", "i_verif", "i_mes", "i_app", "i_act", "i_bon", "i_perio", "i_concl"],
+    ord: ["i_inst", "i_verif", "i_mes", "i_ctrl", "i_app", "i_act", "i_bon", "i_perio", "i_concl"],
     on:  ["i_inst", "i_verif", "i_mes", "i_app", "i_concl"]
   },
   cta: {
-    ord: ["i_inst", "i_verif", "i_act", "i_app", "i_mes", "i_bon", "i_perio", "i_concl"],
+    ord: ["i_inst", "i_verif", "i_act", "i_app", "i_mes", "i_ctrl", "i_bon", "i_perio", "i_concl"],
     on:  ["i_inst", "i_verif", "i_act", "i_app", "i_mes", "i_bon", "i_perio", "i_concl"]
   },
   poussiere: {
-    ord: ["i_inst", "i_verif", "i_app", "i_mes", "i_act", "i_bon", "i_perio", "i_concl"],
+    ord: ["i_inst", "i_verif", "i_app", "i_mes", "i_ctrl", "i_act", "i_bon", "i_perio", "i_concl"],
     on:  ["i_inst", "i_verif", "i_app", "i_mes", "i_concl"]
   }
 };
@@ -196,6 +198,40 @@ function itvSecs(c) {
       tiB(TBL(INSTR, [["Multimètre TESTO", Z, Z], ["Anémomètre (sonde à fil chaud)", Z, Z], [Z, Z, Z]], 26), "Appareils de mesure et certificats d'étalonnage"),
       tiB(IT([]), "Certificats d'étalonnage (PDF / photos)"),
       LN("Prises d'intensité des moteurs :", 3)
+    ]},
+
+    /* Contrôle périodique annuel de l'arrêté du 8 octobre 1987 :
+       on compare les mesures du jour aux valeurs du rapport de mesure initial. */
+    i_ctrl: { titre: "CONTRÔLE PÉRIODIQUE ANNUEL (ARRÊTÉ DU 8 OCTOBRE 1987)", blocks: [
+      T("Comparaison des mesures du jour avec les valeurs de référence du rapport de mesure initial (Dossier de Valeurs de Référence).", "i"),
+      KV(1, [
+        C("Type de locaux", [
+          "Locaux à pollution non spécifique (Art. 3.2)",
+          "Locaux à pollution spécifique (Art. 4.2.a)",
+          "Locaux avec système de recyclage (Art. 4.2.b – contrôle semestriel)"
+        ], { nl: 1 }),
+        C("Rapport de référence", [], { v: "N° / date du rapport de mesure initial : " + ZL })
+      ], 1),
+      tiB(TBL(CONF, [
+        ["Débit global d'air neuf / d'air extrait", Z + " m³/h", Z + " m³/h", "☐ OUI ☐ NON"],
+        ["Débit par local / par captage",           Z + " m³/h", Z + " m³/h", "☐ OUI ☐ NON"],
+        ["Pression statique aux points de référence", Z + " Pa", Z + " Pa", "☐ OUI ☐ NON"],
+        ["Intensité absorbée du moteur",            Z + " A",    Z + " A",    "☐ OUI ☐ NON"]
+      ], 34), "Valeurs de référence / valeurs mesurées"),
+      KV(1, [
+        C("Examen visuel des installations", ["OK", "À nettoyer/réparer"], { nl: 1,
+          v: "État des gaines, captages, ventilateurs, dépoussiéreurs, épurateurs :" }),
+        C("Contrôle des filtres", ["OK", "À remplacer"], { nl: 1,
+          v: "Perte de charge relevée : [____] Pa │ Max admise : [____] Pa" }),
+        C("Systèmes de surveillance", ["OK", "Défaut constaté"], { nl: 1,
+          v: "Contrôle de l'état et du bon fonctionnement :" })
+      ]),
+      KV(1, [
+        C("", [
+          "L'installation **SUIT les exigences** de l'Arrêté du 08/10/1987.",
+          "L'installation **NE SUIT PAS les exigences** de l'Arrêté du 08/10/1987 (voir préconisations)."
+        ], { ti: "Bilan du contrôle annuel" })
+      ], 1)
     ]},
 
     i_bon: { titre: "BON D'INTERVENTION", blocks: [IT([])] },
@@ -242,7 +278,7 @@ function setMode(m, force, cas) {
       state.on[k] = C0.on.indexOf(k) > -1;
     });
   } else {
-    state.info.titre = "Rapport de mesure aéraulique et de contrôle périodique";
+    state.info.titre = TITRE_MESURE;
     state.info.sous = DEFSOUS;
     BASE_ORDRE.forEach(function (k) { mk1(k, BASE[k]); state.order.push(k); });
   }
