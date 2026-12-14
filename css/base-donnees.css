@@ -1,0 +1,121 @@
+/* ==========================================================================
+   BASE DE DONNÉES — apparence
+   (écran à onglets « 🗂 Base de données » + menus déroulants du formulaire)
+   ========================================================================== */
+
+/* ---------- L'écran : fond gris qui couvre la page, caché tant qu'il n'est pas ouvert ---------- */
+#appbase {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 12px;
+  background: rgba(13, 18, 25, .55);
+  overflow-y: auto;
+}
+#appbase.on { display: flex; }
+
+#appbase .ab-box {
+  width: 100%;
+  max-width: 940px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .3);
+}
+#appbase .ab-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+/* ---------- Onglets ---------- */
+#appbase .ab-onglets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid #e1e9f2;
+}
+#appbase .ab-onglets button {
+  border: 0;
+  background: none;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: #6b7785;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+}
+#appbase .ab-onglets button.on { color: #0f1b2d; border-bottom-color: #159DD9; }
+#appbase .ab-aide { margin: 10px 0 4px; }
+
+/* ---------- Une carte par élément ---------- */
+#appbase .ab-ligne {
+  display: grid;
+  gap: 8px;
+  align-items: end;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #d5dde5;
+  border-radius: 10px;
+}
+/* Colonnes selon l'onglet : dernier = bouton ✕ */
+#appbase .ab-appareils  { grid-template-columns: 1.2fr 1.6fr 1fr 150px auto; }
+#appbase .ab-operations { grid-template-columns: 2fr 1fr auto auto; }
+
+#appbase .ab-champ span {
+  display: block;
+  font-size: 11px;
+  color: #6b7785;
+  margin-bottom: 2px;
+}
+#appbase .ab-champ input { width: 100%; }
+#appbase .ab-freq { display: flex; gap: 4px; }
+#appbase .ab-freq .seg { padding: 6px 8px; font-size: 12px; }
+#appbase .ab-ligne > .del { grid-row: 1; grid-column: -2; }   /* le ✕ reste en haut à droite */
+
+/* Alerte « étalonnage de plus d'un an » */
+#appbase .ab-alerte { display: none; grid-column: 1 / -1; color: #b3261e; }
+#appbase .ab-ligne.vieux { border-color: #e0a19c; background: #fff6f5; }
+#appbase .ab-ligne.vieux .ab-alerte { display: block; }
+
+#appbase .ab-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+#appbase .ab-imp { cursor: pointer; display: inline-flex; align-items: center; }
+
+/* Tablette en portrait et téléphone : un champ par ligne */
+@media (max-width: 760px) {
+  #appbase .ab-appareils, #appbase .ab-operations { grid-template-columns: 1fr auto; }
+  #appbase .ab-champ { grid-column: 1 / 2; }
+  #appbase .ab-ligne > .del { grid-column: 2; }
+}
+
+/* ---------- Formulaire : tableau « Instruments de mesure » (un menu par ligne) ---------- */
+.instr-card .row { justify-content: space-between; align-items: center; }
+.instr-ligne {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #edf1f5;
+}
+.instr-ligne select { width: 100%; }
+.instr-detail { grid-column: 1 / -1; color: #6b7785; font-size: 12px; }
+.instr-alerte { grid-column: 1 / -1; color: #b3261e; font-size: 12px; }
+.instr-ligne.vieux select { border-color: #e0a19c; }
+.instr-card > .sec:last-child { margin-top: 10px; }
+
+/* ---------- Formulaire : menu « Ajouter une opération » (périodicité) ---------- */
+.app-pick { justify-content: flex-start; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.app-pick select { flex: 1; min-width: 200px; width: auto; }

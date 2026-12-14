@@ -20,7 +20,8 @@ function initPads(){var c=document.querySelector("canvas[data-pad]");if(!c)retur
  c.onpointerdown=function(e){d=true;c.setPointerCapture(e.pointerId);var q=pt(e);x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(q[0]+.1,q[1]);x.stroke();};
  c.onpointermove=function(e){if(!d)return;var q=pt(e);x.lineTo(q[0],q[1]);x.stroke();};
  c.onpointerup=function(){if(!d)return;d=false;b.img={data:c.toDataURL("image/jpeg",0.92),w:c.width,h:c.height};renderPreview();};}
-function blockEd(sid,i,b){if(b.t==="chk"||b.t==="cmp"||b.t==="synth"||b.t==="perio")return itvEd(sid,i,b);var p="secs."+sid+".blocks."+i,h,
+function blockEd(sid,i,b){if(b.t==="ctrl")return ctrlEd(sid,i,b);   /* contrôle périodique : controle-periodique.js */
+ if(b.t==="chk"||b.t==="cmp"||b.t==="synth"||b.t==="perio")return itvEd(sid,i,b);var p="secs."+sid+".blocks."+i,h,
  D=function(a,j,m){return ' data-act="'+a+'" data-k="'+sid+'" data-i="'+i+'"'+(j!=null?' data-j="'+j+'"':"")+(m!=null?' data-m="'+m+'"':"")+">";};
  if(b.t==="mach"){var mi=1+state.secs[sid].blocks.slice(0,i).filter(function(x){return x.t==="mach";}).length,nf=b.rows.filter(function(r){return r.q||r.v||r.p;}).length,op=b.open!==false,
   h2='<div class="card mach"><div class="mh" data-act="mtoggle" data-k="'+sid+'" data-i="'+i+'"><span class="ar">'+(op?"▾":"▸")+"</span><b>"+esc(String(b.name||"").trim()||"Machine "+mi)+'</b><span class="bd'+(nf&&nf===b.rows.length?" full":"")+'">'+nf+"/"+b.rows.length+" pts</span></div>";
@@ -34,16 +35,19 @@ function blockEd(sid,i,b){if(b.t==="chk"||b.t==="cmp"||b.t==="synth"||b.t==="per
   return h2+'<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sec"'+D("padd")+'+ Point</button><button class="sec"'+D("mdup")+'⧉ Dupliquer la machine</button><button class="del"'+D("bdel")+"✕ Supprimer</button></div></div>";}
  if(b.t==="h")return '<div class="sub">'+esc(F(b.v))+"</div>";
  if(b.t==="text")return /\[_{3,}\]|\{\{/.test(b.v)?'<div class="card">'+slots(p+".v",b.v)+"</div>":'<div class="hint" style="margin:6px 0">'+mk(b.v)+"</div>";
- if(b.t==="kv"){h="";b.rows.forEach(function(r,j){var q=p+".rows."+j;
-   h+='<div class="card"><div class="row"><b>'+esc(r.l||r.ti||"")+'</b><button class="del"'+D("kvdel",j)+"✕</button></div>"+(r.v?slots(q+".v",r.v):"");
-   (r.o||[]).forEach(function(x,m){h+='<div class="chk"><label><input type="checkbox" data-p="'+q+".o."+m+'.c"'+(x.c?" checked":"")+"> "+(x.f?mk(x.l):"")+"</label>"+(x.f?"":inp(q+".o."+m+".l",x.l))+'<button class="del"'+D("odel",j,m)+"✕</button></div>";});
-   h+='<button class="sec"'+D("oadd",j)+"+ Case à cocher</button></div>";});return h;}
+ if(b.t==="kv"){h="";b.rows.forEach(function(r,j){var q=p+".rows."+j,ed=KVE[sid+"|"+i+"|"+j],O=r.o||[];
+   h+='<div class="card"><div class="row"><b>'+esc(r.l||r.ti||"")+'</b>'+(ed?'<button class="del"'+D("kvdel",j)+"✕</button>":"")+"</div>"+(r.v?slots(q+".v",r.v):"");
+   /* Cases à cocher affichées comme des boutons à toucher (« pastilles ») ; ✕ et ajout seulement en mode « Modifier les choix » */
+   if(!ed){if(O.length)h+='<div class="pills">'+O.map(function(x,m){return '<label class="pill"><input type="checkbox" data-p="'+q+".o."+m+'.c"'+(x.c?" checked":"")+"><span>"+mk(x.l)+"</span></label>";}).join("")+"</div>";}
+   else{O.forEach(function(x,m){h+='<div class="chk"><label><input type="checkbox" data-p="'+q+".o."+m+'.c"'+(x.c?" checked":"")+"> "+(x.f?mk(x.l):"")+"</label>"+(x.f?"":inp(q+".o."+m+".l",x.l))+'<button class="del"'+D("odel",j,m)+"✕</button></div>";});
+    h+='<button class="sec"'+D("oadd",j)+"+ Case à cocher</button>";}
+   h+='<button class="lien-edit"'+D("kvedit",j)+(ed?"✓ Terminé":"✎ Modifier les choix")+"</button></div>";});return h;}
  h='<div class="card"><div class="row"><b>'+esc(b.ti||({table:"Tableau",lines:b.l,items:"Photos / schémas",sign:"Date et signature"})[b.t])+"</b>"+(b.lock||b.t==="sign"?"":'<button class="del" style="padding:2px 7px"'+D("bdel")+"✕</button>")+"</div>";
+ if(b.t==="table"&&estTableauInstruments(b))return editeurInstruments(sid,i,b);   /* un menu déroulant par ligne : base-donnees-ecran.js */
  if(b.t==="table"){var n=b.cols.length,gs=' style="grid-template-columns:repeat('+n+',minmax(76px,1fr)) auto">';
   h+='<div class="gt hint"'+gs+b.cols.map(function(c){return "<b>"+esc(c)+"</b>";}).join("")+"<span></span></div>";
   b.rows.forEach(function(r,j){h+='<div class="gt"'+gs+r.map(function(v,q){return '<div data-h="'+esc(b.cols[q])+'">'+slots(p+".rows."+j+"."+q,v)+"</div>";}).join("")+(/\[_{3,}\]|\{\{/.test(r[0])?'<button class="del"'+D("trdel",j)+"✕</button>":"<span></span>")+"</div>";});
-  if(b.rows.length&&/\[_{3,}\]|\{\{/.test(b.rows[b.rows.length-1][0]))h+='<button class="sec"'+D("tradd")+'+ Ligne</button> <button class="sec"'+D("tradd5")+"+ 5 lignes</button>";
-  if(estTableauInstruments(b))h+=menuAppareils(sid,i);   /* menu déroulant de la base des appareils (base-appareils-ecran.js) */}
+  if(b.rows.length&&/\[_{3,}\]|\{\{/.test(b.rows[b.rows.length-1][0]))h+='<button class="sec"'+D("tradd")+'+ Ligne</button> <button class="sec"'+D("tradd5")+"+ 5 lignes</button>";}
  else if(b.t==="lines")h+='<label>Saisir ici, ou laisser vide pour imprimer des lignes à remplir à la main</label><textarea data-p="'+p+'.v">'+esc(b.v)+"</textarea>";
  else if(b.t==="items")h+=itemsCtl(sid+"|"+i);
  else if(b.t==="sign")h+="<label>Date (calendrier)</label>"+inp(p+".date",b.date,"date")+"<label>Signature : signez à la souris ou au doigt dans le cadre</label>"
@@ -71,6 +75,8 @@ function renderEditor(){var NUM={};secList().forEach(function(s){NUM[s.k]=s.n;})
   else S.blocks.forEach(function(b,i){h+=blockEd(k,i,b);});
   h+=extraBar(k)+(S.fixed?"":'<div class="row" style="flex-wrap:wrap;justify-content:flex-start">'+(k==="mesures"?[["mach","+ Ajouter une machine"]]:AB).filter(function(a){return !(a[0]==="items"&&S.blocks.some(function(b){return b.t==="items";}));}).map(function(a){return '<button class="sec" data-act="badd" data-k="'+k+'" data-b="'+a[0]+'">'+a[1]+"</button>";}).join("")+"</div>")+"</fieldset>";});
  document.getElementById("editor").innerHTML=h;initPads();}
+/* Cartes « libellé + cases » en mode modification (clé "partie|bloc|ligne") : mémoire d'écran seulement, pas dans le rapport */
+var KVE={};
 /* Aperçu différé : la case/le champ réagit tout de suite, l'aperçu A4 (lourd) se redessine juste après, une seule fois même si plusieurs événements arrivent (input + change). */
 var PVT=0;
 function schedulePreview(ms){clearTimeout(PVT);PVT=setTimeout(function(){PVT=0;renderPreview();},ms==null?40:ms);}
@@ -112,6 +118,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
  else if(a==="bdup")L.splice(i+1,0,JSON.parse(JSON.stringify(K)));
  else if(a==="kvadd")K.rows.push(C("Champ",[],{v:Z}));
  else if(a==="kvdel")K.rows.splice(j,1);
+ else if(a==="kvedit"){var ke=d.k+"|"+i+"|"+j;KVE[ke]=!KVE[ke];}
  else if(a==="oadd")K.rows[j].o.push({l:"Option",c:false});
  else if(a==="odel")K.rows[j].o.splice(+d.m,1);
  else if(a==="tradd"||a==="tradd5"){for(var z=0;z<(a==="tradd"?1:5);z++){var lr=K.rows[K.rows.length-1]||K.cols.map(function(){return "[________]";});

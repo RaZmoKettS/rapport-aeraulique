@@ -1,6 +1,6 @@
 # Générateur de rapports AAI — organisation des fichiers
 
-Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v25` -> `v26`).
+Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v26` -> `v27`).
 
 📘 **Pour apprendre le code :** lire `GUIDE-DU-CODE.md`.
 
@@ -11,14 +11,14 @@ Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier 
 | `css/theme-pro.css` | **Habillage visuel de l'appli** (couleurs, cartes, transitions). Ne touche ni aux pages A4 ni au .docx. Retirer son `<link>` dans `index.html` pour revenir à l'ancien style. |
 | `js/donnees/ressources.js` | Logo, bandeau, modèle Word en base64. Ne pas toucher. |
 | `js/donnees/rapport-mesure.js` | Rapport de mesure **initial** (Dossier de Valeurs de Référence, arrêté 1987) : parties, types de contrôle, état du rapport. |
-| `js/donnees/base-appareils.js` | **Base de données des appareils de mesure** : liste par défaut, lecture / écriture sur l'appareil, export / import Excel (.csv). |
+| `js/donnees/base-donnees.js` | **Base de données** (une liste par onglet : appareils de mesure, opérations de maintenance) : listes par défaut, lecture / écriture sur l'appareil, export / import Excel (.csv). Ajouter un onglet = une entrée dans `BDD_LISTES`. |
 | `js/donnees/rapport-intervention.js` | **Rapport d'intervention** : modèles de vérification (`PRE`), les 3 cas (`CAS`, `ITV_CAS`, `itvSecs`), périodicité (`PER`), calculs de débit, tableaux, page de garde. |
 | `js/apercu/outils-pagination.js` | Découpage en pages A4, cadre de page. |
 | `js/apercu/rapport.js` | Transforme les parties en pages (sommaire, tableaux, signatures). |
 | `js/editeur/formulaire.js` | Formulaire de gauche (cartes de saisie, clics). |
 | `js/editeur/photos-legendes.js` | Photos et légendes fléchées. |
-| `js/editeur/base-appareils-ecran.js` | Écran « 🗂 Appareils » et menu déroulant sous les tableaux « Instruments de mesure ». |
-| `css/base-appareils.css` | Apparence de l'écran « 🗂 Appareils ». |
+| `js/editeur/base-donnees-ecran.js` + `css/base-donnees.css` | Écran à onglets « 🗂 Base de données », menu déroulant sur chaque ligne des tableaux « Instruments de mesure », menu « Ajouter une opération » du tableau de périodicité. |
+| `js/editeur/controle-periodique.js` + `css/controle.css` | Écran de saisie du **contrôle périodique annuel** (rapport d'intervention) en 6 étapes ; données et calculs dans `rapport-intervention.js` (section 4 bis). |
 | `js/editeur/intervention.js` | Saisie du rapport d'intervention, sélecteur type/cas, annuler/rétablir. |
 | `js/export/word-base.js` | Bouton d'export, briques XML Word, assemblage du .docx. |
 | `js/export/word-import.js` | Bouton « Importer » : rouvre dans l'appli un .docx exporté par l'appli (données invisibles ajoutées à l'export). |
@@ -40,12 +40,14 @@ L'ordre des `<script>` dans `index.html` compte : ne pas le changer.
 
 
 ## Ajouts récents
+- **Contrôle périodique annuel = partie obligatoire** du rapport d'intervention, avec un écran en 6 étapes : type de locaux, rapport de référence, débits, autres paramètres, examens, bilan. Débits : on saisit **Ø + débit de référence** → la vitesse de référence se calcule ; on saisit la **vitesse mesurée** → le débit mesuré et l'écart (%) se calculent. Les non-conformités vont dans la synthèse des défauts de la conclusion.
+- **Base de données à onglets** (bouton « 🗂 Base de données ») : appareils de mesure + opérations de maintenance (périodicité). Les tableaux « Instruments de mesure » sont un menu déroulant par ligne ; le tableau de périodicité a un menu « Ajouter une opération de la base ».
+- **Cases à cocher en pastilles** : on touche la pastille pour cocher ; les ✕ et « + Case à cocher » sont rangés derrière « ✎ Modifier les choix ».
 - **Retirer / remettre une partie entière** : bouton « ✕ Retirer cette partie » en haut de chaque partie facultative. Une partie retirée reste affichée en bandeau pointillé avec « + Ajouter cette partie » ; son contenu est conservé. Un équipement des vérifications se supprime aussi d'un ✕, même fermé.
 - **Rapport de mesure = rapport initial, partout** : plus aucune mention du contrôle périodique (titre, phrase sous le titre, rappel, « Type de locaux »). Les anciens brouillons sont mis à jour à l'ouverture (`migrerBrouillon()`, fin de `js/donnees/rapport-mesure.js`). Dans le rapport d'intervention, choisir la nature « Contrôle périodique annuel » ajoute d'office la partie correspondante.
 - **Mise à jour automatique** : quand une nouvelle version est publiée, l'appli se recharge seule (brouillon enregistré avant) : plus besoin de la fermer / rouvrir.
 - **Animation d'export** (`js/app/animation-export.js`, `css/animation-export.css`) : feuilles qui volent dans la camionnette, étapes cochées, confettis AAI.
 - **Historique des rapports** (bas de l'accueil) : chaque rapport est rangé automatiquement à l'export Word, au « Nouveau rapport », et quand on rouvre un ancien rapport. Recherche par client, site, n° d'affaire ou date ; **Ouvrir** pour le reprendre, 🗑 pour le supprimer. Stocké uniquement sur l'appareil (IndexedDB), jamais envoyé sur Internet. Un même rapport n'est jamais en double : son numéro `state.hid` permet de le mettre à jour.
-- **Base de données des appareils** : bouton **🗂 Appareils** (en-tête et accueil). On y saisit type, référence, n° de certificat et date d'étalonnage. Dans chaque tableau « Instruments de mesure », un menu déroulant remplit la ligne. ⚠ si l'étalonnage a plus d'un an. Export / import en .csv (Excel) pour partager la liste entre tablettes.
 - **Rôles des 2 rapports** : le rapport de mesure sert au rapport **initial** (Dossier de Valeurs de Référence). Le **contrôle annuel** est une partie du rapport d'intervention : « Contrôle périodique annuel (arrêté du 8 octobre 1987) », proposée décochée dans les 3 cas (`i_ctrl` dans `js/donnees/rapport-intervention.js`).
 - **Instruments de mesure et certificats d'étalonnage** (les 2 rapports) : tableau « Type d'appareil / Référence / Certificat d'étalonnage » + bouton **📄 Importer un PDF** : chaque page du PDF est ajoutée en pleine page à la suite du rapport (aperçu et Word). Le modèle est dans `js/donnees/rapport-mesure.js` (`BASE.instr`, `INSTR`) et `js/donnees/rapport-intervention.js` (`i_app`). Le rendu du PDF utilise `js/vendor/pdf.min.js` + `pdf.worker.min.js` (chargés seulement à l'import).
 - **Rapport de mesure, côté électrique** : intensité des phases L1/L2/L3 + paramètres du variateur de fréquence, présents dans les 3 types de contrôle (non spécifique, spécifique, recyclage). Le bloc est défini une seule fois par `ELEC(lib)` dans `js/donnees/rapport-mesure.js` ; `lib` adapte le titre (ventilateur de soufflage / d'extraction, d'extraction, de recyclage). Si un ventilateur n'a pas de variateur, supprimer simplement le bloc dans l'éditeur.
