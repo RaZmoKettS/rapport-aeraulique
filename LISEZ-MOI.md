@@ -1,6 +1,6 @@
 # Générateur de rapports AAI — organisation des fichiers
 
-Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v23` -> `v24`).
+Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v24` -> `v25`).
 
 📘 **Pour apprendre le code :** lire `GUIDE-DU-CODE.md`.
 
@@ -28,6 +28,7 @@ Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier 
 | `css/accueil.css` | Apparence de l'accueil et du bandeau « Type de rapport ». |
 | `img/peugeot-expert.png`, `img/roue-av.png`, `img/roue-ar.png` | Photo du Peugeot Expert (fond transparent) et ses deux roues, découpées pour tourner utilisée dans l'animation d'export (`index.html`, bloc `<svg class="vsvg">`). |
 | `js/app/sauvegarde-demarrage.js` | Sauvegarde automatique, démarrage, écran d'accueil. |
+| `js/app/historique.js` + `css/historique.css` | **Historique des rapports** (liste sur l'accueil) : archivage automatique, réouverture, recherche, suppression. |
 | `js/vendor/jszip.min.js` | Bibliothèque externe (création du .docx). |
 
 L'ordre des `<script>` dans `index.html` compte : ne pas le changer.
@@ -38,6 +39,7 @@ L'ordre des `<script>` dans `index.html` compte : ne pas le changer.
 
 
 ## Ajouts récents
+- **Historique des rapports** (bas de l'accueil) : chaque rapport est rangé automatiquement à l'export Word, au « Nouveau rapport », et quand on rouvre un ancien rapport. Recherche par client, site, n° d'affaire ou date ; **Ouvrir** pour le reprendre, 🗑 pour le supprimer. Stocké uniquement sur l'appareil (IndexedDB), jamais envoyé sur Internet. Un même rapport n'est jamais en double : son numéro `state.hid` permet de le mettre à jour.
 - **Base de données des appareils** : bouton **🗂 Appareils** (en-tête et accueil). On y saisit type, référence, n° de certificat et date d'étalonnage. Dans chaque tableau « Instruments de mesure », un menu déroulant remplit la ligne. ⚠ si l'étalonnage a plus d'un an. Export / import en .csv (Excel) pour partager la liste entre tablettes.
 - **Rôles des 2 rapports** : le rapport de mesure sert au rapport **initial** (Dossier de Valeurs de Référence). Le **contrôle annuel** est une partie du rapport d'intervention : « Contrôle périodique annuel (arrêté du 8 octobre 1987) », proposée décochée dans les 3 cas (`i_ctrl` dans `js/donnees/rapport-intervention.js`).
 - **Instruments de mesure et certificats d'étalonnage** (les 2 rapports) : tableau « Type d'appareil / Référence / Certificat d'étalonnage » + bouton **📄 Importer un PDF** : chaque page du PDF est ajoutée en pleine page à la suite du rapport (aperçu et Word). Le modèle est dans `js/donnees/rapport-mesure.js` (`BASE.instr`, `INSTR`) et `js/donnees/rapport-intervention.js` (`i_app`). Le rendu du PDF utilise `js/vendor/pdf.min.js` + `pdf.worker.min.js` (chargés seulement à l'import).

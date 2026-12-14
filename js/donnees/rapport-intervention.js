@@ -266,6 +266,7 @@ function setMode(m, force, cas) {
   state.secs = {};
   state.on = {};
   state.types = { non: false, spec: false, rec: false };
+  delete state.hid;   // nouveau rapport = nouvelle fiche dans l'historique (voir js/app/historique.js)
 
   if (m === "interv") {
     state.info.titre = "RAPPORT D'INTERVENTION";

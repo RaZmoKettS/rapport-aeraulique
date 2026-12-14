@@ -84,8 +84,10 @@ document.addEventListener("click",function(e){
   var n=e.target.closest("[data-new]");
   if(n){
     var m=n.getAttribute("data-new");
-    if(!confirm("Commencer un NOUVEAU rapport "+(m==="interv"?"d'intervention":"de mesure")+" ?\n\nLe brouillon en cours sera effacé de cet appareil.\nPensez à l'exporter en Word avant."))return;
-    NOSAVE=true;SLOTS[m]=null;kvDel(slotKey(m),function(){location.hash="#"+HASH[m];location.reload();});
+    if(!confirm("Commencer un NOUVEAU rapport "+(m==="interv"?"d'intervention":"de mesure")+" ?\n\nLe brouillon en cours est rangé dans l'historique (en bas de l'accueil), puis effacé."))return;
+    NOSAVE=true;
+    /* le brouillon est d'abord rangé dans l'historique (js/app/historique.js), puis effacé */
+    histArchiverBrouillon(m,function(){SLOTS[m]=null;kvDel(slotKey(m),function(){location.hash="#"+HASH[m];location.reload();});});
   }
 });
 

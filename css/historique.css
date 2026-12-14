@@ -1,0 +1,57 @@
+/* ==========================================================================
+   HISTORIQUE DES RAPPORTS — apparence (liste en bas de la page d'accueil)
+   ========================================================================== */
+
+#hist {
+  margin-top: clamp(22px, 4vw, 36px);
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--line, #e1e9f2);
+  border-radius: 18px;
+}
+
+/* Titre + champ de recherche sur la même ligne (l'un sous l'autre si c'est étroit) */
+#hist .hs-tete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+#hist h3 { margin: 0; font-size: 18px; color: var(--ink, #0f1b2d); }
+#hist #hs-cherche {
+  flex: 1;
+  min-width: 220px;
+  max-width: 420px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--line, #d5dde5);
+  border-radius: 10px;
+}
+#hist + .hm-s { margin-top: 14px; }   /* espace avant le bouton « Base de données des appareils » */
+
+#hist .hs-vide, #hist .hs-pied { color: var(--muted, #6b7a8c); font-size: 13px; margin: 8px 0 0; }
+
+/* Une ligne par rapport : type | client, site, dates | Ouvrir | 🗑 */
+#hist .hs-liste { list-style: none; margin: 0; padding: 0; }
+#hist .hs-liste li {
+  display: grid;
+  grid-template-columns: 120px 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 4px;
+  border-top: 1px solid var(--line, #e1e9f2);
+}
+#hist .hs-type { font-size: 12px; font-weight: 600; }
+#hist .hs-mesure .hs-type { color: #0b7fb4; }   /* bleu = mesure */
+#hist .hs-interv .hs-type { color: #0c6b34; }   /* vert = intervention */
+#hist .hs-info b { display: block; }
+#hist .hs-info small { color: var(--muted, #6b7a8c); }
+
+/* Téléphone : le type passe au-dessus */
+@media (max-width: 560px) {
+  #hist .hs-liste li { grid-template-columns: 1fr auto auto; }
+  #hist .hs-type { grid-column: 1 / -1; }
+}

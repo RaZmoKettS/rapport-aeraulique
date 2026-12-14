@@ -159,10 +159,21 @@ En cas de doute : ouvrez la page dans Chrome sur PC, touche **F12**, onglet **Co
 
 ---
 
+## 6 bis. L'historique des rapports
+
+Fichier : `js/app/historique.js`. Les rapports sont rangés dans la base **IndexedDB** du navigateur, sur l'appareil :
+- `aai-hist-index` : la liste légère (client, site, dates) affichée sur l'accueil ;
+- `aai-hist-<numéro>` : chaque rapport complet, photos comprises.
+
+Chaque rapport reçoit un numéro unique, `state.hid`. Quand on archive un rapport qui a déjà un numéro, sa fiche est **remplacée** au lieu d'être recopiée.
+Le fichier montre une technique utile : **« envelopper » une fonction existante**. On garde l'ancienne `exportWord` dans une variable, puis on la remplace par une nouvelle qui archive le rapport **puis** appelle l'ancienne. Ça ajoute un comportement sans toucher au fichier d'origine.
+
+---
+
 ## 7. Publier une mise à jour
 
 1. Modifier les fichiers.
-2. Dans `sw.js`, augmenter le numéro : `var V = "aai-rapport-v23";` → `v24`. Sinon, les tablettes gardent l'ancienne version en mémoire.
+2. Dans `sw.js`, augmenter le numéro : `var V = "aai-rapport-v24";` → `v25`. Sinon, les tablettes gardent l'ancienne version en mémoire.
 3. Si vous avez **ajouté un nouveau fichier**, l'ajouter aussi dans la liste `FILES` de `sw.js` (sinon il ne marche pas hors ligne).
 4. Envoyer sur GitHub. Sur la tablette : ouvrir l'appli avec du réseau, la fermer complètement, la rouvrir.
 
@@ -194,5 +205,6 @@ L'ancien code était très compact (tout sur une ligne). La réécriture lisible
 - ✅ `js/donnees/rapport-intervention.js`
 - ✅ `js/donnees/base-appareils.js` (nouveau)
 - ✅ `js/editeur/base-appareils-ecran.js` (nouveau)
+- ✅ `js/app/historique.js` (nouveau)
 - ⏳ `js/editeur/formulaire.js`, `js/editeur/intervention.js`
 - ⏳ `js/apercu/…`, `js/export/…`, `js/app/…`
