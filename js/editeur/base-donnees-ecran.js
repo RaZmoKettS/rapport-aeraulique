@@ -85,15 +85,18 @@ function creerFenetre() {
     else if (action === "freq") basculerFrequence(n, b.getAttribute("data-f"), b);
   });
 
-  /* Saisie dans un champ : mise à jour + enregistrement immédiat */
-  fenetre.addEventListener("input", function (e) {
+  /* Saisie dans un champ : mise à jour + enregistrement immédiat.
+     « input » = pendant la frappe ; « change » = menus et cases à cocher (selon le navigateur) */
+  var saisie = function (e) {
     var champ = e.target.getAttribute("data-champ");
     if (!champ) return;
     var n = +e.target.getAttribute("data-n");
-    liste[n][champ] = e.target.value;
+    liste[n][champ] = e.target.type === "checkbox" ? (e.target.checked ? "1" : "") : e.target.value;
     enregistrer();
     if (champ === "date") marquerAncien(n);
-  });
+  };
+  fenetre.addEventListener("input", saisie);
+  fenetre.addEventListener("change", saisie);
 
   fenetre.querySelector(".ab-imp input").addEventListener("change", function (e) {
     var f = e.target.files[0];
@@ -118,8 +121,21 @@ function dessinerLignes() {
             }).join("")
           + "</div></div>";
       }
-      return '<label class="ab-champ"><span>' + titre + '</span><input type="' + type + '" data-champ="' + code + '" data-n="' + n
-        + '" value="' + html(el[code]) + '" placeholder="' + exemple + '"></label>';
+      var attr = ' data-champ="' + code + '" data-n="' + n + '"';
+      if (type === "choix") {   // menu déroulant ; exemple = liste des choix [code, libellé]
+        return '<label class="ab-champ"><span>' + titre + "</span><select" + attr + ">"
+          + exemple.map(function (x) { return '<option value="' + x[0] + '"' + (el[code] === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("")
+          + "</select></label>";
+      }
+      if (type === "lignes") {  // texte sur plusieurs lignes
+        return '<label class="ab-champ ab-lignes-champ"><span>' + titre + "</span><textarea rows=\"5\"" + attr + ' placeholder="' + html(exemple) + '">'
+          + html(el[code]) + "</textarea></label>";
+      }
+      if (type === "case") {    // case à cocher
+        return '<label class="ab-champ ab-case"><input type="checkbox"' + attr + (el[code] ? " checked" : "") + "> " + titre + "</label>";
+      }
+      return '<label class="ab-champ"><span>' + titre + '</span><input type="' + type + '"' + attr
+        + ' value="' + html(el[code]) + '" placeholder="' + exemple + '"></label>';
     }).join("");
     var vieux = onglet === "appareils" && appEtalonnageAncien(el);
     return '<div class="ab-ligne ab-' + onglet + (vieux ? " vieux" : "") + '" data-ligne="' + n + '">' + champs
@@ -274,14 +290,50 @@ function menuOperations(sid, i) {
 
 
 /* ==========================================================================
+   4. VÉRIFICATIONS PAR ÉQUIPEMENT : menu « + Ajouter un équipement »
+   Les modèles du type d'entretien en cours (CTA, dépoussiéreur, brouillard
+   d'huile) viennent en premier ; les autres restent disponibles plus bas.
+   ========================================================================== */
+function menuVerifs(sid) {
+  var L = bddLire("verifs"), cas = state.cas || "";
+  var nomCas = (BDD_CAS.filter(function (x) { return x[0] === cas; })[0] || ["", ""])[1];
+  var option = function (m, k) { return '<option value="' + k + '">' + html(m.nom || "(sans nom)") + "</option>"; };
+  var groupe = function (titre, filtre) {
+    var o = L.map(function (m, k) { return filtre(m) ? option(m, k) : ""; }).join("");
+    return o ? '<optgroup label="' + html(titre) + '">' + o + "</optgroup>" : "";
+  };
+  return '<div class="row app-pick" style="margin-bottom:8px">'
+    + '<select data-verif-sel="' + sid + '"><option value="">— Ajouter un équipement à vérifier —</option>'
+    + groupe("Pour ce type d'entretien" + (nomCas ? " (" + nomCas + ")" : ""), function (m) { return m.cas === cas; })
+    + groupe("Pour tous les types", function (m) { return !m.cas || m.cas === "tous"; })
+    + groupe("Autres types d'entretien", function (m) { return m.cas && m.cas !== "tous" && m.cas !== cas; })
+    + "</select>"
+    + '<button class="exp" data-act="verifadd" data-k="' + sid + '">+ Ajouter</button>'
+    + '<button class="sec" data-act="bddopen" data-o="verifs" title="Modifier les modèles de vérification">🗂</button>'
+    + "</div>";
+}
+
+
+/* ==========================================================================
    CLICS (le gestionnaire principal de formulaire.js ignore ces actions)
    ========================================================================== */
 document.addEventListener("click", function (e) {
-  var b = e.target.closest('[data-act="bddopen"],[data-act="instradd"],[data-act="opadd"]');
+  var b = e.target.closest('[data-act="bddopen"],[data-act="instradd"],[data-act="opadd"],[data-act="verifadd"]');
   if (!b) return;
   var action = b.getAttribute("data-act"), sid = b.getAttribute("data-k"), i = +b.getAttribute("data-i");
 
   if (action === "bddopen") { ouvrir(b.getAttribute("data-o")); return; }
+
+  if (action === "verifadd") {
+    var mv = document.querySelector('[data-verif-sel="' + sid + '"]');
+    if (!mv || mv.value === "") { alert("Choisissez d'abord un équipement dans la liste."); return; }
+    var blocs = state.secs[sid].blocks;
+    blocs.forEach(function (x) { if (x.t === "chk") x.open = false; });   // on referme les autres équipements
+    blocs.push(CHK_BDD(bddLire("verifs")[+mv.value]));
+    renderEditor();
+    schedulePreview(30);
+    return;
+  }
 
   var bloc = state.secs[sid].blocks[i];
   if (action === "instradd") {
@@ -300,5 +352,6 @@ document.addEventListener("click", function (e) {
 window.estTableauInstruments = estTableauInstruments;
 window.editeurInstruments = editeurInstruments;
 window.menuOperations = menuOperations;
+window.menuVerifs = menuVerifs;
 window.ouvrirBaseDonnees = ouvrir;
 })();

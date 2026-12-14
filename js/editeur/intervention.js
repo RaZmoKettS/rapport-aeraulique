@@ -36,9 +36,8 @@ function itvEd(sid,i,b){var p="secs."+sid+".blocks."+i,A=function(a,x,y){return 
    +r.y.map(function(c,k){return '<span class="l">'+esc(b.years[k])+"</span>"+ni(q+"y."+k+".d",c.d,"Ø")+ni(q+"y."+k+".v",c.v,"V");}).join("")+"</div></div>";});
  return h+'<div class="row" style="justify-content:flex-start;flex-wrap:wrap">'+bt("sec","cmadd","+ Machine / point")+bt("sec","cmyadd","+ Année")+(b.years.length>1?bt("sec","cmydel","− Plus ancienne année"):"")+"</div></div>";}
 
-/* Liste des modèles (partie « Vérifications ») */
-function extraBar(k){if(k!=="i_verif")return "";
- return '<div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-bottom:6px"><select id="chkpre" style="width:auto;flex:1">'+Object.keys(PRE).map(function(x){return '<option value="'+x+'">'+esc(PRE[x][0])+"</option>";}).join("")+'</select><button class="exp" data-act="chkadd" data-k="'+k+'">+ Ajouter</button></div>';}
+/* Menu « + Ajouter un équipement » de la partie Vérifications : modèles de la base de données (base-donnees-ecran.js) */
+function extraBar(k){return k==="i_verif"?menuVerifs(k):"";}
 
 /* Actions des boutons (appelée par le gestionnaire de clics principal) */
 function itvAct(a,d,S,L,K,i,j){

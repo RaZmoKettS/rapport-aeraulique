@@ -21,7 +21,9 @@
    cle      = nom de rangement dans la mémoire du navigateur
    titre    = nom de l'onglet
    aide     = phrase d'explication en haut de l'onglet
-   colonnes = [code, titre, type de champ ("text", "date" ou "freq"), exemple]
+   colonnes = [code, titre, type de champ, exemple ou choix possibles]
+              types : "text" (texte), "date", "freq" (Hebdo/Mensuel/Trim./Annuel),
+                      "choix" (menu déroulant), "lignes" (texte sur plusieurs lignes), "case" (case à cocher)
    defaut   = contenu proposé la toute première fois */
 var BDD_LISTES = {
 
@@ -52,9 +54,27 @@ var BDD_LISTES = {
       ["a", "Appareil", "text", "ex. CTA"],
       ["p", "Fréquence", "freq", ""]   // lettres : H = hebdo, M = mensuel, T = trimestriel, A = annuel
     ],
-    defaut: null   // rempli plus bas avec le tableau PER du rapport d'intervention
+    defaut: null   // rempli avec le tableau PER du rapport d'intervention (rapport-intervention.js)
+  },
+
+  verifs: {
+    cle: "aai-verifs",
+    titre: "🔧 Modèles de vérification",
+    aide: "Alimente le menu « + Ajouter » des vérifications par équipement (rapport d'intervention). Le menu propose d'abord les modèles du type d'entretien en cours (CTA, dépoussiéreur, brouillard d'huile).",
+    colonnes: [
+      ["nom",    "Équipement", "text", "ex. Ventilateur d'extraction"],
+      ["cas",    "Type d'entretien", "choix", null],   // choix possibles : BDD_CAS ci-dessous
+      ["points", "Points de contrôle (un par ligne ; « point|situation » pour pré-remplir la situation)", "lignes", "État général\nSens de rotation\n…"],
+      ["val",    "Colonne « valeur relevée »", "case", ""],
+      ["sit",    "Colonne « situation »", "case", ""]
+    ],
+    defaut: null   // rempli avec les modèles PRE du rapport d'intervention (rapport-intervention.js)
   }
 };
+
+/* Types d'entretien (les 3 cas du rapport d'intervention + « tous ») */
+var BDD_CAS = [["tous", "Tous les types"], ["cta", "CTA"], ["poussiere", "Dépoussiéreur"], ["huile", "Brouillard d'huile"]];
+BDD_LISTES.verifs.colonnes[1][3] = BDD_CAS;
 
 /* Fréquences du tableau de périodicité */
 var BDD_FREQ = [["H", "Hebdo"], ["M", "Mensuel"], ["T", "Trim."], ["A", "Annuel"]];
@@ -130,7 +150,11 @@ function bddVersCsv(nom, liste) {
   var lignes = [cols.map(function (c) { return cellule(c[1]); }).join(";")];
   liste.forEach(function (el) {
     lignes.push(cols.map(function (c) {
-      return cellule(c[2] === "date" ? bddDateFr(el[c[0]]) : el[c[0]]);
+      var v = el[c[0]];
+      if (c[2] === "date") v = bddDateFr(v);
+      if (c[2] === "case") v = v ? "oui" : "";
+      if (c[2] === "choix") v = (c[3].filter(function (x) { return x[0] === v; })[0] || [v, v])[1];   // code → libellé lisible
+      return cellule(v);
     }).join(";"));
   });
   return "﻿" + lignes.join("\r\n");   // ﻿ : indique à Excel que le texte est en UTF-8 (accents)
@@ -172,6 +196,11 @@ function bddDepuisCsv(nom, texte) {
           if (m) v = m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
         }
         if (c[2] === "freq") v = v.toUpperCase().replace(/[^HMTA]/g, "");
+        if (c[2] === "case") v = /^(oui|o|x|1|vrai|true)$/i.test(v) ? "1" : "";
+        if (c[2] === "choix") {   // libellé (ou code) → code ; inconnu → premier choix
+          var trouve = c[3].filter(function (x) { return x[0].toLowerCase() === v.toLowerCase() || x[1].toLowerCase() === v.toLowerCase(); })[0];
+          v = (trouve || c[3][0])[0];
+        }
         el[c[0]] = v;
       });
       return el;

@@ -119,3 +119,19 @@
 /* ---------- Formulaire : menu « Ajouter une opération » (périodicité) ---------- */
 .app-pick { justify-content: flex-start; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .app-pick select { flex: 1; min-width: 200px; width: auto; }
+
+/* ---------- Onglet « Modèles de vérification » ----------
+   Ligne 1 : équipement | type d'entretien | ✕
+   Ligne 2 : points de contrôle (toute la largeur)
+   Ligne 3 : les 2 cases à cocher */
+#appbase .ab-verifs { grid-template-columns: 2fr 1.2fr auto; }
+#appbase .ab-verifs .ab-lignes-champ { grid-column: 1 / -1; }
+#appbase .ab-ligne > .del { justify-self: end; align-self: end; }
+#appbase .ab-champ textarea, #appbase .ab-champ select { width: 100%; }
+#appbase .ab-champ textarea { font: inherit; font-size: 13px; line-height: 1.45; }
+#appbase .ab-case { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #2b3a4a; cursor: pointer; }
+#appbase .ab-case input { width: 18px; height: 18px; flex: none; }
+@media (max-width: 760px) {
+  #appbase .ab-verifs { grid-template-columns: 1fr auto; }
+  #appbase .ab-verifs .ab-case { grid-column: 1 / -1; }
+}

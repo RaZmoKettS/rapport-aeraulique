@@ -120,7 +120,7 @@ js/
 |---|---|
 | changer un texte, un tableau, une partie du rapport de mesure | `js/donnees/rapport-mesure.js` |
 | changer une partie du rapport d'intervention | `js/donnees/rapport-intervention.js` (`itvSecs`) |
-| ajouter un modèle de vérification (ventilateur, CTA…) | `js/donnees/rapport-intervention.js` (`PRE`) |
+| ajouter un modèle de vérification (ventilateur, CTA…) | **sans coder** : 🗂 Base de données → onglet « Modèles de vérification ». (`PRE` dans `rapport-intervention.js` ne sert plus que de liste de départ.) |
 | changer une liste de la base proposée au premier lancement, ou ajouter un onglet | `js/donnees/base-donnees.js` (`BDD_LISTES`) |
 | changer le contrôle périodique (examens, paramètres…) | `js/donnees/rapport-intervention.js` (`CTRL`, section 4 bis) |
 | changer une couleur ou une taille | `css/…` |
@@ -153,7 +153,7 @@ En cas de doute : ouvrez la page dans Chrome sur PC, touche **F12**, onglet **Co
 
 ## 6. La base de données
 
-- Bouton **🗂 Base de données** (en haut de l'appli, ou sur l'accueil). Un **onglet par liste** : appareils de mesure, opérations de maintenance.
+- Bouton **🗂 Base de données** (en haut de l'appli, ou sur l'accueil). Un **onglet par liste** : appareils de mesure, opérations de maintenance, modèles de vérification (par type d'entretien).
 - Chaque liste est rangée dans la mémoire du navigateur de **chaque appareil** (`localStorage`). Aucune connaissance en code n'est nécessaire pour la modifier.
 - Pour avoir **les mêmes listes sur toutes les tablettes** : **Exporter (Excel)** sur une tablette, envoyer le fichier `.csv`, puis **Importer** sur les autres. On peut aussi modifier le fichier dans Excel avant l'import.
 - Les listes sont décrites dans `BDD_LISTES` (`js/donnees/base-donnees.js`). Pour **ajouter un onglet**, on ajoute une entrée : nom de rangement, titre, colonnes. L'écran et l'export Excel s'adaptent tout seuls.
@@ -185,7 +185,7 @@ Le fichier montre une technique utile : **« envelopper » une fonction existant
 ## 7. Publier une mise à jour
 
 1. Modifier les fichiers.
-2. Dans `sw.js`, augmenter le numéro : `var V = "aai-rapport-v26";` → `v27`. Sinon, les tablettes gardent l'ancienne version en mémoire.
+2. Dans `sw.js`, augmenter le numéro : `var V = "aai-rapport-v27";` → `v28`. Sinon, les tablettes gardent l'ancienne version en mémoire.
 3. Si vous avez **ajouté un nouveau fichier**, l'ajouter aussi dans la liste `FILES` de `sw.js` (sinon il ne marche pas hors ligne).
 4. Envoyer sur GitHub (et fusionner dans `main`). Les tablettes ouvertes avec du réseau se mettent à jour **toutes seules** : l'appli se recharge d'elle-même quelques secondes après.
 5. Si vous changez la **structure** d'un rapport (titre de partie, nouvelle partie…), pensez à `migrerBrouillon()` à la fin de `js/donnees/rapport-mesure.js` : elle met à jour les brouillons déjà commencés.
