@@ -49,10 +49,7 @@ function open(m){
   READY=false;
   var restored=false,when=0,o=draftOf(m);
   if(o){applySaved(o.state);restored=true;when=o.t;
-    /* brouillon de mesure créé avant l'ajout de la partie « Instruments de mesure » : on la propose (décochée) */
-    if(m==="mesure"&&!state.secs.instr&&state.order.indexOf("concl")>-1){mk1("instr",BASE.instr);state.on.instr=false;state.order.splice(state.order.indexOf("concl"),0,"instr");}
-    /* brouillon d'intervention créé avant l'ajout du « Contrôle périodique annuel » : on le propose (décoché), juste après le tableau de mesures */
-    if(m==="interv"&&!state.secs.i_ctrl&&state.cas&&state.order.indexOf("i_mes")>-1){mk1("i_ctrl",itvSecs(state.cas).i_ctrl);state.on.i_ctrl=false;state.order.splice(state.order.indexOf("i_mes")+1,0,"i_ctrl");}}
+    migrerBrouillon();}   /* anciens brouillons remis à jour : voir la fin de js/donnees/rapport-mesure.js */
   else if(slotOf(state.mode)!==m)setMode(m,1);       /* nouveau brouillon (l'en-tête est repris) */
   if(HTM){clearTimeout(HTM);HTM=null;}
   HS=[];HI=-1;                                       /* annuler / rétablir repart de zéro */
@@ -93,6 +90,7 @@ document.addEventListener("click",function(e){
 
 /* Appelé par l'import Word : on se place sur la page du type du fichier importé */
 function imported(){
+  migrerBrouillon();
   var m=slotOf(state.mode),h="#"+HASH[m];
   page("app");
   if(location.hash!==h){quiet=h;location.hash=h;}

@@ -56,12 +56,16 @@ function renderEditor(){var NUM={};secList().forEach(function(s){NUM[s.k]=s.n;})
   +"<label>Client</label>"+inp("info.client",I.client)+"<label>N° d'affaire</label>"+inp("info.affaire",I.affaire)+"<label>Site</label>"+inp("info.site",I.site)+"<label>Opérateur</label>"+inp("info.operateur",I.operateur)
   +"<label>Responsable</label>"+inp("info.responsable",I.responsable)+"<label>Date</label>"+inp("info.date",I.date,"date")
   +"<div class=\"hint\">Sommaire automatique et obligatoire. Date, opérateur, site et responsable se reportent dans tout le rapport.</div></fieldset>";
- h+='<fieldset><legend>Type de contrôle</legend><div class="hint">Cochez un ou plusieurs types : la partie correspondante est ajoutée après « Identification ». Décochez pour la retirer.</div>'
+ h+='<fieldset><legend>Type de locaux</legend><div class="hint">Cochez un ou plusieurs types de locaux : la partie correspondante est ajoutée après « Identification ». Décochez pour la retirer.</div>'
   +TYPES.map(function(t){return '<div class="chk"><input type="checkbox" data-p="types.'+t.k+'"'+(state.types[t.k]?" checked":"")+"><b>"+esc(t.l)+'</b> <span style="color:#6b7785;font-size:11px">('+t.tag+")</span></div>";}).join("")+"</fieldset>";
  h+='<fieldset><legend>Structure et titres</legend><div class="hint">Les titres sont fixes. Cochez les parties facultatives à inclure ; numérotation et sommaire se mettent à jour tout seuls.</div>';
  state.order.forEach(function(k){var S=state.secs[k],lk=S.fixed||S.req;h+='<div class="chk"><input type="checkbox" data-p="on.'+k+'"'+(state.on[k]?" checked":"")+(lk?" disabled":"")+"><b><a href=\"#\" data-act=\"goto\" data-k=\""+k+"\" style=\"color:inherit;text-decoration:none\">"+(NUM[k]?NUM[k]+". ":"")+esc(S.titre)+"</a></b>"+(lk?' <span style="color:#6b7785;font-size:11px">(obligatoire)</span>':"")+"</div>";});
  h+="</fieldset>";
- state.order.forEach(function(k){var S=state.secs[k];h+='<fieldset id="sec_'+k+'"><legend>'+(NUM[k]?NUM[k]+". ":"")+esc(S.titre)+(state.on[k]?"":" (non incluse)")+"</legend>";
+ state.order.forEach(function(k){var S=state.secs[k],lk=S.fixed||S.req;
+  /* Partie retirée : un simple bandeau avec « + Ajouter cette partie » (son contenu est gardé de côté) */
+  if(!state.on[k]){h+='<fieldset id="sec_'+k+'" class="part-off"><legend>'+esc(S.titre)+'</legend><div class="row"><span class="hint">Partie retirée : elle n\'apparaît pas dans le rapport.</span><button class="exp" data-act="secon" data-k="'+k+'">+ Ajouter cette partie</button></div></fieldset>';return;}
+  h+='<fieldset id="sec_'+k+'"><legend>'+(NUM[k]?NUM[k]+". ":"")+esc(S.titre)+"</legend>"
+   +(lk?"":'<div class="part-outils"><button class="sec" data-act="secoff" data-k="'+k+'" title="Retirer toute cette partie du rapport">✕ Retirer cette partie</button></div>');
   if(S.fixed){h+='<div class="hint">Partie obligatoire : Date, Opérateur, Site et Responsable viennent de « En-tête du rapport ». Cochez ici la nature de l\'intervention.</div>';
    S.blocks[1].rows[0].o.forEach(function(x,m){h+='<div class="chk"><input type="checkbox" data-p="secs.'+k+'.blocks.1.rows.0.o.'+m+'.c"'+(x.c?" checked":"")+"> "+mk(x.l)+"</div>";});}
   else S.blocks.forEach(function(b,i){h+=blockEd(k,i,b);});
@@ -77,6 +81,8 @@ function onChange(e){var t=e.target,p=t.getAttribute("data-p"),sp=t.getAttribute
  if(sp){var n=+t.getAttribute("data-n"),k=0;setPath(sp,String(getPath(sp)).replace(TKG,function(m){if(k++!==n)return m;
   if(t.type==="checkbox")return (t.checked?"☒":"☐")+m.slice(1);var v=t.value.replace(/[{}]/g,"");return v.trim()?"{{"+v+"}}":"[________]";}));schedulePreview(e.type==="input"&&t.type!=="checkbox"?250:40);return;}
  if(!p)return;setPath(p,t.type==="checkbox"?t.checked:t.value);
+ /* Nature « contrôle … annuel » choisie : la partie « Contrôle périodique annuel » est ajoutée d'office */
+ if(p==="info.interv"&&e.type==="change"&&/annuel/i.test(t.value)&&state.secs.i_ctrl&&!state.on.i_ctrl){state.on.i_ctrl=true;renderEditor();toast("Partie « Contrôle périodique annuel » ajoutée au rapport.");}
  var m=/^types\.(\w+)$/.exec(p);if(m&&e.type==="change"){syncType(m[1],t.checked);renderEditor();}
  schedulePreview(e.type==="input"&&t.type!=="checkbox"&&t.tagName!=="SELECT"?250:40);}
 function putImg(key,c){if(key.indexOf("sign:")===0){var q=key.slice(5).split("|");state.secs[q[0]].blocks[+q[1]].img=c;}else getItems(key.slice(6)).push({t:"img",img:c});renderEditor();renderPreview();}
@@ -96,7 +102,13 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
   var id="c"+(m+1);state.secs[id]={titre:"NOUVELLE PARTIE",blocks:[],pb:false,tag:"",o:"x"};state.on[id]=true;O.splice(i+1,0,id);}
  else if(a==="badd"){if(d.b==="mach")L.forEach(function(x){if(x.t==="mach")x.open=false;});L.push(NEWB[d.b]());}
  else if(a==="bup"||a==="bdn")sw(L,i,a==="bup"?i-1:i+1);
- else if(a==="bdel"){if(K&&K.t==="mach"&&!confirm("Supprimer cette machine et toutes ses mesures ?"))return;L.splice(i,1);}
+ else if(a==="bdel"){if(K&&K.t==="mach"&&!confirm("Supprimer cette machine et toutes ses mesures ?"))return;
+  if(K&&K.t==="chk"&&!confirm("Supprimer l'équipement « "+(K.name||"Équipement")+" » et tous ses points de contrôle ?"))return;L.splice(i,1);}
+ /* Retirer / remettre une partie entière (le contenu est conservé, seule l'inclusion change) */
+ else if(a==="secoff"||a==="secon"){var on=a==="secon";
+  if(!on&&/^t_/.test(d.k)){var tk=d.k.slice(2);state.types[tk]=false;syncType(tk,false);}   /* type de locaux : comme décocher la case */
+  else state.on[d.k]=on;
+  if(!on)toast("Partie retirée du rapport. Pour la remettre : « + Ajouter cette partie ».");}
  else if(a==="bdup")L.splice(i+1,0,JSON.parse(JSON.stringify(K)));
  else if(a==="kvadd")K.rows.push(C("Champ",[],{v:Z}));
  else if(a==="kvdel")K.rows.splice(j,1);

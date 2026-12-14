@@ -17,7 +17,7 @@ function itvEd(sid,i,b){var p="secs."+sid+".blocks."+i,A=function(a,x,y){return 
 
  if(b.t==="chk"){var n=b.rows.length,ok=b.rows.filter(function(r){return r.s==="OK";}).length,ko=b.rows.filter(function(r){return r.s==="KO";}).length,na=b.rows.filter(function(r){return r.s==="NA";}).length,op=b.open!==false;
   h='<div class="card"><div class="mh"'+A("mtoggle")+'<span class="ar">'+(op?"▾":"▸")+"</span><b>"+esc(b.name||"Équipement")+'</b><span class="bd'+(ko?" ko":(n&&ok+na===n?" full":""))+'">'+(ok+ko+na)+"/"+n+(ko?" · "+ko+" défaut"+(ko>1?"s":""):"")+"</span></div>";
-  if(!op)return h+"</div>";
+  if(!op)return h.replace('</span></div>','</span><button class="del mh-del"'+A("bdel")+'✕</button></div>')+"</div>";   /* ✕ : supprimer l'équipement sans l'ouvrir */
   h+="<label>Équipement</label>"+inp(p+".name",b.name,"text","ex. Groupe CTA 101");
   b.rows.forEach(function(r,j){var q=p+".rows."+j+".";
    h+='<div class="pt">'+nm(q+"l",r.l,"Point de contrôle",["crdel",j])
@@ -67,7 +67,7 @@ function itvAct(a,d,S,L,K,i,j){
 /* Bandeau « Type de rapport » (fixe en haut : retour à l'accueil + cas d'installation) + libellés adaptés */
 var _re=renderEditor;
 renderEditor=function(){_re();var E=document.getElementById("editor"),I=state.info,iv=state.mode==="interv";
- if(iv){Array.prototype.forEach.call(E.querySelectorAll(":scope > fieldset"),function(f){var l=f.querySelector("legend");if(l&&l.textContent==="Type de contrôle")f.remove();});
+ if(iv){Array.prototype.forEach.call(E.querySelectorAll(":scope > fieldset"),function(f){var l=f.querySelector("legend");if(l&&l.textContent==="Type de locaux")f.remove();});
   ["info.sous","info.responsable"].forEach(function(q){var e=E.querySelector('[data-p="'+q+'"]');if(e){e.style.display="none";if(e.previousElementSibling)e.previousElementSibling.style.display="none";}});
   [["info.affaire","Référence AAI"],["info.operateur","Intervenant"]].forEach(function(x){var e=E.querySelector('[data-p="'+x[0]+'"]');if(e&&e.previousElementSibling)e.previousElementSibling.textContent=x[1];});}
  var bt=function(on,a,t,x){return '<button class="seg'+(on?" on":"")+'" style="flex:1;min-height:50px" data-act="mode" data-m="'+a+'"'+(x?' data-c="'+x+'"':"")+">"+t+"</button>";};

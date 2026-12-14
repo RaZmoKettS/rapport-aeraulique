@@ -173,9 +173,10 @@ Le fichier montre une technique utile : **« envelopper » une fonction existant
 ## 7. Publier une mise à jour
 
 1. Modifier les fichiers.
-2. Dans `sw.js`, augmenter le numéro : `var V = "aai-rapport-v24";` → `v25`. Sinon, les tablettes gardent l'ancienne version en mémoire.
+2. Dans `sw.js`, augmenter le numéro : `var V = "aai-rapport-v25";` → `v26`. Sinon, les tablettes gardent l'ancienne version en mémoire.
 3. Si vous avez **ajouté un nouveau fichier**, l'ajouter aussi dans la liste `FILES` de `sw.js` (sinon il ne marche pas hors ligne).
-4. Envoyer sur GitHub. Sur la tablette : ouvrir l'appli avec du réseau, la fermer complètement, la rouvrir.
+4. Envoyer sur GitHub (et fusionner dans `main`). Les tablettes ouvertes avec du réseau se mettent à jour **toutes seules** : l'appli se recharge d'elle-même quelques secondes après.
+5. Si vous changez la **structure** d'un rapport (titre de partie, nouvelle partie…), pensez à `migrerBrouillon()` à la fin de `js/donnees/rapport-mesure.js` : elle met à jour les brouillons déjà commencés.
 
 ---
 
@@ -206,5 +207,6 @@ L'ancien code était très compact (tout sur une ligne). La réécriture lisible
 - ✅ `js/donnees/base-appareils.js` (nouveau)
 - ✅ `js/editeur/base-appareils-ecran.js` (nouveau)
 - ✅ `js/app/historique.js` (nouveau)
+- ✅ `js/app/animation-export.js` (nouveau)
 - ⏳ `js/editeur/formulaire.js`, `js/editeur/intervention.js`
 - ⏳ `js/apercu/…`, `js/export/…`, `js/app/…`

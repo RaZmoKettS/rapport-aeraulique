@@ -68,7 +68,18 @@ function startApp(){
   kvGet(slotKey("mesure"),function(r){got("mesure",r);});
   kvGet(slotKey("interv"),function(r){got("interv",r);});
   setTimeout(function(){fin(true);},4000);
-  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+    /* Mise à jour automatique : quand une nouvelle version (sw.js) prend la main pendant que l'appli est ouverte,
+       on recharge la page. Sur l'accueil : tout de suite. Dans un rapport : on enregistre d'abord le brouillon. */
+    var dejaControle=!!navigator.serviceWorker.controller,recharge=false;
+    navigator.serviceWorker.addEventListener("controllerchange",function(){
+      if(!dejaControle||recharge)return;      /* toute première installation : rien à recharger */
+      recharge=true;
+      if(typeof flushSave==="function")flushSave();
+      toast("Nouvelle version de l'appli : rechargement…");
+      setTimeout(function(){location.reload();},900);
+    });
+    window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(r){r.update();}).catch(function(){});});}
 }
 /* ---- Démarrage ---- */
 startApp();
