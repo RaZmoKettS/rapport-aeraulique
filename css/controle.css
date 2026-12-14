@@ -1,0 +1,51 @@
+/* ==========================================================================
+   CONTRÔLE PÉRIODIQUE ANNUEL — carte « Valeurs de référence / valeurs mesurées »
+   (formulaire uniquement ; voir js/editeur/controle-periodique.js)
+   Pensé pour la tablette : grands champs, gros boutons OUI / NON.
+   ========================================================================== */
+
+/* Les 3 étapes en haut de la carte */
+.ctl-guide{margin:6px 0 4px;padding:10px 12px 10px 30px;background:var(--blue-soft,#e6f4fb);border-radius:10px;font-size:13px;line-height:1.45;color:var(--text,#2b3a4a)}
+.ctl-guide li{margin:2px 0}
+
+/* Une carte par paramètre */
+.ctl-row{padding:12px 14px;border-left:4px solid var(--line,#e1e9f2)}
+.ctl-row.is-oui{border-left-color:var(--green,#159D4E)}
+.ctl-row.is-non{border-left-color:var(--red,#d64545)}
+.ctl-tete{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink,#0f1b2d);margin-bottom:8px}
+.ctl-tete .ctl-nom{flex:1;width:auto!important;min-height:44px;font-weight:700;text-align:left}
+
+/* Référence → Mesuré, côte à côte */
+.ctl-vals{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.ctl-fl{font-size:20px;color:var(--muted,#6b7a8c);padding-bottom:12px}
+.ctl-champ{display:block;margin:0;min-width:0;cursor:text}
+.ctl-et{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted,#6b7a8c);margin-bottom:4px}
+.ctl-champ.ref .ctl-et{color:#5b4fa8}
+.ctl-champ.mes .ctl-et{color:var(--blue-d,#0f7fb3)}
+.ctl-et small{display:inline;margin-left:6px;font-weight:400;text-transform:none;letter-spacing:0}
+
+/* Le champ et son unité forment une seule boîte */
+.ctl-saisie{display:flex;align-items:stretch;border:1.5px solid #cdd6e0;border-radius:10px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.ctl-champ.ref .ctl-saisie{background:#f6f4fc;border-color:#d6d0ee}
+.ctl-saisie:focus-within{border-color:var(--blue,#159DD9);box-shadow:0 0 0 3px rgb(var(--acc,21 157 217) / .18)}
+#editor .ctl-saisie input.sl{flex:1;width:auto;min-width:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:50px;padding:0 12px;font-size:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+#editor .ctl-saisie input.sl:focus{outline:none;box-shadow:none}
+.ctl-u{display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:600;color:var(--muted,#6b7a8c);background:rgba(15,27,45,.04);border-left:1px solid #e1e9f2;white-space:nowrap}
+
+/* Écart + OUI / NON */
+.ctl-bas{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:10px}
+.ctl-ecart{font-size:13px;color:var(--muted,#6b7a8c);font-style:italic}
+.ctl-ecart.ok{font-style:normal;font-weight:700;color:var(--ink,#0f1b2d);background:#f1f6fb;border-radius:8px;padding:4px 10px}
+.ctl-q{margin-left:auto;font-size:13px;font-weight:700;color:var(--ink,#0f1b2d)}
+.ctl-ok{display:flex;gap:8px}
+.ctl-ok .seg{min-width:84px;min-height:48px;font-size:15px}
+
+/* Champ « N° / date du rapport de mesure initial » et autres champs de la partie : plus grands */
+#sec_i_ctrl .card .slots input.sl{min-width:140px;min-height:40px}
+
+/* Téléphone / tablette étroite : les deux champs l'un sous l'autre */
+@media (max-width:520px){
+  .ctl-vals{grid-template-columns:1fr}
+  .ctl-fl{display:none}
+  .ctl-q{margin-left:0;width:100%}
+}

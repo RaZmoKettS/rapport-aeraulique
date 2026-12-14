@@ -107,6 +107,7 @@ js/
 ├── editeur/     ← LE FORMULAIRE de gauche
 │   ├── formulaire.js             cartes de saisie, gestion des clics
 │   ├── intervention.js           cartes propres au rapport d'intervention, annuler/rétablir
+│   ├── controle-periodique.js    saisie guidée « valeurs de référence / mesurées » (contrôle annuel)
 │   ├── base-appareils-ecran.js   écran « 🗂 Appareils » + menu déroulant
 │   └── photos-legendes.js        photos et flèches de légende
 ├── apercu/      ← LES PAGES A4 de droite
