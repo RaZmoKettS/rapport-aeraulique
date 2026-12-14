@@ -126,7 +126,8 @@ fieldset{min-width:0}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c2833;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:10000;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 label.fbtn{display:inline-block;position:relative;background:#e3e8ed;color:#1c2833;border-radius:4px;padding:8px 14px;cursor:pointer;font-size:14px;margin:4px 6px 4px 0}
-label.fbtn input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+label.fbtn{position:relative}
+label.fbtn input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;overflow:hidden}
 .cam{display:none}
 #xbtns{display:none;margin-top:14px}
 #xbtns button{width:100%}
@@ -242,3 +243,10 @@ fieldset.part-off .row{justify-content:space-between;gap:10px;flex-wrap:wrap;ali
 .pill input:checked+span::before{content:"✓ "}
 .pill input:focus-visible+span{outline:3px solid rgba(21,157,217,.45);outline-offset:2px}
 #editor .lien-edit{display:block;margin-top:8px;border:0!important;background:none!important;box-shadow:none!important;padding:2px 0!important;min-height:0!important;color:#6b7785!important;font-size:12px;font-weight:500;text-decoration:underline;cursor:pointer;transform:none!important}   /* !important : passe devant le style général des boutons (theme-pro.css) */
+
+/* Champ seul d'une carte (ex. « Installation », « Polluants spécifiques ») : toute la largeur */
+.slots.plein input.sl{display:block;width:100%;box-sizing:border-box;margin:6px 0 0;min-height:42px;font-size:15px;border:1px solid #c9d5e1;border-radius:10px;padding:8px 12px;background:#fff}
+.pill span small{font-size:11px;opacity:.75}
+.pt .ph .ph-d{margin-left:12px;font-weight:600;font-size:13px}
+.pt .ph .ph-d small{font-weight:400;color:#6b7785}
+#editor{overflow-anchor:none}

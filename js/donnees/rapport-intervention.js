@@ -134,27 +134,50 @@ function cmpY(b) {
 
 /* --------------------------------------------------------------------------
    3. TABLEAU DE PÉRIODICITÉ : H = hebdo, M = mensuel, T = trimestriel, A = annuel
-   Chaque ligne : [opération, appareil, fréquences]
+   Chaque ligne : [opération, appareil, fréquences, type d'entretien]
+   Type d'entretien : "tous", "cta", "poussiere" (dépoussiéreur) ou "huile" (brouillard d'huile).
+   Un nouveau rapport reçoit les opérations de son type + celles marquées "tous".
    -------------------------------------------------------------------------- */
 var PER = [
-  ["Nettoyage pré-filtre métallique", "Groupe HP", "H"],
-  ["Vérification groupe, aspect général", "", "T"],
-  ["Vérification réseaux, tubes, raccords, flexibles", "", "A"],
-  ["Vérification fonctionnement turbine", "", "H"],
-  ["Vérification manchettes souples, plots anti-vibratiles", "CTA", "T"],
-  ["Vérification et changement pile de secours du régulateur", "", "A"],
-  ["Vérification des connexions électriques", "", "A"],
-  ["Vérification des éléments filtrants", "", "HMTA"],
-  ["Vérification aspect général des réseaux", "Réseaux", "A"],
-  ["Vérification fonctionnement des clapets sur réseaux", "", "M"],
-  ["Vérification et nettoyage des grilles de soufflage et de reprise", "Grilles", "T"],
-  ["Mesures aérauliques par personne compétente", "", "A"]
+  /* Pour tous les types */
+  ["Vérification groupe, aspect général", "", "T", "tous"],
+  ["Vérification fonctionnement turbine", "", "H", "tous"],
+  ["Vérification réseaux, tubes, raccords, flexibles", "", "A", "tous"],
+  ["Vérification fonctionnement des clapets sur réseaux", "", "M", "tous"],
+  ["Vérification des connexions électriques", "", "A", "tous"],
+  ["Vérification aspect général des réseaux", "Réseaux", "A", "tous"],
+  ["Mesures aérauliques par personne compétente", "", "A", "tous"],
+  /* CTA */
+  ["Vérification des éléments filtrants", "CTA", "HMTA", "cta"],
+  ["Remplacement des filtres", "CTA", "T", "cta"],
+  ["Vérification manchettes souples, plots anti-vibratiles", "CTA", "T", "cta"],
+  ["Vérification courroies et poulies", "CTA", "T", "cta"],
+  ["Nettoyage du bac à condensats et du siphon", "CTA", "T", "cta"],
+  ["Nettoyage de l'échangeur", "CTA", "A", "cta"],
+  ["Vérification et changement pile de secours du régulateur", "", "A", "cta"],
+  ["Vérification et nettoyage des grilles de soufflage et de reprise", "Grilles", "T", "cta"],
+  /* Dépoussiéreur */
+  ["Vidange du bac / des sacs de récupération des poussières", "Dépoussiéreur", "H", "poussiere"],
+  ["Contrôle de la pression différentielle des filtres", "Dépoussiéreur", "H", "poussiere"],
+  ["Vérification du décolmatage (air comprimé, électrovannes)", "Dépoussiéreur", "M", "poussiere"],
+  ["Vérification de l'étanchéité du caisson et des portes", "Dépoussiéreur", "T", "poussiere"],
+  ["Remplacement des manches / cartouches filtrantes", "Dépoussiéreur", "A", "poussiere"],
+  /* Brouillard d'huile */
+  ["Nettoyage pré-filtre métallique", "Groupe HP", "H", "huile"],
+  ["Vidange et nettoyage du bac de récupération d'huile", "", "M", "huile"],
+  ["Vérification des retours d'huile vers la machine", "", "M", "huile"],
+  ["Remplacement des filtres coalesceurs / cartouches", "", "A", "huile"]
 ];
 /* Liste « Opérations de maintenance » de la base de données : au départ, ce même tableau */
-BDD_LISTES.operations.defaut = PER.map(function (x) { return { o: x[0], a: x[1], p: x[2] }; });
+BDD_LISTES.operations.defaut = PER.map(function (x) { return { o: x[0], a: x[1], p: x[2], cas: x[3] }; });
 
-function PERIO() {
-  return { t: "perio", rows: PER.map(function (x) { return { o: x[0], a: x[1], p: x[2] }; }) };
+/* Tableau de périodicité d'un nouveau rapport : opérations du type c + celles de « tous ».
+   On part de la base de données (modifiable), pas du tableau PER ci-dessus. */
+function PERIO(c) {
+  var rows = bddLire("operations")
+    .filter(function (op) { return !c || !op.cas || op.cas === "tous" || op.cas === c; })
+    .map(function (op) { return { o: op.o || "", a: op.a || "", p: op.p || "" }; });
+  return { t: "perio", rows: rows };
 }
 
 
@@ -231,7 +254,7 @@ function itvSecs(c) {
 
     i_bon: { titre: "BON D'INTERVENTION", blocks: [IT([])] },
 
-    i_perio: { titre: "CONTRÔLE ET PRÉCONISATIONS (PÉRIODICITÉ)", blocks: [PERIO()] },
+    i_perio: { titre: "CONTRÔLE ET PRÉCONISATIONS (PÉRIODICITÉ)", blocks: [PERIO(c)] },
 
     i_concl: { titre: "CONCLUSION ET PRÉCONISATIONS", blocks: [
       { t: "synth" },                          // synthèse automatique des défauts
@@ -257,7 +280,7 @@ var CTRL_LOCAUX = [
   ["spec", "Pollution spécifique",     "Locaux à pollution spécifique (Art. 4.2.a)"],
   ["rec",  "Avec recyclage",           "Locaux avec système de recyclage (Art. 4.2.b – contrôle semestriel)"]
 ];
-function ctrlPoint(nom) { return { n: nom || "", d: "", qr: "", v: "", ok: "" }; }
+function ctrlPoint(nom) { return { n: nom || "", d: "", qr: "", v: "", q: "", src: "v", ok: "" }; }
 function CTRL() {
   return {
     t: "ctrl", locaux: "", refNo: "", refDate: "",
@@ -281,8 +304,18 @@ function num(x) { return parseFloat(String(x == null ? "" : x).replace(",", ".")
 function section(dmm) { var d = num(dmm); return d > 0 ? Math.PI * d * d / 4e6 : NaN; }
 /* Vitesse de référence (m/s) = débit (m³/h) / 3600 / section */
 function ctrlVRef(p) { var s = section(p.d), q = num(p.qr); return s > 0 && q >= 0 ? q / 3600 / s : null; }
-/* Débit mesuré (m³/h) = vitesse (m/s) × section × 3600 */
-function ctrlQMes(p) { var s = section(p.d), v = num(p.v); return s > 0 && v >= 0 ? v * s * 3600 : null; }
+/* Mesure du jour : on saisit SOIT la vitesse (p.v), SOIT le débit (p.q) ;
+   l'autre se calcule avec le même Ø. p.src dit lequel a été saisi ("v" ou "q").
+   Débit mesuré (m³/h) = vitesse (m/s) × section × 3600 */
+function ctrlQMes(p) {
+  if (p.src === "q") { var q = num(p.q); return q >= 0 ? q : null; }
+  var s = section(p.d), v = num(p.v); return s > 0 && v >= 0 ? v * s * 3600 : null;
+}
+/* Vitesse mesurée (m/s) = débit (m³/h) / 3600 / section */
+function ctrlVMes(p) {
+  if (p.src !== "q") { var v = num(p.v); return v >= 0 ? v : null; }
+  var s = section(p.d), q = num(p.q); return s > 0 && q >= 0 ? q / 3600 / s : null;
+}
 /* Écart en % entre le débit mesuré et le débit de référence */
 function ctrlEcart(p) { var q = ctrlQMes(p), r = num(p.qr); return q != null && r > 0 ? (q - r) / r * 100 : null; }
 function ctrlEcartTexte(p) { var e = ctrlEcart(p); return e == null ? "" : (e > 0 ? "+" : "") + nf(e) + " %"; }
@@ -301,8 +334,8 @@ function ctrlBlocks(b) {
   out.push({ t: "table", w1: 22, title: "Débits : valeurs de référence et mesures du jour",
     cols: ["Point de mesure", "Ø gaine (mm)", "Q réf. (m³/h)", "V réf. (m/s)", "V mesurée (m/s)", "Q mesuré (m³/h)", "Écart", "Conforme"],
     rows: b.points.map(function (p) {
-      var vr = ctrlVRef(p), qm = ctrlQMes(p);
-      return [tiret(p.n), tiret(p.d), tiret(p.qr), vr == null ? "—" : nf(vr), tiret(p.v), qm == null ? "—" : nf0(qm), tiret(ctrlEcartTexte(p)), ouiNon(p.ok)];
+      var vr = ctrlVRef(p), vm = ctrlVMes(p), qm = ctrlQMes(p);
+      return [tiret(p.n), tiret(p.d), tiret(p.qr), vr == null ? "—" : nf(vr), vm == null ? "—" : nf(vm), qm == null ? "—" : nf0(qm), tiret(ctrlEcartTexte(p)), ouiNon(p.ok)];
     }) });
 
   if (b.autres.length) out.push({ t: "table", w1: 34, title: "Autres paramètres",

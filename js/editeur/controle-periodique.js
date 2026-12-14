@@ -45,12 +45,15 @@ function etape(n, titre, aide, contenu) {
     + (aide ? '<div class="hint">' + aide + "</div>" : "") + contenu + "</div>";
 }
 
-/* Résultats calculés d'un point de débit (mis à jour pendant la frappe, voir plus bas) */
+/* Résultats calculés d'un point de débit (mis à jour pendant la frappe, voir plus bas).
+   vm / qm : valeur à afficher dans le champ « vitesse » / « débit » du jour quand
+   c'est l'AUTRE champ qui a été saisi (vide si incalculable). */
 function calculs(p) {
-  var vr = ctrlVRef(p), qm = ctrlQMes(p), e = ctrlEcart(p);
+  var vr = ctrlVRef(p), vm = ctrlVMes(p), qm = ctrlQMes(p), e = ctrlEcart(p);
   return {
     vr: vr == null ? "—" : nf(vr) + " m/s",
-    qm: qm == null ? "—" : nf0(qm) + " m³/h",
+    vm: vm == null ? "" : nf(vm),
+    qm: qm == null ? "" : nf0(qm),
     ecart: e == null ? "" : ctrlEcartTexte(p),
     loin: e != null && Math.abs(e) > 20   // simple repère visuel, la conformité reste votre choix
   };
@@ -87,15 +90,15 @@ function ctrlEd(sid, i, b) {
       +   "<label>Débit Q réf. <small>m³/h</small>" + champ(q + "qr", p.qr, "Q", true) + "</label>"
       +   '<div class="ctl-calc"><small>Vitesse réf. calculée</small><b data-ctl-calc="' + sid + "|" + i + "|" + j + '|vr">' + c.vr + "</b></div>"
       +   '<span class="ctl-lib">Mesure du jour</span>'
-      +   "<label>Vitesse V <small>m/s</small>" + champ(q + "v", p.v, "V", true) + "</label>"
-      +   '<div class="ctl-calc"><small>Débit mesuré calculé</small><b data-ctl-calc="' + sid + "|" + i + "|" + j + '|qm">' + c.qm + "</b></div>"
+      +   "<label>Vitesse V <small>m/s</small>" + champ(q + "v", p.src === "q" ? c.vm : p.v, "V", true) + "</label>"
+      +   "<label>ou débit Q <small>m³/h</small>" + champ(q + "q", p.src === "q" ? p.q : c.qm, "Q", true) + "</label>"
       +   '<div class="ctl-calc"><small>Écart / réf.</small><b class="' + (c.loin ? "loin" : "") + '" data-ctl-calc="' + sid + "|" + i + "|" + j + '|ecart">' + (c.ecart || "—") + "</b></div>"
       + "</div>"
       + conforme(p.ok, sid, i, "points." + j + ".ok")
       + "</div>";
   }).join("");
   h += etape(3, "Débits",
-    "Référence : saisissez le <b>Ø</b> et le <b>débit</b>, la vitesse se calcule. Mesure du jour : saisissez la <b>vitesse</b>, le débit se calcule (même Ø).",
+    "Référence : saisissez le <b>Ø</b> et le <b>débit</b>, la vitesse se calcule. Mesure du jour : saisissez <b>la vitesse OU le débit</b>, l'autre se calcule tout seul (même Ø).",
     pts + '<button class="sec"' + act("ctladd", sid, i, "points") + ">+ Ajouter un point de mesure</button>");
 
   /* 4. Autres paramètres */
@@ -179,15 +182,21 @@ document.addEventListener("input", function (e) {
   var p = e.target.getAttribute("data-p") || "";
   var m = /^secs\.(\w+)\.blocks\.(\d+)\.points\.(\d+)\./.exec(p);
   if (!m) return;
-  var point = state.secs[m[1]].blocks[+m[2]].points[+m[3]], c = calculs(point);
+  var point = state.secs[m[1]].blocks[+m[2]].points[+m[3]];
+  var champ = p.slice(m[0].length);                    // "d", "qr", "v" ou "q"
+  if (champ === "v" || champ === "q") point.src = champ;   // le champ tapé devient la source
+  var c = calculs(point);
   var cle = m[1] + "|" + m[2] + "|" + m[3] + "|";
+  /* On remplit l'AUTRE champ du jour (vitesse ou débit) avec la valeur calculée */
+  var autre = point.src === "q" ? "v" : "q";
+  var cible = document.querySelector('[data-p="' + m[0] + autre + '"]');
+  if (cible && cible !== e.target) cible.value = autre === "v" ? c.vm : c.qm;
   var maj = function (nom, texte) {
     var el = document.querySelector('[data-ctl-calc="' + cle + nom + '"]');
     if (el) el.textContent = texte;
     return el;
   };
   maj("vr", c.vr);
-  maj("qm", c.qm);
   var ec = maj("ecart", c.ecart || "—");
   if (ec) ec.classList.toggle("loin", c.loin);
 });

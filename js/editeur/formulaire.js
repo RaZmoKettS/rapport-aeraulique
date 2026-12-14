@@ -28,20 +28,21 @@ function blockEd(sid,i,b){if(b.t==="ctrl")return ctrlEd(sid,i,b);   /* contrôle
   if(!op)return h2+"</div>";
   h2+='<label>Nom de la machine</label><input type="text" enterkeyhint="next" data-p="'+p+'.name" value="'+esc(b.name)+'" placeholder="ex. Cabine de peinture n°2">';
   b.rows.forEach(function(r,j){var q=p+".rows."+j+".",ni=function(f,ph){return '<input type="text" inputmode="decimal" enterkeyhint="next" data-p="'+q+f+'" value="'+esc(r[f])+'" placeholder="'+ph+'">';};
-   h2+='<div class="pt"><div class="ph"><span>Point n°</span><input type="text" inputmode="numeric" enterkeyhint="next" data-p="'+q+'n" value="'+esc(r.n)+'"><button class="del"'+D("pdel",j)+"✕</button></div>"
+   h2+='<div class="pt"><div class="ph"><span>Point n°</span><input type="text" inputmode="numeric" enterkeyhint="next" data-p="'+q+'n" value="'+esc(r.n)+'"><span class="ph-d">Ø gaine <small>mm</small></span><input type="text" inputmode="decimal" enterkeyhint="next" data-p="'+q+'d" value="'+esc(r.d||"")+'" placeholder="Ø" title="Avec le Ø : tapez le débit, la vitesse se calcule (et inversement)"><button class="del"'+D("pdel",j)+"✕</button></div>"
     +'<div class="pg3"><span></span><span class="c">Débit Q<small>m³/h</small></span><span class="c">Vitesse V<small>m/s</small></span><span class="c">Pression ΔP<small>Pa</small></span>'
     +'<span class="l">Mesuré</span>'+ni("q","Q")+ni("v","V")+ni("p","ΔP")+'<span class="l">Réf.</span>'+ni("qr","réf.")+ni("vr","réf.")+ni("pr","réf.")
     +'<span class="l">Suit les exig.</span><button class="seg'+(r.ok==="OK"?" on":"")+'"'+D("okset",j,"OK")+'OUI</button><button class="seg'+(r.ok==="NON"?" on no":"")+'"'+D("okset",j,"NON")+"NON</button><span></span></div></div>";});
   return h2+'<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sec"'+D("padd")+'+ Point</button><button class="sec"'+D("mdup")+'⧉ Dupliquer la machine</button><button class="del"'+D("bdel")+"✕ Supprimer</button></div></div>";}
  if(b.t==="h")return '<div class="sub">'+esc(F(b.v))+"</div>";
+ if(b.t==="text"){var suiv=state.secs[sid].blocks[i+1];if(suiv&&suiv.t==="kv"&&suiv.rows[0]&&suiv.rows[0].ti&&String(b.v).replace(/\s*:\s*$/,"")===suiv.rows[0].ti)return "";}   /* titre en double avec la carte suivante */
  if(b.t==="text")return /\[_{3,}\]|\{\{/.test(b.v)?'<div class="card">'+slots(p+".v",b.v)+"</div>":'<div class="hint" style="margin:6px 0">'+mk(b.v)+"</div>";
  if(b.t==="kv"){h="";b.rows.forEach(function(r,j){var q=p+".rows."+j,ed=KVE[sid+"|"+i+"|"+j],O=r.o||[];
-   h+='<div class="card"><div class="row"><b>'+esc(r.l||r.ti||"")+'</b>'+(ed?'<button class="del"'+D("kvdel",j)+"✕</button>":"")+"</div>"+(r.v?slots(q+".v",r.v):"");
+   h+='<div class="card"><div class="row"><b>'+esc(r.l||r.ti||"")+'</b>'+(ed?'<button class="del"'+D("kvdel",j)+"✕</button>":"")+"</div>"+(r.v?(/^\s*(\[_{3,}\]|\{\{[^}]*\}\})\s*$/.test(r.v)?slots(q+".v",r.v).replace('class="slots"','class="slots plein"'):slots(q+".v",r.v)):"");
    /* Cases à cocher affichées comme des boutons à toucher (« pastilles ») ; ✕ et ajout seulement en mode « Modifier les choix » */
    if(!ed){if(O.length)h+='<div class="pills">'+O.map(function(x,m){return '<label class="pill"><input type="checkbox" data-p="'+q+".o."+m+'.c"'+(x.c?" checked":"")+"><span>"+mk(x.l)+"</span></label>";}).join("")+"</div>";}
    else{O.forEach(function(x,m){h+='<div class="chk"><label><input type="checkbox" data-p="'+q+".o."+m+'.c"'+(x.c?" checked":"")+"> "+(x.f?mk(x.l):"")+"</label>"+(x.f?"":inp(q+".o."+m+".l",x.l))+'<button class="del"'+D("odel",j,m)+"✕</button></div>";});
     h+='<button class="sec"'+D("oadd",j)+"+ Case à cocher</button>";}
-   h+='<button class="lien-edit"'+D("kvedit",j)+(ed?"✓ Terminé":"✎ Modifier les choix")+"</button></div>";});return h;}
+   h+=(O.length||ed?'<button class="lien-edit"'+D("kvedit",j)+(ed?"✓ Terminé":"✎ Modifier les choix")+"</button>":"")+"</div>";});return h;}
  h='<div class="card"><div class="row"><b>'+esc(b.ti||({table:"Tableau",lines:b.l,items:"Photos / schémas",sign:"Date et signature"})[b.t])+"</b>"+(b.lock||b.t==="sign"?"":'<button class="del" style="padding:2px 7px"'+D("bdel")+"✕</button>")+"</div>";
  if(b.t==="table"&&estTableauInstruments(b))return editeurInstruments(sid,i,b);   /* un menu déroulant par ligne : base-donnees-ecran.js */
  if(b.t==="table"){var n=b.cols.length,gs=' style="grid-template-columns:repeat('+n+',minmax(76px,1fr)) auto">';
@@ -61,7 +62,7 @@ function renderEditor(){var NUM={};secList().forEach(function(s){NUM[s.k]=s.n;})
   +"<label>Responsable</label>"+inp("info.responsable",I.responsable)+"<label>Date</label>"+inp("info.date",I.date,"date")
   +"<div class=\"hint\">Sommaire automatique et obligatoire. Date, opérateur, site et responsable se reportent dans tout le rapport.</div></fieldset>";
  h+='<fieldset><legend>Type de locaux</legend><div class="hint">Cochez un ou plusieurs types de locaux : la partie correspondante est ajoutée après « Identification ». Décochez pour la retirer.</div>'
-  +TYPES.map(function(t){return '<div class="chk"><input type="checkbox" data-p="types.'+t.k+'"'+(state.types[t.k]?" checked":"")+"><b>"+esc(t.l)+'</b> <span style="color:#6b7785;font-size:11px">('+t.tag+")</span></div>";}).join("")+"</fieldset>";
+  +'<div class="pills">'+TYPES.map(function(t){return '<label class="pill"><input type="checkbox" data-p="types.'+t.k+'"'+(state.types[t.k]?" checked":"")+"><span>"+esc(t.l)+' <small>('+esc(t.tag)+")</small></span></label>";}).join("")+"</div></fieldset>";
  h+='<fieldset><legend>Structure et titres</legend><div class="hint">Les titres sont fixes. Cochez les parties facultatives à inclure ; numérotation et sommaire se mettent à jour tout seuls.</div>';
  state.order.forEach(function(k){var S=state.secs[k],lk=S.fixed||S.req;h+='<div class="chk"><input type="checkbox" data-p="on.'+k+'"'+(state.on[k]?" checked":"")+(lk?" disabled":"")+"><b><a href=\"#\" data-act=\"goto\" data-k=\""+k+"\" style=\"color:inherit;text-decoration:none\">"+(NUM[k]?NUM[k]+". ":"")+esc(S.titre)+"</a></b>"+(lk?' <span style="color:#6b7785;font-size:11px">(obligatoire)</span>':"")+"</div>";});
  h+="</fieldset>";
@@ -71,10 +72,13 @@ function renderEditor(){var NUM={};secList().forEach(function(s){NUM[s.k]=s.n;})
   h+='<fieldset id="sec_'+k+'"><legend>'+(NUM[k]?NUM[k]+". ":"")+esc(S.titre)+"</legend>"
    +(lk?"":'<div class="part-outils"><button class="sec" data-act="secoff" data-k="'+k+'" title="Retirer toute cette partie du rapport">✕ Retirer cette partie</button></div>');
   if(S.fixed){h+='<div class="hint">Partie obligatoire : Date, Opérateur, Site et Responsable viennent de « En-tête du rapport ». Cochez ici la nature de l\'intervention.</div>';
-   S.blocks[1].rows[0].o.forEach(function(x,m){h+='<div class="chk"><input type="checkbox" data-p="secs.'+k+'.blocks.1.rows.0.o.'+m+'.c"'+(x.c?" checked":"")+"> "+mk(x.l)+"</div>";});}
+   h+='<div class="pills">'+S.blocks[1].rows[0].o.map(function(x,m){return '<label class="pill"><input type="checkbox" data-p="secs.'+k+'.blocks.1.rows.0.o.'+m+'.c"'+(x.c?" checked":"")+"><span>"+mk(x.l)+"</span></label>";}).join("")+"</div>";}
   else S.blocks.forEach(function(b,i){h+=blockEd(k,i,b);});
   h+=extraBar(k)+(S.fixed?"":'<div class="row" style="flex-wrap:wrap;justify-content:flex-start">'+(k==="mesures"?[["mach","+ Ajouter une machine"]]:AB).filter(function(a){return !(a[0]==="items"&&S.blocks.some(function(b){return b.t==="items";}));}).map(function(a){return '<button class="sec" data-act="badd" data-k="'+k+'" data-b="'+a[0]+'">'+a[1]+"</button>";}).join("")+"</div>")+"</fieldset>";});
- document.getElementById("editor").innerHTML=h;initPads();}
+ /* On redessine sans bouger : la position de lecture (formulaire ET page) est gardée telle quelle */
+ var E=document.getElementById("editor"),haut=E.scrollTop,pageY=window.scrollY;
+ E.innerHTML=h;initPads();
+ E.scrollTop=haut;if(window.scrollY!==pageY)window.scrollTo(0,pageY);}
 /* Cartes « libellé + cases » en mode modification (clé "partie|bloc|ligne") : mémoire d'écran seulement, pas dans le rapport */
 var KVE={};
 /* Aperçu différé : la case/le champ réagit tout de suite, l'aperçu A4 (lourd) se redessine juste après, une seule fois même si plusieurs événements arrivent (input + change). */
@@ -144,3 +148,20 @@ window.addEventListener("resize",fit);
 ED.addEventListener("keydown",function(e){var t=e.target;if(e.key!=="Enter"||t.tagName!=="INPUT"||t.type==="checkbox"||t.type==="file")return;
  var f=Array.prototype.filter.call(ED.querySelectorAll("input,textarea,select"),function(x){return x.type!=="file"&&x.type!=="checkbox"&&x.offsetParent!==null;}),k=f.indexOf(t);
  if(k>-1&&f[k+1]){e.preventDefault();f[k+1].focus();if(f[k+1].select)f[k+1].select();}});
+
+/* Carte « Bilan de l'installation » : SUIT / NE SUIT PAS sont exclusifs.
+   Cocher l'un décoche l'autre (dans state ET à l'écran, sans tout redessiner). */
+document.addEventListener("change", function (e) {
+  var el = e.target, p = el.getAttribute && el.getAttribute("data-p");
+  var m = p && /^secs\.(\w+)\.blocks\.(\d+)\.rows\.(\d+)\.o\.(\d+)\.c$/.exec(p);
+  if (!m || !el.checked) return;
+  var ligne = state.secs[m[1]].blocks[+m[2]].rows[+m[3]];
+  if (!/^Bilan/i.test(ligne.ti || ligne.l || "")) return;
+  ligne.o.forEach(function (x, k) {
+    if (k === +m[4]) return;
+    x.c = false;
+    var autre = document.querySelector('[data-p="secs.' + m[1] + ".blocks." + m[2] + ".rows." + m[3] + ".o." + k + '.c"]');
+    if (autre) autre.checked = false;
+  });
+  if (typeof schedulePreview === "function") schedulePreview(30);
+});
