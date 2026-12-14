@@ -1,0 +1,78 @@
+/* ==========================================================================
+   CONTRÔLE PÉRIODIQUE ANNUEL — apparence de l'écran de saisie
+   (js/editeur/controle-periodique.js)
+   ========================================================================== */
+
+/* Chaque étape : un numéro rond + un titre, séparées par un trait */
+.ctl-etape { padding: 14px 0; border-bottom: 1px solid #e6edf3; }
+.ctl-etape:last-child { border-bottom: 0; }
+.ctl-titre { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 15px; }
+.ctl-num {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #159D4E;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  flex: none;
+}
+
+/* Rangée de boutons (type de locaux, examens, bilan) */
+.ctl-boutons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.ctl-boutons .seg { flex: 1 1 auto; min-height: 44px; }
+.ctl-bilan .seg { min-height: 54px; font-size: 15px; }
+
+/* Deux champs côte à côte (n° + date du rapport de référence) */
+.ctl-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ctl label { display: block; font-size: 12px; color: #6b7785; }
+.ctl label input { margin-top: 3px; }
+
+/* Un point de mesure / un paramètre / un examen = une sous-carte */
+.ctl-point {
+  background: #f7fafc;
+  border: 1px solid #e1e9f2;
+  border-radius: 10px;
+  padding: 10px;
+  margin: 8px 0;
+}
+.ctl-entete { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.ctl-entete input { flex: 1; font-weight: 600; }
+
+/* Grille Référence / Mesure du jour : libellé + 2 champs + 1 résultat calculé */
+.ctl-grille {
+  display: grid;
+  grid-template-columns: 110px 1fr 1fr 1fr;
+  gap: 8px 10px;
+  align-items: end;
+}
+.ctl-grille.ctl-3 { grid-template-columns: 1fr 1fr 1fr; }
+.ctl-lib { font-weight: 600; font-size: 13px; color: #2b3a4a; align-self: center; }
+.ctl-grille small { color: #8193a5; }
+
+/* Résultat calculé : fond bleu pâle, pas modifiable */
+.ctl-calc {
+  background: #eaf5fc;
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-height: 40px;
+}
+.ctl-calc small { display: block; font-size: 11px; color: #4a6b85; }
+.ctl-calc b { font-size: 15px; color: #0b5f8a; }
+.ctl-calc b.loin { color: #b3261e; }   /* écart de plus de 20 % : à regarder */
+
+/* Conforme ? OUI / NON */
+.ctl-ok { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.ctl-ok span { font-size: 13px; color: #6b7785; margin-right: 4px; }
+.ctl-ok .seg { min-width: 70px; }
+
+.ctl-examen > b { display: block; margin-bottom: 4px; font-size: 14px; }
+
+/* Téléphone et tablette en portrait : la grille passe sur 2 colonnes */
+@media (max-width: 640px) {
+  .ctl-grille { grid-template-columns: 1fr 1fr; }
+  .ctl-lib { grid-column: 1 / -1; margin-top: 4px; }
+  .ctl-2col { grid-template-columns: 1fr; }
+}

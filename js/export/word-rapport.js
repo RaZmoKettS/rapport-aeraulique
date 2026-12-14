@@ -30,6 +30,6 @@ function buildWordXml(){var o="",I=state.info;IM=[];
   o+=wp(wr(e.n+"\t"+e.t+"\t"+(PM[e.id]||""),{sz:19,b:l1}),{tabs:'<w:tabs><w:tab w:val="left" w:pos="'+(l1?567:1000)+'"/><w:tab w:val="right" w:leader="dot" w:pos="9072"/></w:tabs>',bf:120,af:120,ind:l1?0:283,hang:0});});}
  secList().forEach(function(sc){var S=state.secs[sc.k],n=sc.n,j=0;o+=H1(n+".",ttl(sc.k),S.pb||n===1);
   S.blocks.forEach(function(b){
-   if(isH(b)){o+=H2(n+"."+(++j),HT(b));if(b.t==="mach")o+=tbW(machTbl(b));if(b.t==="chk")o+=tbW(chkTbl(b));}else if(b.t==="cmp")o+=cmpTbls(b).map(tbW).join("");else if(b.t==="perio")o+=tbW(perioTbl(b));else if(b.t==="synth")o+=synthW();else if(b.t==="text")o+=tW(b.v,b.st);else if(b.t==="kv")o+=kvW(b);
+   if(isH(b)){o+=H2(n+"."+(++j),HT(b));if(b.t==="mach")o+=tbW(machTbl(b));if(b.t==="chk")o+=tbW(chkTbl(b));}else if(b.t==="cmp")o+=cmpTbls(b).map(tbW).join("");else if(b.t==="perio")o+=tbW(perioTbl(b));else if(b.t==="ctrl")o+=ctrlBlocks(b).map(function(x){return x.t==="table"?tbW(x):tW(x.v,x.st);}).join("");else if(b.t==="synth")o+=synthW();else if(b.t==="text")o+=tW(b.v,b.st);else if(b.t==="kv")o+=kvW(b);
    else if(b.t==="table")o+=tbW(b);else if(b.t==="lines")o+=lnW(b);else if(b.t==="items")o+=itemsW(b.items);else if(b.t==="sign")o+=signW(b);});});
  return o+wp("",{af:0});}

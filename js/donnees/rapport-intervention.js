@@ -131,6 +131,9 @@ var PER = [
   ["Vérification et nettoyage des grilles de soufflage et de reprise", "Grilles", "T"],
   ["Mesures aérauliques par personne compétente", "", "A"]
 ];
+/* Liste « Opérations de maintenance » de la base de données : au départ, ce même tableau */
+BDD_LISTES.operations.defaut = PER.map(function (x) { return { o: x[0], a: x[1], p: x[2] }; });
+
 function PERIO() {
   return { t: "perio", rows: PER.map(function (x) { return { o: x[0], a: x[1], p: x[2] }; }) };
 }
@@ -139,23 +142,22 @@ function PERIO() {
 /* --------------------------------------------------------------------------
    4. LES 3 CAS D'INSTALLATION
    ord = ordre des parties ; on = parties cochées au départ (les autres restent cochables)
-   « i_ctrl » (contrôle périodique annuel) est proposé dans les 3 cas, décoché :
-   on le coche quand l'intervention est un contrôle annuel.
+   « i_ctrl » (contrôle périodique annuel) est OBLIGATOIRE dans les 3 cas.
    -------------------------------------------------------------------------- */
 var CAS = [["huile", "Brouillard d'huile"], ["cta", "CTA"], ["poussiere", "Dépoussiéreur"]];
 
 var ITV_CAS = {
   huile: {
     ord: ["i_inst", "i_verif", "i_mes", "i_ctrl", "i_app", "i_act", "i_bon", "i_perio", "i_concl"],
-    on:  ["i_inst", "i_verif", "i_mes", "i_app", "i_concl"]
+    on:  ["i_inst", "i_verif", "i_mes", "i_ctrl", "i_app", "i_concl"]
   },
   cta: {
     ord: ["i_inst", "i_verif", "i_act", "i_app", "i_mes", "i_ctrl", "i_bon", "i_perio", "i_concl"],
-    on:  ["i_inst", "i_verif", "i_act", "i_app", "i_mes", "i_bon", "i_perio", "i_concl"]
+    on:  ["i_inst", "i_verif", "i_act", "i_app", "i_mes", "i_ctrl", "i_bon", "i_perio", "i_concl"]
   },
   poussiere: {
     ord: ["i_inst", "i_verif", "i_app", "i_mes", "i_ctrl", "i_act", "i_bon", "i_perio", "i_concl"],
-    on:  ["i_inst", "i_verif", "i_app", "i_mes", "i_concl"]
+    on:  ["i_inst", "i_verif", "i_app", "i_mes", "i_ctrl", "i_concl"]
   }
 };
 
@@ -200,38 +202,12 @@ function itvSecs(c) {
       LN("Prises d'intensité des moteurs :", 3)
     ]},
 
-    /* Contrôle périodique annuel de l'arrêté du 8 octobre 1987 :
-       on compare les mesures du jour aux valeurs du rapport de mesure initial. */
-    i_ctrl: { titre: "CONTRÔLE PÉRIODIQUE ANNUEL (ARRÊTÉ DU 8 OCTOBRE 1987)", blocks: [
+    /* Contrôle périodique annuel de l'arrêté du 8 octobre 1987 (partie OBLIGATOIRE) :
+       on compare les mesures du jour aux valeurs du rapport de mesure initial.
+       Saisie dans un écran dédié : js/editeur/controle-periodique.js */
+    i_ctrl: { titre: "CONTRÔLE PÉRIODIQUE ANNUEL (ARRÊTÉ DU 8 OCTOBRE 1987)", req: true, blocks: [
       T("Comparaison des mesures du jour avec les valeurs de référence du rapport de mesure initial (Dossier de Valeurs de Référence).", "i"),
-      KV(1, [
-        C("Type de locaux", [
-          "Locaux à pollution non spécifique (Art. 3.2)",
-          "Locaux à pollution spécifique (Art. 4.2.a)",
-          "Locaux avec système de recyclage (Art. 4.2.b – contrôle semestriel)"
-        ], { nl: 1 }),
-        C("Rapport de référence", [], { v: "N° / date du rapport de mesure initial : " + ZL })
-      ], 1),
-      tiB(TBL(CONF, [
-        ["Débit global d'air neuf / d'air extrait", Z + " m³/h", Z + " m³/h", "☐ OUI ☐ NON"],
-        ["Débit par local / par captage",           Z + " m³/h", Z + " m³/h", "☐ OUI ☐ NON"],
-        ["Pression statique aux points de référence", Z + " Pa", Z + " Pa", "☐ OUI ☐ NON"],
-        ["Intensité absorbée du moteur",            Z + " A",    Z + " A",    "☐ OUI ☐ NON"]
-      ], 34), "Valeurs de référence / valeurs mesurées"),
-      KV(1, [
-        C("Examen visuel des installations", ["OK", "À nettoyer/réparer"], { nl: 1,
-          v: "État des gaines, captages, ventilateurs, dépoussiéreurs, épurateurs :" }),
-        C("Contrôle des filtres", ["OK", "À remplacer"], { nl: 1,
-          v: "Perte de charge relevée : [____] Pa │ Max admise : [____] Pa" }),
-        C("Systèmes de surveillance", ["OK", "Défaut constaté"], { nl: 1,
-          v: "Contrôle de l'état et du bon fonctionnement :" })
-      ]),
-      KV(1, [
-        C("", [
-          "L'installation **SUIT les exigences** de l'Arrêté du 08/10/1987.",
-          "L'installation **NE SUIT PAS les exigences** de l'Arrêté du 08/10/1987 (voir préconisations)."
-        ], { ti: "Bilan du contrôle annuel" })
-      ], 1)
+      CTRL()
     ]},
 
     i_bon: { titre: "BON D'INTERVENTION", blocks: [IT([])] },
@@ -244,6 +220,90 @@ function itvSecs(c) {
       SG()
     ]}
   };
+}
+
+
+/* --------------------------------------------------------------------------
+   4 bis. LE BLOC « CONTRÔLE PÉRIODIQUE » (t: "ctrl")
+   locaux  = "non" / "spec" / "rec" (type de locaux)
+   refNo, refDate = rapport de mesure initial qui sert de référence
+   points  = débits : n = nom, d = Ø gaine (mm), qr = débit de référence (m³/h),
+             v = vitesse mesurée (m/s), ok = "OUI" / "NON"
+   autres  = autres paramètres : l = libellé, u = unité, r = référence, m = mesuré, ok
+   examens = l = libellé, s = "OK" / "KO" / "NA", o = observation
+   bilan   = "OUI" (suit les exigences) / "NON"
+   -------------------------------------------------------------------------- */
+var CTRL_LOCAUX = [
+  ["non",  "Pollution non spécifique", "Locaux à pollution non spécifique (Art. 3.2)"],
+  ["spec", "Pollution spécifique",     "Locaux à pollution spécifique (Art. 4.2.a)"],
+  ["rec",  "Avec recyclage",           "Locaux avec système de recyclage (Art. 4.2.b – contrôle semestriel)"]
+];
+function ctrlPoint(nom) { return { n: nom || "", d: "", qr: "", v: "", ok: "" }; }
+function CTRL() {
+  return {
+    t: "ctrl", locaux: "", refNo: "", refDate: "",
+    points: [ctrlPoint("Débit global d'air extrait / d'air neuf")],
+    autres: [
+      { l: "Intensité absorbée du moteur", u: "A",  r: "", m: "", ok: "" },
+      { l: "Pression statique",            u: "Pa", r: "", m: "", ok: "" }
+    ],
+    examens: [
+      { l: "Examen visuel des installations (gaines, captages, ventilateurs, épurateurs)", s: "", o: "" },
+      { l: "Filtres (état, perte de charge)", s: "", o: "" },
+      { l: "Systèmes de surveillance", s: "", o: "" }
+    ],
+    bilan: ""
+  };
+}
+
+/* Texte → nombre ("12,5" → 12.5). NaN si vide ou illisible. */
+function num(x) { return parseFloat(String(x == null ? "" : x).replace(",", ".")); }
+/* Section d'une gaine ronde en m² à partir du Ø en mm */
+function section(dmm) { var d = num(dmm); return d > 0 ? Math.PI * d * d / 4e6 : NaN; }
+/* Vitesse de référence (m/s) = débit (m³/h) / 3600 / section */
+function ctrlVRef(p) { var s = section(p.d), q = num(p.qr); return s > 0 && q >= 0 ? q / 3600 / s : null; }
+/* Débit mesuré (m³/h) = vitesse (m/s) × section × 3600 */
+function ctrlQMes(p) { var s = section(p.d), v = num(p.v); return s > 0 && v >= 0 ? v * s * 3600 : null; }
+/* Écart en % entre le débit mesuré et le débit de référence */
+function ctrlEcart(p) { var q = ctrlQMes(p), r = num(p.qr); return q != null && r > 0 ? (q - r) / r * 100 : null; }
+function ctrlEcartTexte(p) { var e = ctrlEcart(p); return e == null ? "" : (e > 0 ? "+" : "") + nf(e) + " %"; }
+
+/* Conversion en blocs ordinaires (texte + tableaux) pour l'aperçu et le Word */
+function ctrlBlocks(b) {
+  var tiret = function (x) { return String(x == null ? "" : x).trim() || "—"; };
+  var ouiNon = function (ok) { return ok === "OUI" ? "OUI" : ok === "NON" ? "**NON**" : "—"; };
+  var loc = CTRL_LOCAUX.filter(function (x) { return x[0] === b.locaux; })[0];
+  var ref = [b.refNo ? "n° " + b.refNo : "", b.refDate ? "du " + fmtDate(b.refDate) : ""].filter(Boolean).join(" ");
+  var out = [];
+
+  out.push(T("**Type de locaux :** " + (loc ? loc[2] : "[________]")
+    + "\n**Rapport de mesure initial de référence :** " + (ref || "[________]")));
+
+  out.push({ t: "table", w1: 22, title: "Débits : valeurs de référence et mesures du jour",
+    cols: ["Point de mesure", "Ø gaine (mm)", "Q réf. (m³/h)", "V réf. (m/s)", "V mesurée (m/s)", "Q mesuré (m³/h)", "Écart", "Conforme"],
+    rows: b.points.map(function (p) {
+      var vr = ctrlVRef(p), qm = ctrlQMes(p);
+      return [tiret(p.n), tiret(p.d), tiret(p.qr), vr == null ? "—" : nf(vr), tiret(p.v), qm == null ? "—" : nf0(qm), tiret(ctrlEcartTexte(p)), ouiNon(p.ok)];
+    }) });
+
+  if (b.autres.length) out.push({ t: "table", w1: 34, title: "Autres paramètres",
+    cols: ["Paramètre", "Valeur de référence", "Valeur mesurée", "Conforme"],
+    rows: b.autres.map(function (a) {
+      var u = a.u ? " " + a.u : "";
+      return [tiret(a.l), String(a.r).trim() ? a.r + u : "—", String(a.m).trim() ? a.m + u : "—", ouiNon(a.ok)];
+    }) });
+
+  out.push({ t: "table", w1: 44, title: "Examens",
+    cols: ["Examen", "Résultat", "Observation"],
+    rows: b.examens.map(function (x) {
+      return [tiret(x.l), x.s === "OK" ? "OK" : x.s === "KO" ? "**À reprendre**" : x.s === "NA" ? "N/A" : "—", tiret(x.o)];
+    }) });
+
+  out.push(T("**Bilan du contrôle :** " + (b.bilan === "OUI"
+    ? "L'installation **SUIT les exigences** de l'Arrêté du 08/10/1987."
+    : b.bilan === "NON" ? "L'installation **NE SUIT PAS les exigences** de l'Arrêté du 08/10/1987 (voir préconisations)."
+    : "[________]")));
+  return out;
 }
 
 
@@ -377,6 +437,12 @@ function synthRows() {
   state.order.forEach(function (k) {
     if (!state.on[k]) return;
     state.secs[k].blocks.forEach(function (b) {
+      if (b.t === "ctrl") {   // contrôle périodique : points non conformes et examens à reprendre
+        b.points.forEach(function (p) { if (p.ok === "NON") lignes.push(["Contrôle périodique", "Débit : " + (p.n || "point"), "Non conforme " + ctrlEcartTexte(p)]); });
+        b.autres.forEach(function (a) { if (a.ok === "NON") lignes.push(["Contrôle périodique", a.l, "Non conforme"]); });
+        b.examens.forEach(function (x) { if (x.s === "KO") lignes.push(["Contrôle périodique", x.l, x.o || "À reprendre"]); });
+        return;
+      }
       if (b.t !== "chk") return;
       b.rows.forEach(function (r) {
         if (r.s === "KO") lignes.push([b.name || "Équipement", r.l, r.o || "À préciser"]);

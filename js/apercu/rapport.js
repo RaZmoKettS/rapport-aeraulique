@@ -44,7 +44,8 @@ function buildUnits(pm){var U=[],I=state.info;TB={};if(state.mode==="interv")cov
   U.push(blk('<h2><span style="display:inline-block;width:28px">'+n+".</span><u>"+esc(ttl(k))+"</u></h2>",{keep:1,brk:S.pb||sc.n===1,a:k}));
   S.blocks.forEach(function(b,i){
    if(isH(b)){j++;U.push(blk('<h3><span style="display:inline-block;width:34px">'+n+"."+j+"</span>"+esc(HT(b))+"</h3>",{keep:1,a:k+"_"+j}));if(b.t==="mach")tblU(U,machTbl(b),"m"+k+"_"+i);if(b.t==="chk")tblU(U,chkTbl(b),"k"+k+"_"+i);}
-   else if(b.t==="cmp")cmpTbls(b).forEach(function(t,x){tblU(U,t,"c"+k+"_"+i+"_"+x);U.push(blk('<div style="height:10px"></div>'));});else if(b.t==="perio")tblU(U,perioTbl(b),"p"+k+"_"+i);else if(b.t==="synth")synthU(U,k,i);else if(b.t==="text")txtU(U,b.v,b.st);else if(b.t==="kv")kvU(U,b);else if(b.t==="table")tblU(U,b,"t"+k+"_"+i);
+   else if(b.t==="cmp")cmpTbls(b).forEach(function(t,x){tblU(U,t,"c"+k+"_"+i+"_"+x);U.push(blk('<div style="height:10px"></div>'));});else if(b.t==="perio")tblU(U,perioTbl(b),"p"+k+"_"+i);
+   else if(b.t==="ctrl")ctrlBlocks(b).forEach(function(x,z){if(x.t==="table"){tblU(U,x,"q"+k+"_"+i+"_"+z);U.push(blk('<div style="height:8px"></div>'));}else txtU(U,x.v,x.st);});   /* contrôle périodique : rapport-intervention.js */else if(b.t==="synth")synthU(U,k,i);else if(b.t==="text")txtU(U,b.v,b.st);else if(b.t==="kv")kvU(U,b);else if(b.t==="table")tblU(U,b,"t"+k+"_"+i);
    else if(b.t==="lines")lnU(U,b);else if(b.t==="items")itemsU(U,b.items);else if(b.t==="sign")signU(U,b);});});
  return U;}
 /* Pagination en 1 passe si les numéros de page (sommaire) sont inchangés ; sinon on répète (3 passes max) : même résultat qu'avant, 2x moins de mesures. */

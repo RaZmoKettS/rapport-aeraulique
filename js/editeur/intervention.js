@@ -13,7 +13,7 @@ function itvEd(sid,i,b){var p="secs."+sid+".blocks."+i,A=function(a,x,y){return 
   b.rows.forEach(function(r,j){var q=p+".rows."+j+".";
    h+='<div class="pt">'+nm(q+"o",r.o,"Opération",["prdel",j])+'<div style="margin-top:6px">'+ni(q+"a",r.a,"Appareil (facultatif)",1)+'</div><div class="row" style="justify-content:flex-start;gap:6px;margin-top:6px">'
     +[["H","Hebdo"],["M","Mensuel"],["T","Trim."],["A","Annuel"]].map(function(f){return bt("seg"+(r.p.indexOf(f[0])>-1?" on":""),"pset",f[1],j,f[0]);}).join("")+"</div></div>";});
-  return h+'<div class="row" style="justify-content:flex-start">'+bt("sec","pradd","+ Opération")+"</div></div>";}
+  return h+menuOperations(sid,i)+'<div class="row" style="justify-content:flex-start">'+bt("sec","pradd","+ Opération vide")+"</div></div>";}   /* menuOperations : base-donnees-ecran.js */
 
  if(b.t==="chk"){var n=b.rows.length,ok=b.rows.filter(function(r){return r.s==="OK";}).length,ko=b.rows.filter(function(r){return r.s==="KO";}).length,na=b.rows.filter(function(r){return r.s==="NA";}).length,op=b.open!==false;
   h='<div class="card"><div class="mh"'+A("mtoggle")+'<span class="ar">'+(op?"▾":"▸")+"</span><b>"+esc(b.name||"Équipement")+'</b><span class="bd'+(ko?" ko":(n&&ok+na===n?" full":""))+'">'+(ok+ko+na)+"/"+n+(ko?" · "+ko+" défaut"+(ko>1?"s":""):"")+"</span></div>";

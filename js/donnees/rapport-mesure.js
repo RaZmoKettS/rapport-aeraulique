@@ -373,12 +373,25 @@ function migrerBrouillon() {
   var S = state.secs, I = state.info;
 
   if (state.mode === "interv") {
-    /* « Contrôle périodique annuel » ajouté (non inclus) juste après le tableau de mesures */
-    if (!S.i_ctrl && state.cas && state.order.indexOf("i_mes") > -1) {
-      mk1("i_ctrl", itvSecs(state.cas).i_ctrl);
-      state.on.i_ctrl = false;
-      state.order.splice(state.order.indexOf("i_mes") + 1, 0, "i_ctrl");
+    var modele = state.cas ? itvSecs(state.cas).i_ctrl : null;
+    if (!modele) return;
+    /* « Contrôle périodique annuel » absent : ajouté juste après le tableau de mesures */
+    if (!S.i_ctrl) {
+      mk1("i_ctrl", modele);
+      var pos = state.order.indexOf("i_mes");
+      state.order.splice(pos > -1 ? pos + 1 : state.order.length, 0, "i_ctrl");
     }
+    var C = S.i_ctrl;
+    /* Ancienne version (tableaux et cases à cocher) : remplacée par le nouvel écran.
+       Si elle avait été remplie, son contenu est gardé en dessous du nouvel écran. */
+    if (!C.blocks.some(function (b) { return b.t === "ctrl"; })) {
+      var intacte = C.o === C.titre + JSON.stringify(C.blocks);
+      C.blocks = intacte ? JSON.parse(JSON.stringify(modele.blocks))
+                         : JSON.parse(JSON.stringify(modele.blocks)).concat(C.blocks.slice(1));
+      C.o = C.titre + JSON.stringify(C.blocks);
+    }
+    C.req = true;               // partie obligatoire
+    state.on.i_ctrl = true;
     return;
   }
 
