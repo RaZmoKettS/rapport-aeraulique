@@ -1,6 +1,6 @@
 # Générateur de rapports AAI — organisation des fichiers
 
-Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v26` -> `v27`).
+Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v27` -> `v28`).
 
 📘 **Pour apprendre le code :** lire `GUIDE-DU-CODE.md`.
 
@@ -11,7 +11,7 @@ Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier 
 | `css/theme-pro.css` | **Habillage visuel de l'appli** (couleurs, cartes, transitions). Ne touche ni aux pages A4 ni au .docx. Retirer son `<link>` dans `index.html` pour revenir à l'ancien style. |
 | `js/donnees/ressources.js` | Logo, bandeau, modèle Word en base64. Ne pas toucher. |
 | `js/donnees/rapport-mesure.js` | Rapport de mesure **initial** (Dossier de Valeurs de Référence, arrêté 1987) : parties, types de contrôle, état du rapport. |
-| `js/donnees/base-donnees.js` | **Base de données** (une liste par onglet : appareils de mesure, opérations de maintenance) : listes par défaut, lecture / écriture sur l'appareil, export / import Excel (.csv). Ajouter un onglet = une entrée dans `BDD_LISTES`. |
+| `js/donnees/base-donnees.js` | **Base de données** (une liste par onglet : appareils de mesure, opérations de maintenance, modèles de vérification) : listes par défaut, lecture / écriture sur l'appareil, export / import Excel (.csv). Ajouter un onglet = une entrée dans `BDD_LISTES`. |
 | `js/donnees/rapport-intervention.js` | **Rapport d'intervention** : modèles de vérification (`PRE`), les 3 cas (`CAS`, `ITV_CAS`, `itvSecs`), périodicité (`PER`), calculs de débit, tableaux, page de garde. |
 | `js/apercu/outils-pagination.js` | Découpage en pages A4, cadre de page. |
 | `js/apercu/rapport.js` | Transforme les parties en pages (sommaire, tableaux, signatures). |
@@ -40,6 +40,7 @@ L'ordre des `<script>` dans `index.html` compte : ne pas le changer.
 
 
 ## Ajouts récents
+- **Modèles de vérification dans la base de données** (3e onglet « 🔧 Modèles de vérification ») : équipement, type d'entretien (CTA / Dépoussiéreur / Brouillard d'huile / Tous), points de contrôle (un par ligne), colonnes valeur / situation. Dans « Vérifications par équipement », le menu « + Ajouter » propose d'abord les modèles du type d'entretien en cours, puis ceux valables pour tous, puis les autres.
 - **Contrôle périodique annuel = partie obligatoire** du rapport d'intervention, avec un écran en 6 étapes : type de locaux, rapport de référence, débits, autres paramètres, examens, bilan. Débits : on saisit **Ø + débit de référence** → la vitesse de référence se calcule ; on saisit la **vitesse mesurée** → le débit mesuré et l'écart (%) se calculent. Les non-conformités vont dans la synthèse des défauts de la conclusion.
 - **Base de données à onglets** (bouton « 🗂 Base de données ») : appareils de mesure + opérations de maintenance (périodicité). Les tableaux « Instruments de mesure » sont un menu déroulant par ligne ; le tableau de périodicité a un menu « Ajouter une opération de la base ».
 - **Cases à cocher en pastilles** : on touche la pastille pour cocher ; les ✕ et « + Case à cocher » sont rangés derrière « ✎ Modifier les choix ».

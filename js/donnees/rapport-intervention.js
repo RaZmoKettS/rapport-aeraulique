@@ -67,6 +67,25 @@ var PRE = {
   libre: ["Équipement personnalisé", "", 0, ["État général"]]
 };
 
+/* Liste « Modèles de vérification » de la base de données : au départ, les modèles PRE,
+   rangés par type d'entretien (cas). Ensuite, c'est la base qui fait foi (modifiable sans coder). */
+var PRE_CAS = { desh: "huile", vent: "tous", cta: "cta", cab: "poussiere", depo: "poussiere", filt: "poussiere", capt: "tous", elec: "tous", libre: "tous" };
+BDD_LISTES.verifs.defaut = Object.keys(PRE).map(function (k) {
+  var p = PRE[k];
+  return { nom: p[1] || p[0], cas: PRE_CAS[k] || "tous", points: p[3].join("\n"), val: p[2] ? "1" : "", sit: p[4] ? "1" : "" };
+});
+
+/* Bloc « vérification d'équipement » à partir d'un modèle de la base de données */
+function CHK_BDD(m) {
+  return {
+    t: "chk", name: m.nom || "", hasVal: !!m.val, hasSit: !!m.sit, open: true,
+    rows: String(m.points || "").split(/\r?\n/).filter(function (x) { return x.trim(); }).map(function (x) {
+      var a = x.split("|");
+      return { l: a[0].trim(), sit: (a[1] || "").trim(), s: "", v: "", o: "" };
+    })
+  };
+}
+
 /* Fabrique un bloc « vérification d'équipement » à partir d'un modèle de PRE.
    Chaque point : l = libellé, sit = situation, s = état ("OK" / "KO" / "NA"), v = valeur, o = observation */
 function CHK(k, nom) {
