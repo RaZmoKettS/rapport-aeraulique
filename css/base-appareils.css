@@ -1,0 +1,79 @@
+/* ==========================================================================
+   BASE DE DONNÉES DES APPAREILS — apparence
+   (écran « Appareils de mesure » + menu déroulant sous les tableaux)
+   ========================================================================== */
+
+/* Fond gris qui couvre toute la page ; caché tant que l'écran n'est pas ouvert */
+#appbase {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 12px;
+  background: rgba(13, 18, 25, .55);
+  overflow-y: auto;
+}
+#appbase.on { display: flex; }
+
+/* La boîte blanche au centre */
+#appbase .ab-box {
+  width: 100%;
+  max-width: 900px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .3);
+}
+#appbase .ab-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+/* Une carte par appareil : les champs se placent côte à côte s'il y a la place */
+#appbase .ab-ligne {
+  display: grid;
+  grid-template-columns: 1.2fr 1.6fr 1fr 150px auto;
+  gap: 8px;
+  align-items: end;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #d5dde5;
+  border-radius: 8px;
+}
+#appbase .ab-ligne label span {
+  display: block;
+  font-size: 11px;
+  color: #6b7785;
+  margin-bottom: 2px;
+}
+#appbase .ab-ligne input { width: 100%; }
+#appbase .ab-ligne .del { grid-row: 1; grid-column: 5; }   /* le ✕ reste toujours en haut à droite */
+
+/* Alerte « étalonnage de plus d'un an » : visible seulement si la ligne a la classe "vieux" */
+#appbase .ab-alerte { display: none; grid-column: 1 / -1; color: #b3261e; }
+#appbase .ab-ligne.vieux { border-color: #e0a19c; background: #fff6f5; }
+#appbase .ab-ligne.vieux .ab-alerte { display: block; }
+
+#appbase .ab-pied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#appbase .ab-imp { cursor: pointer; display: inline-flex; align-items: center; }
+
+/* Sur tablette en portrait et téléphone : un champ par ligne */
+@media (max-width: 700px) {
+  #appbase .ab-ligne { grid-template-columns: 1fr auto; }
+  #appbase .ab-ligne label { grid-column: 1 / 2; }
+  #appbase .ab-ligne .del { grid-column: 2; grid-row: 1; }
+}
+
+/* Menu déroulant sous un tableau « Instruments de mesure » */
+.app-pick { justify-content: flex-start; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.app-pick select { flex: 1; min-width: 200px; width: auto; }

@@ -42,7 +42,8 @@ function blockEd(sid,i,b){if(b.t==="chk"||b.t==="cmp"||b.t==="synth"||b.t==="per
  if(b.t==="table"){var n=b.cols.length,gs=' style="grid-template-columns:repeat('+n+',minmax(76px,1fr)) auto">';
   h+='<div class="gt hint"'+gs+b.cols.map(function(c){return "<b>"+esc(c)+"</b>";}).join("")+"<span></span></div>";
   b.rows.forEach(function(r,j){h+='<div class="gt"'+gs+r.map(function(v,q){return '<div data-h="'+esc(b.cols[q])+'">'+slots(p+".rows."+j+"."+q,v)+"</div>";}).join("")+(/\[_{3,}\]|\{\{/.test(r[0])?'<button class="del"'+D("trdel",j)+"✕</button>":"<span></span>")+"</div>";});
-  if(b.rows.length&&/\[_{3,}\]|\{\{/.test(b.rows[b.rows.length-1][0]))h+='<button class="sec"'+D("tradd")+'+ Ligne</button> <button class="sec"'+D("tradd5")+"+ 5 lignes</button>";}
+  if(b.rows.length&&/\[_{3,}\]|\{\{/.test(b.rows[b.rows.length-1][0]))h+='<button class="sec"'+D("tradd")+'+ Ligne</button> <button class="sec"'+D("tradd5")+"+ 5 lignes</button>";
+  if(estTableauInstruments(b))h+=menuAppareils(sid,i);   /* menu déroulant de la base des appareils (base-appareils-ecran.js) */}
  else if(b.t==="lines")h+='<label>Saisir ici, ou laisser vide pour imprimer des lignes à remplir à la main</label><textarea data-p="'+p+'.v">'+esc(b.v)+"</textarea>";
  else if(b.t==="items")h+=itemsCtl(sid+"|"+i);
  else if(b.t==="sign")h+="<label>Date (calendrier)</label>"+inp(p+".date",b.date,"date")+"<label>Signature : signez à la souris ou au doigt dans le cadre</label>"

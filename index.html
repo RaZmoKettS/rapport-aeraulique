@@ -20,13 +20,15 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/theme-pro.css">
 <link rel="stylesheet" href="css/accueil.css">
+<link rel="stylesheet" href="css/base-appareils.css">
+<link rel="stylesheet" href="css/historique.css">
 </head>
 <body data-tab="form" data-page="home">
 <div id="splash"><img id="splogo" alt="AAI"></div>
 
 <header class="top">
   <div class="brand"><img id="hlogo" alt="AAI"><h1>Rapports AAI – Mesure &amp; intervention</h1></div>
-  <div class="hb"><span id="sv"></span><button class="sec" id="bhome" type="button" data-act="home" title="Retour à l'accueil (choix du type de rapport)"><span class="lg">Accueil</span><span class="sm">🏠</span></button><button class="sec" id="bun" data-act="undo" title="Annuler" disabled>↶</button><button class="sec" id="bre" data-act="redo" title="Rétablir" disabled>↷</button><button class="sec" id="bimp" type="button" title="Rouvrir un rapport exporté par l'appli (.docx)"><span class="lg">Importer un Word</span><span class="sm">Importer</span></button><button class="sec" data-act="newrep"><span class="lg">Nouveau rapport</span><span class="sm">Nouveau</span></button><button class="exp" data-act="export"><span class="lg">Exporter en Word (.docx)</span><span class="sm">Word</span></button></div>
+  <div class="hb"><span id="sv"></span><button class="sec" id="bhome" type="button" data-act="home" title="Retour à l'accueil (choix du type de rapport)"><span class="lg">Accueil</span><span class="sm">🏠</span></button><button class="sec" id="bun" data-act="undo" title="Annuler" disabled>↶</button><button class="sec" id="bre" data-act="redo" title="Rétablir" disabled>↷</button><button class="sec" id="bapp" type="button" data-act="appbase" title="Base de données des appareils de mesure"><span class="lg">🗂 Appareils</span><span class="sm">🗂</span></button><button class="sec" id="bimp" type="button" title="Rouvrir un rapport exporté par l'appli (.docx)"><span class="lg">Importer un Word</span><span class="sm">Importer</span></button><button class="sec" data-act="newrep"><span class="lg">Nouveau rapport</span><span class="sm">Nouveau</span></button><button class="exp" data-act="export"><span class="lg">Exporter en Word (.docx)</span><span class="sm">Word</span></button></div>
 </header>
 <nav class="tabs"><button data-act="tab" data-tab="form">Formulaire</button><button data-act="tab" data-tab="prev">Aperçu</button></nav>
 <section id="home" aria-label="Choix du type de rapport">
@@ -37,8 +39,8 @@
       <article class="hm-card hm-mesure">
         <button class="hm-go" type="button" data-go="mesure">
           <span class="hm-ic" data-ic="mesure"></span>
-          <b>Rapport de mesure</b><small>Arrêté du 8 octobre 1987</small>
-          <em>Mesures aérauliques et contrôle périodique des installations.</em>
+          <b>Rapport de mesure initial</b><small>Arrêté du 8 octobre 1987</small>
+          <em>Dossier de valeurs de référence : premières mesures aérauliques de l'installation.</em>
           <span class="hm-cta">Ouvrir →</span>
         </button>
         <div class="hm-draft" data-draft="mesure"></div>
@@ -47,12 +49,14 @@
         <button class="hm-go" type="button" data-go="interv">
           <span class="hm-ic" data-ic="interv"></span>
           <b>Rapport d'intervention</b><small>Maintenance</small>
-          <em>Vérifications, mesures de débit et périodicité de l'installation.</em>
+          <em>Vérifications, contrôle périodique annuel, mesures de débit et périodicité.</em>
           <span class="hm-cta">Ouvrir →</span>
         </button>
         <div class="hm-draft" data-draft="interv"></div>
       </article>
     </div>
+    <section id="hist" aria-label="Historique des rapports"></section>
+    <p class="hm-s"><button class="sec" type="button" data-act="appbase">🗂 Base de données des appareils de mesure</button></p>
   </div>
 </section>
 <main>
@@ -91,15 +95,18 @@
 <script src="js/editeur/photos-legendes.js"></script>
 <script src="js/export/word-base.js"></script>
 <script src="js/donnees/rapport-mesure.js"></script>
+<script src="js/donnees/base-appareils.js"></script>
 <script src="js/apercu/rapport.js"></script>
 <script src="js/editeur/formulaire.js"></script>
 <script src="js/export/word-rapport.js"></script>
 <script src="js/donnees/rapport-intervention.js"></script>
 <script src="js/editeur/intervention.js"></script>
+<script src="js/editeur/base-appareils-ecran.js"></script>
 <script src="js/app/ambiance-mode.js"></script>
 <script src="js/export/word-import.js"></script>
 <script src="js/app/accueil.js"></script>
 <script src="js/app/sauvegarde-demarrage.js"></script>
+<script src="js/app/historique.js"></script>
 
 </body>
 </html>
