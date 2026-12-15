@@ -1,6 +1,6 @@
 # Générateur de rapports AAI — organisation des fichiers
 
-Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v31` -> `v32`).
+Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v32` -> `v33`).
 
 📘 **Pour apprendre le code :** lire `GUIDE-DU-CODE.md`.
 
@@ -42,6 +42,8 @@ L'ordre des `<script>` dans `index.html` compte : ne pas le changer.
 
 
 ## Ajouts récents
+- **Noms des rapports** : « Rapport de mise en service » (ancien rapport de mesure initial) et « Rapport d'intervention », avec un sous-titre « Contrôle périodique annuel – Maintenance » sur la page de garde (lignes 2 et suivantes du titre). Fichiers Word : `Rapport_mise_en_service…` / `Rapport_intervention…`.
+- **Côté électrique et acoustique, même modèle dans les 2 rapports** : « Intensités sur phases » (Tension, PH 1, PH 2, PH 3) et « Variateur » (Fréquence, Puissance moteur, Tension, V de rotation, Activation du mot de passe) **par ventilateur** (extraction, soufflage / recyclage), puis « Mesure de bruit » (à 1,5 m du ventilateur, au poste de travail 1 et 2). Mise en service : `ELEC()` et `LIGNES_…` dans `rapport-mesure.js`, chaque tableau se supprime d'un ✕. Contrôle annuel : étapes 4 à 6, boutons « Pas de variateur » / « Pas de mesure de bruit », ✕ par ligne. L'import du Word de mise en service reprend ces tableaux.
 - **Mises à jour plus fiables** (`sw.js`) : chaque version est servie d'un bloc depuis son propre cache (plus de mélange de fichiers de 2 versions), téléchargée sans passer par le cache du navigateur, et le numéro de version en bas de l'accueil s'affiche même si le service worker répond en retard.
 - **Deux rapports qui se répondent** : le rapport de mesure = **rapport initial** (valeurs de référence), le rapport d'intervention = **rapport périodique annuel** (nouveau titre « RAPPORT DE CONTRÔLE PÉRIODIQUE ANNUEL » ; noms des fichiers Word `Rapport_initial…` / `Rapport_periodique_annuel…`).
 - **Contrôle périodique comparable au rapport initial** (8 étapes, `js/editeur/controle-periodique.js`) : débits, **intensité des 3 phases** (triphasé), **variateur de fréquence** (bouton « Pas de variateur »), autres paramètres, examens, bilan. Les non-conformités vont dans la synthèse.

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   RAPPORT INITIAL → CONTRÔLE PÉRIODIQUE ANNUEL
+   RAPPORT DE MISE EN SERVICE → CONTRÔLE PÉRIODIQUE ANNUEL
    --------------------------------------------------------------------------
    Bouton « 📄 Importer le Word du rapport initial » (étape 2 du contrôle
    périodique, rapport d'intervention).
@@ -10,8 +10,9 @@
      - n° d'affaire et date        → n° et date du rapport de référence
      - type de locaux coché        → type de locaux
      - points des machines         → débits (Ø, Q réf., V réf.)
-     - intensité des 3 phases      → côté électrique (triphasé)
-     - paramètres du variateur     → variateur de fréquence
+     - intensités sur phases       → intensités (par ventilateur)
+     - variateurs                  → variateur (par ventilateur)
+     - mesure de bruit             → mesure de bruit
      - client, site, responsable   → en-tête, seulement s'il est vide
    Les mesures du jour restent vides : c'est au technicien de les relever.
    ========================================================================== */
@@ -55,48 +56,63 @@ function lireDebits(st) {
   return points.length ? points : tous;   // aucun point rempli : on garde au moins les noms
 }
 
-/* Tableaux du « côté électrique » (fonction ELEC de rapport-mesure.js) :
-   renvoie [{ titre, lignes: [ { l, u, r } ] }] pour le triphasé ou le variateur */
-function lireTableaux(st, estLeBon, colonneRef) {
-  var trouves = [];
+/* Unité écrite après la case : "[____] dB(A)" → "dB(A)" */
+function unite(cellule) {
+  return String(cellule || "").replace(/\[_{3,}\]|\{\{[^}]*\}\}|[☐☒] ?(OUI|NON|OK)/g, "").trim();
+}
+/* Valeur d'une case, y compris une case cochée « ☒ OUI » → "OUI" */
+function valeurOuCase(cellule) {
+  var v = valeur(cellule);
+  if (v) return v;
+  var m = /☒ ?(OUI|NON)/.exec(String(cellule || ""));
+  return m ? m[1] : "";
+}
+function majuscule(x) { return x ? x.charAt(0).toUpperCase() + x.slice(1) : x; }
+
+/* Tableaux du « côté électrique et acoustique » du rapport de mise en service
+   (fonction ELEC de rapport-mesure.js), reconnus par leur titre de carte (ti) :
+     « Intensités sur phases – extraction », « Variateur – soufflage », « Mesure de bruit ».
+   Colonnes : libellé, référence, mesurée (ou relevée). La valeur MESURÉE du rapport
+   de mise en service devient la référence du contrôle ; sinon sa référence.
+   Renvoie les lignes du contrôle (libellé « Extraction – PH 1 »), ou null si aucun tableau. */
+function lireLignes(st, motif) {
+  var lignes = null;
   parties(st).forEach(function (p) {
-    var titre = "";
     p.s.blocks.forEach(function (b) {
-      if (b.t === "h") titre = String(b.v || "");
-      if (b.t !== "table" || !estLeBon(b)) return;
-      trouves.push({
-        titre: titre.replace(/^Côté électrique\s*:\s*/i, "").replace(/\s*\(.*\)\s*$/, ""),
-        lignes: b.rows.map(colonneRef)
+      if (b.t !== "table") return;
+      var m = motif.exec(String(b.ti || ""));
+      if (!m) return;
+      lignes = lignes || [];
+      var ventilo = majuscule((m[1] || "").trim());
+      b.rows.forEach(function (r) {
+        var ligne = ctrlLigne((ventilo ? ventilo + " – " : "") + String(r[0]), unite(r[1]) || unite(r[2]));
+        ligne.r = choix(valeurOuCase(r[2]), valeurOuCase(r[1]));
+        lignes.push(ligne);
       });
     });
   });
-  return trouves;
+  return lignes;
+}
+
+/* Anciens rapports (avant les tableaux par ventilateur) : « Intensité absorbée – phase L1 »
+   et « Paramètre du variateur ». On garde leurs lignes telles quelles. */
+function lireAncien(st, estLeBon) {
+  var lignes = null;
+  parties(st).forEach(function (p) {
+    p.s.blocks.forEach(function (b) {
+      if (b.t !== "table" || b.ti && /–/.test(b.ti) || !estLeBon(b)) return;
+      lignes = lignes || [];
+      b.rows.forEach(function (r) {
+        var ligne = ctrlLigne(String(r[0]), unite(r[1]) || unite(r[2]));
+        ligne.r = choix(valeur(r[2]), valeur(r[1]));
+        lignes.push(ligne);
+      });
+    });
+  });
+  return lignes;
 }
 var estTriphase = function (b) { return /^Intensité absorbée – phase/.test(String(b.rows[0] && b.rows[0][0])); };
 var estVariateur = function (b) { return b.cols[0] === "Paramètre du variateur"; };
-/* Triphasé (colonnes CONF : paramètre, référence, mesurée, suit) : réf. du contrôle = mesurée */
-var refTriphase = function (r) { return { l: String(r[0]), r: choix(valeur(r[2]), valeur(r[1])) }; };
-/* Variateur (paramètre, consigne, relevée) : réf. du contrôle = relevée, sinon consigne */
-var refVariateur = function (r) { return { l: String(r[0]), r: choix(valeur(r[2]), valeur(r[1])) }; };
-
-/* Remplit les lignes du contrôle (elec ou vario) avec le premier tableau qui
-   contient des valeurs. S'il y en a plusieurs (ex. soufflage + extraction),
-   on ajoute les lignes de chacun, précédées du nom du ventilateur. */
-function remplir(lignesCtrl, tableaux) {
-  var pleins = tableaux.filter(function (t) { return t.lignes.some(function (x) { return x.r; }); });
-  if (!pleins.length) return lignesCtrl;
-  var unites = {};
-  lignesCtrl.forEach(function (x) { unites[x.l] = x.u; });
-  var res = [];
-  pleins.forEach(function (t) {
-    t.lignes.forEach(function (x) {
-      var ligne = ctrlLigne((pleins.length > 1 && t.titre ? t.titre + " – " : "") + x.l, unites[x.l] || "");
-      ligne.r = x.r;
-      res.push(ligne);
-    });
-  });
-  return res;
-}
 
 /* Applique le rapport initial st au bloc ctrl b. Renvoie un petit résumé. */
 function appliquer(st, b) {
@@ -109,8 +125,12 @@ function appliquer(st, b) {
 
   b.points = lireDebits(st);
   if (!b.points.length) b.points = [ctrlPoint("Débit global d'air extrait / d'air neuf")];
-  b.elec = remplir(ctrlElec(), lireTableaux(st, estTriphase, refTriphase));
-  b.vario = remplir(ctrlVario(), lireTableaux(st, estVariateur, refVariateur));
+  /* Même structure que le rapport de mise en service : s'il n'a que l'extraction,
+     le contrôle n'aura que l'extraction. Pas de tableau trouvé : lignes par défaut. */
+  b.elec = lireLignes(st, /^Intensités sur phases – (.+)$/i) || lireAncien(st, estTriphase) || ctrlElec();
+  b.vario = lireLignes(st, /^Variateur – (.+)$/i) || lireAncien(st, estVariateur) || ctrlVario();
+  var bruit = lireLignes(st, /^Mesure de bruit()$/i);
+  if (bruit) { b.bruit = bruit; b.sansBruit = false; }
 
   /* En-tête : on complète seulement ce qui est vide */
   ["client", "site", "responsable", "affaire"].forEach(function (k) {
@@ -118,7 +138,8 @@ function appliquer(st, b) {
   });
   return b.points.length + " point(s) de débit, "
     + b.elec.filter(function (x) { return x.r; }).length + " intensité(s), "
-    + b.vario.filter(function (x) { return x.r; }).length + " paramètre(s) du variateur";
+    + b.vario.filter(function (x) { return x.r; }).length + " paramètre(s) du variateur, "
+    + b.bruit.filter(function (x) { return x.r; }).length + " mesure(s) de bruit";
 }
 
 document.addEventListener("change", async function (e) {
@@ -130,20 +151,20 @@ document.addEventListener("change", async function (e) {
   var cle = champ.getAttribute("data-ctl-import").split("|");
   var b = state.secs[cle[0]].blocks[+cle[1]];
 
-  if (!/\.docx$/i.test(fichier.name)) { alert("Choisissez le fichier Word (.docx) du rapport initial, exporté par l'appli."); return; }
+  if (!/\.docx$/i.test(fichier.name)) { alert("Choisissez le fichier Word (.docx) du rapport de mise en service, exporté par l'appli."); return; }
   var res;
   try { res = await window.lireRapportWord(fichier); } catch (err) { alert("Lecture impossible : fichier Word illisible."); return; }
   if (res.err === "none") { alert("Ce Word ne contient pas les données de l'appli.\n\nSeuls les rapports exportés depuis l'appli peuvent être importés."); return; }
   if (res.err) { alert("Les données de ce fichier sont abîmées : import impossible."); return; }
   var st = res.o.state;
-  if (st.mode !== "mesure") { alert("Ce fichier est un rapport d'intervention.\n\nImportez ici le Word du RAPPORT DE MESURE INITIAL."); return; }
-  if (!confirm("Reprendre les valeurs de référence du rapport initial « " + fichier.name + " » ?\n\n"
-    + "Les débits, l'électrique et le variateur du contrôle seront remplacés par ceux du rapport initial (les mesures du jour sont à saisir ensuite).")) return;
+  if (st.mode !== "mesure") { alert("Ce fichier est un rapport d'intervention.\n\nImportez ici le Word du RAPPORT DE MISE EN SERVICE."); return; }
+  if (!confirm("Reprendre les valeurs de référence du rapport de mise en service « " + fichier.name + " » ?\n\n"
+    + "Les débits, l'électrique, le variateur et le bruit du contrôle seront remplacés par ceux du rapport de mise en service (les mesures du jour sont à saisir ensuite).")) return;
 
   var resume = appliquer(st, b);
   renderEditor();
   schedulePreview(30);
-  if (typeof toast === "function") toast("Rapport initial importé : " + resume + ".");
+  if (typeof toast === "function") toast("Rapport de mise en service importé : " + resume + ".");
 });
 
 window.appliquerRapportInitial = appliquer;   // pour les tests

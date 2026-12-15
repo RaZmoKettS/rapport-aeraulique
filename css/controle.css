@@ -83,3 +83,4 @@
 .ctl-entete > b { font-size: 14px; color: #1f2d3a; }
 .ctl-import { padding: 10px 16px; border-radius: 12px; border: 1.5px dashed #9cc9ae; background: #eef8f2; font-weight: 600; color: #0f7a3b !important; }
 .ctl-import:hover { background: #e1f3e8; }
+.ctl-groupe { margin: 12px 0 2px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #0f7a3b; }

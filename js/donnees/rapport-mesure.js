@@ -161,25 +161,40 @@ var BASE_ORDRE = ["ident", "schemas", "mesures", "instr", "concl", "cta"];
 
 
 /* --------------------------------------------------------------------------
-   4. CÔTÉ ÉLECTRIQUE (réutilisé dans les 3 types de contrôle)
-   lib = nom du ventilateur concerné, affiché dans le titre.
+   4. CÔTÉ ÉLECTRIQUE ET ACOUSTIQUE (réutilisé dans les 3 types de locaux)
+   ventilos = ventilateurs concernés, ex. ["extraction", "soufflage"].
+   Pour chacun : « Intensités sur phases » (tension + PH 1/2/3) et « Variateur ».
+   Puis une « Mesure de bruit ». Chaque tableau est une carte supprimable (✕).
+   Le rapport d'intervention reprend exactement les mêmes lignes (ctrlElec,
+   ctrlVario, ctrlBruit dans rapport-intervention.js) pour pouvoir comparer.
    -------------------------------------------------------------------------- */
-function ELEC(lib) {
-  var phase = function (n) { return ["Intensité absorbée – phase " + n, Z + " A", Z + " A", "☐ OUI ☐ NON"]; };
-  var blocs = [
-    H("Côté électrique : " + lib + " (tri-phasé)"),
-    TBL(CONF, [phase("L1"), phase("L2"), phase("L3")], 34),
-    H("Côté électrique : paramètres du variateur de fréquence (si le ventilateur en possède un)"),
-    TBL(["Paramètre du variateur", "Valeur de référence / consigne", "Valeur relevée"], [
-      ["Fréquence de sortie",  Z + " Hz",     Z + " Hz"],
-      ["Tension de sortie",    Z + " V",      Z + " V"],
-      ["Intensité de sortie",  Z + " A",      Z + " A"],
-      ["Vitesse de rotation",  Z + " tr/min", Z + " tr/min"],
-      ["Puissance absorbée",   Z + " kW",     Z + " kW"]
-    ], 34)
-  ];
-  blocs[1].ti = "Intensité des 3 phases (tri-phasé)";      // ti = titre de la carte dans le formulaire
-  blocs[3].ti = "Paramètres du variateur de fréquence";
+var OUINON = "☐ OUI ☐ NON";
+var LIGNES_PHASES = [["Tension", "V"], ["PH 1", "A"], ["PH 2", "A"], ["PH 3", "A"]];
+var LIGNES_VARIO = [["Fréquence", "Hz"], ["Puissance moteur", "kW"], ["Tension", "V"], ["V de rotation", "tr/min"], ["Activation du mot de passe", ""]];
+var LIGNES_BRUIT = [["À 1,5 m du ventilateur", "dB(A)"], ["Au poste de travail 1", "dB(A)"], ["Au poste de travail 2", "dB(A)"]];
+
+/* Une case à remplir avec son unité ; sans unité = case OUI / NON */
+function caseU(u) { return u ? Z + " " + u : OUINON; }
+/* Tableau titré (title = titre imprimé, ti = titre de la carte dans le formulaire) */
+function tblTitre(titre, cols, lignes) {
+  var t = TBL(cols, lignes, 34);
+  t.title = titre.toUpperCase();
+  t.ti = titre;
+  return t;
+}
+
+function ELEC(ventilos) {
+  var blocs = [H("Côté électrique et acoustique")];
+  ventilos.forEach(function (v) {
+    blocs.push(tblTitre("Intensités sur phases – " + v, CONF,
+      LIGNES_PHASES.map(function (x) { return [x[0], caseU(x[1]), caseU(x[1]), OUINON]; })));
+  });
+  ventilos.forEach(function (v) {
+    blocs.push(tblTitre("Variateur – " + v, ["Paramètre du variateur", "Valeur de référence / consigne", "Valeur relevée"],
+      LIGNES_VARIO.map(function (x) { return [x[0], caseU(x[1]), caseU(x[1])]; })));
+  });
+  blocs.push(tblTitre("Mesure de bruit", ["Point de mesure", "Valeur de référence", "Valeur mesurée", "Suit les exigences"],
+    LIGNES_BRUIT.map(function (x) { return [x[0], caseU(x[1]), caseU(x[1]), OUINON]; })));
   return blocs;
 }
 
@@ -198,7 +213,7 @@ var TYPES = [
         ["Débit global minimal d'air neuf",    Z + " m³/h", Z + " m³/h", "☐ OUI ☐ NON"],
         ["Débit minimal d'air neuf par local", Z + " m³/h", Z + " m³/h", "☐ OUI ☐ NON"]
       ], 34)
-    ].concat(ELEC("ventilateur de soufflage / d'extraction"), [
+    ].concat(ELEC(["extraction", "soufflage"]), [
       KV(1, [
         C("Contrôle des filtres installés", ["OUI", "NON"], { nl: 1,
           v: "Classe d'efficacité : [_____] │ Perte de charge initiale : [____] Pa │ Max admise : [____] Pa │ **Relevée :** [____] Pa. Filtres de rechange adaptés (dimensions, efficacité) ?" }),
@@ -216,7 +231,7 @@ var TYPES = [
       KV(1, [C("Polluant(s) représentatif(s)", [], { v: ZL })], 1),
       H("Mesures globales de l'installation"),
       TBL(CONF, [["Débit global d'air extrait", Z + " m³/h", Z + " m³/h", "☐ OUI ☐ NON"]], 34)
-    ].concat(ELEC("ventilateur d'extraction"), [
+    ].concat(ELEC(["extraction"]), [
       KV(1, [
         C("Examen visuel des équipements (Art. 4.2.a)", ["OK", "Action requise"], { nl: 1,
           v: "État des systèmes de captage, gaines, dépoussiéreurs, épurateurs, apport d'air de compensation :" }),
@@ -233,7 +248,7 @@ var TYPES = [
       T("- Débit d'air neuf introduit : **" + Z + " m³/h**\n"
         + "- Concentration en polluants/poussières dans l'atelier : **" + Z + "**\n"
         + "- Concentration en polluants/poussières dans les gaines de recyclage/rejet : **" + Z + "**")
-    ].concat(ELEC("ventilateur de recyclage / d'extraction"), [
+    ].concat(ELEC(["extraction", "recyclage"]), [
       KV(1, [C("", ["OK", "Défaut constaté"], { ti: "Systèmes de surveillance", v: "Contrôle de tous les systèmes de surveillance mis en œuvre." })], 1),
       LN("Note :", 2)
     ])
@@ -298,7 +313,9 @@ var SOUS_MESURE = "Établi conformément à l'article 2 de l'Arrêté du 8 octob
 var SOUS_ANCIEN = "Conforme aux articles 3, 4 et 5 de l'Arrêté du 8 octobre 1987 (modifié par l'arrêté du 20 décembre 2021) relatif au contrôle périodique des installations d'aération et d'assainissement des locaux de travail.";
 
 /* Titre par défaut du rapport de mesure (modifiable dans « En-tête du rapport ») */
-var TITRE_MESURE = "Rapport de mesure aéraulique initial\nDossier de valeurs de référence";
+var TITRE_MESURE = "Rapport de mise en service\nDossier de valeurs de référence";
+var TITRES_MESURE_ANCIENS = ["Rapport de mesure aéraulique initial\nDossier de valeurs de référence",
+                             "Rapport de mesure aéraulique et de contrôle périodique"];
 
 var state = {
   info: {
@@ -404,14 +421,17 @@ function migrerBrouillon() {
     }
     C.req = true;               // partie obligatoire
     state.on.i_ctrl = true;
-    C.blocks.forEach(function (b) { if (b.t === "ctrl") ctrlMigrer(b); });   // triphasé + variateur
-    if (I.titre === "RAPPORT D'INTERVENTION") I.titre = TITRE_PERIODIQUE;      // = rapport périodique annuel
+    C.blocks.forEach(function (b) {
+      if (b.t === "ctrl") ctrlMigrer(b);   // électrique, variateur, bruit
+      if (b.t === "text") b.v = String(b.v).split("rapport de mesure initial").join("rapport de mise en service");
+    });
+    if (TITRES_ITV_ANCIENS.indexOf(I.titre) > -1) I.titre = TITRE_PERIODIQUE;   // titre + sous-titre
     remettreInstruments(S.i_app, itvSecs(state.cas).i_app);
     return;
   }
 
   /* Rapport de mesure = rapport initial : on retire toute trace du contrôle périodique */
-  if (I.titre === "Rapport de mesure aéraulique et de contrôle périodique") I.titre = TITRE_MESURE;
+  if (TITRES_MESURE_ANCIENS.indexOf(I.titre) > -1) I.titre = TITRE_MESURE;   // nouveau nom : mise en service
   if (I.sous === SOUS_ANCIEN) I.sous = SOUS_MESURE;
 
   if (S.ident) {

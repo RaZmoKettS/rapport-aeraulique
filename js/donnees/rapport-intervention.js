@@ -245,10 +245,10 @@ function itvSecs(c) {
     ]},
 
     /* Contrôle périodique annuel de l'arrêté du 8 octobre 1987 (partie OBLIGATOIRE) :
-       on compare les mesures du jour aux valeurs du rapport de mesure initial.
+       on compare les mesures du jour aux valeurs du rapport de mise en service.
        Saisie dans un écran dédié : js/editeur/controle-periodique.js */
     i_ctrl: { titre: "CONTRÔLE PÉRIODIQUE ANNUEL (ARRÊTÉ DU 8 OCTOBRE 1987)", req: true, blocks: [
-      T("Comparaison des mesures du jour avec les valeurs de référence du rapport de mesure initial (Dossier de Valeurs de Référence).", "i"),
+      T("Comparaison des mesures du jour avec les valeurs de référence du rapport de mise en service (Dossier de Valeurs de Référence).", "i"),
       CTRL()
     ]},
 
@@ -290,15 +290,20 @@ var CTRL_LOCAUX = [
 function ctrlPoint(nom) { return { n: nom || "", d: "", qr: "", vr: "", v: "", q: "", ok: "" }; }
 function ctrlLigne(l, u) { return { l: l || "", u: u || "", r: "", m: "", ok: "" }; }
 
-/* Mêmes lignes que le « côté électrique » du rapport de mesure initial (ELEC) */
-function ctrlElec() {
-  return ["L1", "L2", "L3"].map(function (n) { return ctrlLigne("Intensité absorbée – phase " + n, "A"); });
+/* Mêmes lignes que le « côté électrique et acoustique » du rapport de mise en
+   service (ELEC, LIGNES_PHASES / LIGNES_VARIO / LIGNES_BRUIT dans rapport-mesure.js).
+   Libellé « Extraction – PH 1 » : le début (avant « – ») = le ventilateur. */
+var CTRL_VENTILOS = ["Extraction", "Soufflage"];
+function lignesPour(ventilos, modele) {
+  var res = [];
+  ventilos.forEach(function (v) {
+    modele.forEach(function (x) { res.push(ctrlLigne(v + " – " + x[0], x[1])); });
+  });
+  return res;
 }
-function ctrlVario() {
-  return [["Fréquence de sortie", "Hz"], ["Tension de sortie", "V"], ["Intensité de sortie", "A"],
-          ["Vitesse de rotation", "tr/min"], ["Puissance absorbée", "kW"]]
-    .map(function (x) { return ctrlLigne(x[0], x[1]); });
-}
+function ctrlElec()  { return lignesPour(CTRL_VENTILOS, LIGNES_PHASES); }
+function ctrlVario() { return lignesPour(CTRL_VENTILOS, LIGNES_VARIO); }
+function ctrlBruit() { return LIGNES_BRUIT.map(function (x) { return ctrlLigne(x[0], x[1]); }); }
 
 function CTRL() {
   return {
@@ -307,6 +312,8 @@ function CTRL() {
     elec: ctrlElec(),
     vario: ctrlVario(),
     sansVario: false,
+    bruit: ctrlBruit(),
+    sansBruit: false,
     autres: [ctrlLigne("Pression statique", "Pa")],
     examens: [
       { l: "Examen visuel des installations (gaines, captages, ventilateurs, épurateurs)", s: "", o: "" },
@@ -321,8 +328,12 @@ function CTRL() {
    variateur, et on retire l'ancienne ligne unique « Intensité absorbée du moteur »
    si elle n'avait pas été remplie. */
 function ctrlMigrer(b) {
-  if (!b.elec) b.elec = ctrlElec();
-  if (!b.vario) b.vario = ctrlVario();
+  /* Une liste jamais remplie (aucune valeur) est remplacée par la version actuelle */
+  var vide = function (L) { return !L || L.every(function (a) { return !String(a.r).trim() && !String(a.m).trim() && !a.ok; }); };
+  var ancienne = function (L, motif) { return !L || (vide(L) && L.some(function (a) { return motif.test(a.l); })); };
+  if (ancienne(b.elec, /^Intensité absorbée – phase/)) b.elec = ctrlElec();
+  if (ancienne(b.vario, /^(Fréquence|Tension|Intensité) de sortie$/)) b.vario = ctrlVario();
+  if (!b.bruit) b.bruit = ctrlBruit();
   b.autres = (b.autres || []).filter(function (a) {
     return !(a.l === "Intensité absorbée du moteur" && !String(a.r).trim() && !String(a.m).trim() && !a.ok);
   });
@@ -369,7 +380,7 @@ function ctrlBlocks(b) {
   var out = [];
 
   out.push(T("**Type de locaux :** " + (loc ? loc[2] : "[________]")
-    + "\n**Rapport de mesure initial de référence :** " + (ref || "[________]")));
+    + "\n**Rapport de mise en service de référence :** " + (ref || "[________]")));
 
   out.push({ t: "table", w1: 22, title: "Débits : valeurs de référence et mesures du jour",
     cols: ["Point de mesure", "Ø gaine (mm)", "Q réf. (m³/h)", "V réf. (m/s)", "V mesurée (m/s)", "Q mesuré (m³/h)", "Écart", "Conforme"],
@@ -378,9 +389,20 @@ function ctrlBlocks(b) {
       return [tiret(p.n), tiret(p.d), tiret(p.qr), vr == null ? "—" : nf(vr), tiret(p.v), tiret(p.q), tiret(ctrlEcartTexte(p)), ouiNon(p.ok)];
     }) });
 
-  out.push(tableau("Côté électrique : intensité absorbée (triphasé)", "Paramètre", "Valeur de référence", "Valeur mesurée", b.elec));
+  /* Lignes « Extraction – PH 1 » : un tableau par ventilateur (« INTENSITÉS SUR PHASES – EXTRACTION ») */
+  var parVentilo = function (titre, col1, col2, col3, lignes) {
+    var groupes = [], index = {};
+    lignes.forEach(function (a) {
+      var m = /^(.+?) – (.+)$/.exec(a.l || ""), g = m ? m[1] : "", l = m ? m[2] : a.l;
+      if (!(g in index)) { index[g] = groupes.length; groupes.push({ g: g, lignes: [] }); }
+      groupes[index[g]].lignes.push({ l: l, u: a.u, r: a.r, m: a.m, ok: a.ok });
+    });
+    groupes.forEach(function (x) { out.push(tableau((titre + (x.g ? " – " + x.g : "")).toUpperCase(), col1, col2, col3, x.lignes)); });
+  };
+  parVentilo("Intensités sur phases", "Paramètre", "Valeur de référence", "Valeur mesurée", b.elec);
   if (b.sansVario) out.push(T("**Variateur de fréquence :** sans objet (le ventilateur n'en possède pas)."));
-  else out.push(tableau("Côté électrique : paramètres du variateur de fréquence", "Paramètre du variateur", "Valeur de référence / consigne", "Valeur relevée", b.vario));
+  else parVentilo("Variateur", "Paramètre du variateur", "Valeur de référence / consigne", "Valeur relevée", b.vario);
+  if (!b.sansBruit && b.bruit.length) out.push(tableau("MESURE DE BRUIT", "Point de mesure", "Valeur de référence", "Valeur mesurée", b.bruit));
   if (b.autres.length) out.push(tableau("Autres paramètres", "Paramètre", "Valeur de référence", "Valeur mesurée", b.autres));
 
   out.push({ t: "table", w1: 44, title: "Examens",
@@ -401,8 +423,10 @@ function ctrlBlocks(b) {
    5. CHANGER DE TYPE DE RAPPORT OU DE CAS
    m = "mesure" ou "interv", force = sans demander confirmation, cas = "huile" / "cta" / "poussiere"
    -------------------------------------------------------------------------- */
-/* Titre d'un nouveau rapport d'intervention = rapport périodique annuel */
-var TITRE_PERIODIQUE = "RAPPORT DE CONTRÔLE PÉRIODIQUE ANNUEL";
+/* Titre d'un nouveau rapport d'intervention : 1re ligne = titre, lignes suivantes =
+   sous-titres (page de garde). Modifiable dans « En-tête du rapport ». */
+var TITRE_PERIODIQUE = "RAPPORT D'INTERVENTION\nContrôle périodique annuel – Maintenance";
+var TITRES_ITV_ANCIENS = ["RAPPORT D'INTERVENTION", "RAPPORT DE CONTRÔLE PÉRIODIQUE ANNUEL"];
 
 function setMode(m, force, cas) {
   cas = cas || state.cas || "huile";
@@ -533,7 +557,7 @@ function synthRows() {
       if (b.t === "ctrl") {   // contrôle périodique : points non conformes et examens à reprendre
         b.points.forEach(function (p) { if (p.ok === "NON") lignes.push(["Contrôle périodique", "Débit : " + (p.n || "point"), "Non conforme " + ctrlEcartTexte(p)]); });
         ctrlMigrer(b);
-        b.elec.concat(b.sansVario ? [] : b.vario, b.autres).forEach(function (a) {
+        b.elec.concat(b.sansVario ? [] : b.vario, b.sansBruit ? [] : b.bruit, b.autres).forEach(function (a) {
           if (a.ok === "NON") lignes.push(["Contrôle périodique", a.l || "Paramètre", "Non conforme (mesuré : " + (String(a.m).trim() ? a.m + (a.u ? " " + a.u : "") : "—") + ")"]);
         });
         b.autres.forEach(function (a) { if (a.ok === "NON") lignes.push(["Contrôle périodique", a.l, "Non conforme"]); });
@@ -574,9 +598,13 @@ function coverU(U) {
     return '<td style="' + B + td + '"><b><i>' + lib + "</i></b></td>"
          + '<td style="' + B + td + '"><i>' + esc(val || "") + "</i></td>";
   };
-  var titre = String(I.titre || "RAPPORT D'INTERVENTION").split(/\r?\n/)[0];
+  var lignes = String(I.titre || "RAPPORT D'INTERVENTION").split(/\r?\n/).filter(function (x) { return x.trim(); });
+  var titre = lignes[0] || "RAPPORT D'INTERVENTION", sousTitres = lignes.slice(1);   // lignes suivantes = sous-titres
 
   U.push(blk('<p style="text-align:center;font-size:24pt;font-weight:bold;font-style:italic;color:#' + BLUE + ';margin:140pt 0 0">' + esc(titre) + "</p>"));
+  sousTitres.forEach(function (x) {
+    U.push(blk('<p style="text-align:center;font-size:15pt;font-weight:bold;color:#' + BLUE + ';margin:8pt 0 0">' + esc(x) + "</p>"));
+  });
   U.push(blk('<p style="text-align:center;font-size:20pt;font-weight:bold;font-style:italic;color:#' + BLUE + ';margin:70pt 0 0">' + esc(I.interv || "") + "<br>" + d + "</p>"));
   U.push(blk('<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:150pt 0 0">'
     + "<tr>" + cellule("Client", I.client) + cellule("Date", d) + "</tr>"
@@ -586,9 +614,11 @@ function coverU(U) {
 function coverW() {
   var I = state.info, d = fmtDate(I.date);
   var cellule = function (w, t, gras) { return wcell(w, wp(wr(t || "", { b: gras, i: 1, sz: 20 }), { af: 0 })); };
-  var titre = String(I.titre || "RAPPORT D'INTERVENTION").split(/\r?\n/)[0];
+  var lignes = String(I.titre || "RAPPORT D'INTERVENTION").split(/\r?\n/).filter(function (x) { return x.trim(); });
+  var titre = lignes[0] || "RAPPORT D'INTERVENTION", sousTitres = lignes.slice(1);   // lignes suivantes = sous-titres
 
   return wp(wr(titre, { b: 1, i: 1, c: BLUE, sz: 48 }), { jc: "center", bf: 2400, af: 0 })
+    + sousTitres.map(function (x) { return wp(wr(x, { b: 1, c: BLUE, sz: 30 }), { jc: "center", bf: 160, af: 0 }); }).join("")
     + wp(wr(I.interv || "", { b: 1, i: 1, c: BLUE, sz: 40 }), { jc: "center", bf: 1400, af: 0 })
     + wp(wr(d, { b: 1, i: 1, c: BLUE, sz: 40 }), { jc: "center", af: 0 })
     + wp("", { bf: 2600, af: 0 })
