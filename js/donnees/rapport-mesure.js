@@ -369,6 +369,18 @@ function syncType(k, on) {
    Cette fonction le remet au goût du jour quand on l'ouvre (accueil.js),
    sans toucher à ce qui a été saisi.
    -------------------------------------------------------------------------- */
+/* Remet la liste « Appareils de mesure » (menus déroulants) dans une partie qui
+   l'a perdue (ancien brouillon, ou carte supprimée par erreur). La liste est
+   placée à la même position que dans le modèle de la partie. */
+function remettreInstruments(partie, modele) {
+  if (!partie || !modele) return;
+  var estListe = function (b) { return b.t === "table" && b.cols && b.cols.join("|") === INSTR.join("|"); };
+  if (partie.blocks.some(estListe)) return;
+  var pos = 0;
+  modele.blocks.some(function (b, k) { if (estListe(b)) { pos = k; return true; } return false; });
+  partie.blocks.splice(Math.min(pos, partie.blocks.length), 0, JSON.parse(JSON.stringify(modele.blocks[pos])));
+}
+
 function migrerBrouillon() {
   var S = state.secs, I = state.info;
 
@@ -392,6 +404,9 @@ function migrerBrouillon() {
     }
     C.req = true;               // partie obligatoire
     state.on.i_ctrl = true;
+    C.blocks.forEach(function (b) { if (b.t === "ctrl") ctrlMigrer(b); });   // triphasé + variateur
+    if (I.titre === "RAPPORT D'INTERVENTION") I.titre = TITRE_PERIODIQUE;      // = rapport périodique annuel
+    remettreInstruments(S.i_app, itvSecs(state.cas).i_app);
     return;
   }
 
@@ -428,4 +443,5 @@ function migrerBrouillon() {
     state.on.instr = false;
     state.order.splice(state.order.indexOf("concl"), 0, "instr");
   }
+  remettreInstruments(S.instr, BASE.instr);
 }

@@ -16,7 +16,7 @@ async function exportWord(){
     var blob=await makeDocx(window.JSZip,TPL_B64,xml,fmtDate(state.info.date),IM,NP);
     var wait=1100-(Date.now()-t0);if(wait>0)await new Promise(function(r){setTimeout(r,wait);});
     // nom du fichier : première ligne du titre, caractères spéciaux remplacés par _
-    var nom=String(state.info.site||"").trim().replace(/[^\w\-]+/g,"_"),fn=(state.mode==="interv"?"Rapport_intervention":"Rapport_mesure_aeraulique")+(nom?"_"+nom:"")+".docx";
+    var nom=String(state.info.site||"").trim().replace(/[^\w\-]+/g,"_"),fn=(state.mode==="interv"?"Rapport_periodique_annuel":"Rapport_initial")+(nom?"_"+nom:"")+".docx";
     LAST={blob:blob,fn:fn};
     var info=fn+" · "+NP+" page"+(NP>1?"s":"");
     if(window.NEEDTAP){showX("done","Document prêt",info);}

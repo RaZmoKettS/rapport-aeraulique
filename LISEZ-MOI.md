@@ -1,6 +1,6 @@
 # Générateur de rapports AAI — organisation des fichiers
 
-Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v27` -> `v28`).
+Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v30` -> `v31`).
 
 📘 **Pour apprendre le code :** lire `GUIDE-DU-CODE.md`.
 
@@ -18,6 +18,8 @@ Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier 
 | `js/editeur/formulaire.js` | Formulaire de gauche (cartes de saisie, clics). |
 | `js/editeur/photos-legendes.js` | Photos et légendes fléchées. |
 | `js/editeur/base-donnees-ecran.js` + `css/base-donnees.css` | Écran à onglets « 🗂 Base de données », menu déroulant sur chaque ligne des tableaux « Instruments de mesure », menu « Ajouter une opération » du tableau de périodicité. |
+| `js/editeur/calcul-debit.js` | Rapport initial, relevé des mesures : avec le **Ø gaine**, sur la ligne « Réf. » seulement, taper le débit calcule la vitesse et inversement. La ligne « Mesuré » n'est jamais calculée. |
+| `js/editeur/import-initial.js` | Bouton « 📄 Importer le Word du rapport initial » du contrôle périodique : recopie n°, date, type de locaux, débits, intensités (triphasé) et variateur du rapport initial comme références. |
 | `js/editeur/controle-periodique.js` + `css/controle.css` | Écran de saisie du **contrôle périodique annuel** (rapport d'intervention) en 6 étapes ; données et calculs dans `rapport-intervention.js` (section 4 bis). |
 | `js/editeur/intervention.js` | Saisie du rapport d'intervention, sélecteur type/cas, annuler/rétablir. |
 | `js/export/word-base.js` | Bouton d'export, briques XML Word, assemblage du .docx. |
@@ -40,6 +42,17 @@ L'ordre des `<script>` dans `index.html` compte : ne pas le changer.
 
 
 ## Ajouts récents
+- **Deux rapports qui se répondent** : le rapport de mesure = **rapport initial** (valeurs de référence), le rapport d'intervention = **rapport périodique annuel** (nouveau titre « RAPPORT DE CONTRÔLE PÉRIODIQUE ANNUEL » ; noms des fichiers Word `Rapport_initial…` / `Rapport_periodique_annuel…`).
+- **Contrôle périodique comparable au rapport initial** (8 étapes, `js/editeur/controle-periodique.js`) : débits, **intensité des 3 phases** (triphasé), **variateur de fréquence** (bouton « Pas de variateur »), autres paramètres, examens, bilan. Les non-conformités vont dans la synthèse.
+- **Import du rapport initial** dans le contrôle annuel (`js/editeur/import-initial.js`) : les valeurs mesurées du rapport initial deviennent les références du contrôle. Les mesures du jour restent à saisir.
+- **Les mesures ne sont jamais calculées** : on tape ce qu'on mesure (vitesse et/ou débit). Seules la vitesse de référence (Ø + débit) et l'écart se calculent.
+- **Même design pour les 2 rapports** : tableaux du rapport initial en sous-cartes arrondies, cases ☐ OUI / ☐ NON en boutons (cocher OUI décoche NON).
+- **Version affichée en bas de l'accueil** (« Version v29 ») : pour vérifier qu'un appareil a bien la dernière mise à jour. Le numéro vient de `sw.js`.
+- **Débit ⇄ vitesse automatiques** : dans le rapport de mesure (champ « Ø gaine » de chaque point, `js/editeur/calcul-debit.js`) et dans le contrôle périodique (mesure du jour : vitesse **ou** débit, l'autre se calcule).
+- **Opérations de maintenance par type d'entretien** : nouvelle colonne « Type d'entretien » dans l'onglet « 🗓 Opérations de maintenance ». Un nouveau rapport d'intervention reçoit les opérations de son type (CTA, dépoussiéreur, brouillard d'huile) + celles « Tous les types » ; le menu « Ajouter une opération » les range dans cet ordre. Une ancienne liste enregistrée est complétée toute seule (`bddCompleter`, `js/donnees/base-donnees.js`).
+- **Liste des appareils de mesure remise** automatiquement si elle manque dans un brouillon (`remettreInstruments`, `js/donnees/rapport-mesure.js`).
+- **Rapport de mesure plus propre** : nature de l'intervention et type de locaux en pastilles, bilan SUIT / NE SUIT PAS exclusif (un seul choix), titre en double retiré, champs « Installation » / « Polluants » en pleine largeur.
+- **Pas de saut d'écran** : le formulaire garde sa position quand il se redessine, et les cases cachées des pastilles / boutons d'import sont ancrées à leur bouton.
 - **Modèles de vérification dans la base de données** (3e onglet « 🔧 Modèles de vérification ») : équipement, type d'entretien (CTA / Dépoussiéreur / Brouillard d'huile / Tous), points de contrôle (un par ligne), colonnes valeur / situation. Dans « Vérifications par équipement », le menu « + Ajouter » propose d'abord les modèles du type d'entretien en cours, puis ceux valables pour tous, puis les autres.
 - **Contrôle périodique annuel = partie obligatoire** du rapport d'intervention, avec un écran en 6 étapes : type de locaux, rapport de référence, débits, autres paramètres, examens, bilan. Débits : on saisit **Ø + débit de référence** → la vitesse de référence se calcule ; on saisit la **vitesse mesurée** → le débit mesuré et l'écart (%) se calculent. Les non-conformités vont dans la synthèse des défauts de la conclusion.
 - **Base de données à onglets** (bouton « 🗂 Base de données ») : appareils de mesure + opérations de maintenance (périodicité). Les tableaux « Instruments de mesure » sont un menu déroulant par ligne ; le tableau de périodicité a un menu « Ajouter une opération de la base ».

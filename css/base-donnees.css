@@ -66,7 +66,7 @@
 }
 /* Colonnes selon l'onglet : dernier = bouton ✕ */
 #appbase .ab-appareils  { grid-template-columns: 1.2fr 1.6fr 1fr 150px auto; }
-#appbase .ab-operations { grid-template-columns: 2fr 1fr auto auto; }
+#appbase .ab-operations { grid-template-columns: 2fr 1fr auto 1fr auto; }
 
 #appbase .ab-champ span {
   display: block;

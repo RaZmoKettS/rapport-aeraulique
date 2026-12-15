@@ -52,7 +52,8 @@ var BDD_LISTES = {
     colonnes: [
       ["o", "Opération", "text", "ex. Vérification des éléments filtrants"],
       ["a", "Appareil", "text", "ex. CTA"],
-      ["p", "Fréquence", "freq", ""]   // lettres : H = hebdo, M = mensuel, T = trimestriel, A = annuel
+      ["p", "Fréquence", "freq", ""],  // lettres : H = hebdo, M = mensuel, T = trimestriel, A = annuel
+      ["cas", "Type d'entretien", "choix", null]   // choix possibles : BDD_CAS ci-dessous
     ],
     defaut: null   // rempli avec le tableau PER du rapport d'intervention (rapport-intervention.js)
   },
@@ -75,6 +76,7 @@ var BDD_LISTES = {
 /* Types d'entretien (les 3 cas du rapport d'intervention + « tous ») */
 var BDD_CAS = [["tous", "Tous les types"], ["cta", "CTA"], ["poussiere", "Dépoussiéreur"], ["huile", "Brouillard d'huile"]];
 BDD_LISTES.verifs.colonnes[1][3] = BDD_CAS;
+BDD_LISTES.operations.colonnes[3][3] = BDD_CAS;
 
 /* Fréquences du tableau de périodicité */
 var BDD_FREQ = [["H", "Hebdo"], ["M", "Mensuel"], ["T", "Trim."], ["A", "Annuel"]];
@@ -87,9 +89,26 @@ function bddLire(nom) {
   var L = BDD_LISTES[nom];
   try {
     var texte = localStorage.getItem(L.cle);
-    if (texte) return JSON.parse(texte);
+    if (texte) return bddCompleter(nom, JSON.parse(texte));
   } catch (e) { /* mémoire indisponible : liste par défaut */ }
   return JSON.parse(JSON.stringify(L.defaut || []));   // copie, pour ne pas abîmer le modèle
+}
+
+/* Liste enregistrée par une ancienne version, sans « type d'entretien » :
+   on retrouve le type des opérations connues (même nom), les autres passent
+   en « tous », et on ajoute les nouvelles opérations par défaut. Une seule fois. */
+function bddCompleter(nom, liste) {
+  if (nom !== "operations" || !Array.isArray(liste) || !liste.length) return liste;
+  if (liste.some(function (x) { return x.cas; })) return liste;     // déjà à jour
+  var defaut = BDD_LISTES.operations.defaut || [];
+  var typeDe = {};
+  defaut.forEach(function (d) { typeDe[d.o] = d.cas; });
+  liste.forEach(function (x) { x.cas = typeDe[x.o] || "tous"; });
+  defaut.forEach(function (d) {
+    if (!liste.some(function (x) { return x.o === d.o; })) liste.push(JSON.parse(JSON.stringify(d)));
+  });
+  bddEcrire(nom, liste);
+  return liste;
 }
 
 function bddEcrire(nom, liste) {

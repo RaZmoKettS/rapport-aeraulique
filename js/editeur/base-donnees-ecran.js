@@ -279,13 +279,32 @@ document.addEventListener("change", function (e) {
    ========================================================================== */
 function menuOperations(sid, i) {
   var L = bddLire("operations");
+  var libelle = function (op) { return op.o + (op.a ? " (" + op.a + ")" : ""); };
   return '<div class="row app-pick">'
     + '<select data-op-sel="' + sid + "|" + i + '"><option value="">— Ajouter une opération de la base —</option>'
-    + L.map(function (op, k) { return '<option value="' + k + '">' + html(op.o + (op.a ? " (" + op.a + ")" : "")) + "</option>"; }).join("")
+    + groupesParType(L, libelle)
     + "</select>"
     + '<button class="exp" data-act="opadd" data-k="' + sid + '" data-i="' + i + '">+ Ajouter</button>'
     + '<button class="sec" data-act="bddopen" data-o="operations" title="Modifier la liste des opérations">🗂</button>'
     + "</div>";
+}
+
+/* Options d'un menu, rangées en 3 groupes selon le type d'entretien du rapport
+   en cours (state.cas) : ce type d'abord, puis « tous », puis les autres types.
+   L = liste de la base (chaque élément a .cas) ; libelle(x) = texte affiché. */
+function groupesParType(L, libelle) {
+  var cas = state.cas || "";
+  var nomCas = (BDD_CAS.filter(function (x) { return x[0] === cas; })[0] || ["", ""])[1];
+  var groupe = function (titre, filtre) {
+    var o = L.map(function (x, k) {
+      return filtre(x) ? '<option value="' + k + '">' + html(libelle(x) || "(sans nom)") + "</option>" : "";
+    }).join("");
+    return o ? '<optgroup label="' + html(titre) + '">' + o + "</optgroup>" : "";
+  };
+  var commun = function (x) { return !x.cas || x.cas === "tous"; };
+  return groupe("Pour ce type d'entretien" + (nomCas ? " (" + nomCas + ")" : ""), function (x) { return !commun(x) && x.cas === cas; })
+    + groupe("Pour tous les types", commun)
+    + groupe("Autres types d'entretien", function (x) { return !commun(x) && x.cas !== cas; });
 }
 
 
@@ -295,18 +314,9 @@ function menuOperations(sid, i) {
    d'huile) viennent en premier ; les autres restent disponibles plus bas.
    ========================================================================== */
 function menuVerifs(sid) {
-  var L = bddLire("verifs"), cas = state.cas || "";
-  var nomCas = (BDD_CAS.filter(function (x) { return x[0] === cas; })[0] || ["", ""])[1];
-  var option = function (m, k) { return '<option value="' + k + '">' + html(m.nom || "(sans nom)") + "</option>"; };
-  var groupe = function (titre, filtre) {
-    var o = L.map(function (m, k) { return filtre(m) ? option(m, k) : ""; }).join("");
-    return o ? '<optgroup label="' + html(titre) + '">' + o + "</optgroup>" : "";
-  };
   return '<div class="row app-pick" style="margin-bottom:8px">'
     + '<select data-verif-sel="' + sid + '"><option value="">— Ajouter un équipement à vérifier —</option>'
-    + groupe("Pour ce type d'entretien" + (nomCas ? " (" + nomCas + ")" : ""), function (m) { return m.cas === cas; })
-    + groupe("Pour tous les types", function (m) { return !m.cas || m.cas === "tous"; })
-    + groupe("Autres types d'entretien", function (m) { return m.cas && m.cas !== "tous" && m.cas !== cas; })
+    + groupesParType(bddLire("verifs"), function (m) { return m.nom; })
     + "</select>"
     + '<button class="exp" data-act="verifadd" data-k="' + sid + '">+ Ajouter</button>'
     + '<button class="sec" data-act="bddopen" data-o="verifs" title="Modifier les modèles de vérification">🗂</button>'

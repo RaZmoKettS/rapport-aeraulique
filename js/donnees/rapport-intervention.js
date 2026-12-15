@@ -134,27 +134,50 @@ function cmpY(b) {
 
 /* --------------------------------------------------------------------------
    3. TABLEAU DE PÉRIODICITÉ : H = hebdo, M = mensuel, T = trimestriel, A = annuel
-   Chaque ligne : [opération, appareil, fréquences]
+   Chaque ligne : [opération, appareil, fréquences, type d'entretien]
+   Type d'entretien : "tous", "cta", "poussiere" (dépoussiéreur) ou "huile" (brouillard d'huile).
+   Un nouveau rapport reçoit les opérations de son type + celles marquées "tous".
    -------------------------------------------------------------------------- */
 var PER = [
-  ["Nettoyage pré-filtre métallique", "Groupe HP", "H"],
-  ["Vérification groupe, aspect général", "", "T"],
-  ["Vérification réseaux, tubes, raccords, flexibles", "", "A"],
-  ["Vérification fonctionnement turbine", "", "H"],
-  ["Vérification manchettes souples, plots anti-vibratiles", "CTA", "T"],
-  ["Vérification et changement pile de secours du régulateur", "", "A"],
-  ["Vérification des connexions électriques", "", "A"],
-  ["Vérification des éléments filtrants", "", "HMTA"],
-  ["Vérification aspect général des réseaux", "Réseaux", "A"],
-  ["Vérification fonctionnement des clapets sur réseaux", "", "M"],
-  ["Vérification et nettoyage des grilles de soufflage et de reprise", "Grilles", "T"],
-  ["Mesures aérauliques par personne compétente", "", "A"]
+  /* Pour tous les types */
+  ["Vérification groupe, aspect général", "", "T", "tous"],
+  ["Vérification fonctionnement turbine", "", "H", "tous"],
+  ["Vérification réseaux, tubes, raccords, flexibles", "", "A", "tous"],
+  ["Vérification fonctionnement des clapets sur réseaux", "", "M", "tous"],
+  ["Vérification des connexions électriques", "", "A", "tous"],
+  ["Vérification aspect général des réseaux", "Réseaux", "A", "tous"],
+  ["Mesures aérauliques par personne compétente", "", "A", "tous"],
+  /* CTA */
+  ["Vérification des éléments filtrants", "CTA", "HMTA", "cta"],
+  ["Remplacement des filtres", "CTA", "T", "cta"],
+  ["Vérification manchettes souples, plots anti-vibratiles", "CTA", "T", "cta"],
+  ["Vérification courroies et poulies", "CTA", "T", "cta"],
+  ["Nettoyage du bac à condensats et du siphon", "CTA", "T", "cta"],
+  ["Nettoyage de l'échangeur", "CTA", "A", "cta"],
+  ["Vérification et changement pile de secours du régulateur", "", "A", "cta"],
+  ["Vérification et nettoyage des grilles de soufflage et de reprise", "Grilles", "T", "cta"],
+  /* Dépoussiéreur */
+  ["Vidange du bac / des sacs de récupération des poussières", "Dépoussiéreur", "H", "poussiere"],
+  ["Contrôle de la pression différentielle des filtres", "Dépoussiéreur", "H", "poussiere"],
+  ["Vérification du décolmatage (air comprimé, électrovannes)", "Dépoussiéreur", "M", "poussiere"],
+  ["Vérification de l'étanchéité du caisson et des portes", "Dépoussiéreur", "T", "poussiere"],
+  ["Remplacement des manches / cartouches filtrantes", "Dépoussiéreur", "A", "poussiere"],
+  /* Brouillard d'huile */
+  ["Nettoyage pré-filtre métallique", "Groupe HP", "H", "huile"],
+  ["Vidange et nettoyage du bac de récupération d'huile", "", "M", "huile"],
+  ["Vérification des retours d'huile vers la machine", "", "M", "huile"],
+  ["Remplacement des filtres coalesceurs / cartouches", "", "A", "huile"]
 ];
 /* Liste « Opérations de maintenance » de la base de données : au départ, ce même tableau */
-BDD_LISTES.operations.defaut = PER.map(function (x) { return { o: x[0], a: x[1], p: x[2] }; });
+BDD_LISTES.operations.defaut = PER.map(function (x) { return { o: x[0], a: x[1], p: x[2], cas: x[3] }; });
 
-function PERIO() {
-  return { t: "perio", rows: PER.map(function (x) { return { o: x[0], a: x[1], p: x[2] }; }) };
+/* Tableau de périodicité d'un nouveau rapport : opérations du type c + celles de « tous ».
+   On part de la base de données (modifiable), pas du tableau PER ci-dessus. */
+function PERIO(c) {
+  var rows = bddLire("operations")
+    .filter(function (op) { return !c || !op.cas || op.cas === "tous" || op.cas === c; })
+    .map(function (op) { return { o: op.o || "", a: op.a || "", p: op.p || "" }; });
+  return { t: "perio", rows: rows };
 }
 
 
@@ -231,7 +254,7 @@ function itvSecs(c) {
 
     i_bon: { titre: "BON D'INTERVENTION", blocks: [IT([])] },
 
-    i_perio: { titre: "CONTRÔLE ET PRÉCONISATIONS (PÉRIODICITÉ)", blocks: [PERIO()] },
+    i_perio: { titre: "CONTRÔLE ET PRÉCONISATIONS (PÉRIODICITÉ)", blocks: [PERIO(c)] },
 
     i_concl: { titre: "CONCLUSION ET PRÉCONISATIONS", blocks: [
       { t: "synth" },                          // synthèse automatique des défauts
@@ -244,28 +267,47 @@ function itvSecs(c) {
 
 /* --------------------------------------------------------------------------
    4 bis. LE BLOC « CONTRÔLE PÉRIODIQUE » (t: "ctrl")
+   Il suit la MÊME structure que le rapport de mesure initial, pour comparer
+   point par point (et pouvoir importer le Word du rapport initial) :
    locaux  = "non" / "spec" / "rec" (type de locaux)
    refNo, refDate = rapport de mesure initial qui sert de référence
    points  = débits : n = nom, d = Ø gaine (mm), qr = débit de référence (m³/h),
-             v = vitesse mesurée (m/s), ok = "OUI" / "NON"
-   autres  = autres paramètres : l = libellé, u = unité, r = référence, m = mesuré, ok
+             vr = vitesse de référence (m/s, seulement si pas de Ø),
+             v = vitesse MESURÉE, q = débit MESURÉ (tapés, jamais calculés), ok
+   elec    = intensité absorbée des 3 phases (triphasé)  } chaque ligne :
+   vario   = paramètres du variateur de fréquence         } l = libellé, u = unité,
+   autres  = autres paramètres (ex. pression)             } r = référence, m = mesuré, ok
+   sansVario = true si le ventilateur n'a pas de variateur (tableau non imprimé)
    examens = l = libellé, s = "OK" / "KO" / "NA", o = observation
    bilan   = "OUI" (suit les exigences) / "NON"
+   ok      = "OUI" / "NON" (conforme)
    -------------------------------------------------------------------------- */
 var CTRL_LOCAUX = [
   ["non",  "Pollution non spécifique", "Locaux à pollution non spécifique (Art. 3.2)"],
   ["spec", "Pollution spécifique",     "Locaux à pollution spécifique (Art. 4.2.a)"],
   ["rec",  "Avec recyclage",           "Locaux avec système de recyclage (Art. 4.2.b – contrôle semestriel)"]
 ];
-function ctrlPoint(nom) { return { n: nom || "", d: "", qr: "", v: "", ok: "" }; }
+function ctrlPoint(nom) { return { n: nom || "", d: "", qr: "", vr: "", v: "", q: "", ok: "" }; }
+function ctrlLigne(l, u) { return { l: l || "", u: u || "", r: "", m: "", ok: "" }; }
+
+/* Mêmes lignes que le « côté électrique » du rapport de mesure initial (ELEC) */
+function ctrlElec() {
+  return ["L1", "L2", "L3"].map(function (n) { return ctrlLigne("Intensité absorbée – phase " + n, "A"); });
+}
+function ctrlVario() {
+  return [["Fréquence de sortie", "Hz"], ["Tension de sortie", "V"], ["Intensité de sortie", "A"],
+          ["Vitesse de rotation", "tr/min"], ["Puissance absorbée", "kW"]]
+    .map(function (x) { return ctrlLigne(x[0], x[1]); });
+}
+
 function CTRL() {
   return {
     t: "ctrl", locaux: "", refNo: "", refDate: "",
     points: [ctrlPoint("Débit global d'air extrait / d'air neuf")],
-    autres: [
-      { l: "Intensité absorbée du moteur", u: "A",  r: "", m: "", ok: "" },
-      { l: "Pression statique",            u: "Pa", r: "", m: "", ok: "" }
-    ],
+    elec: ctrlElec(),
+    vario: ctrlVario(),
+    sansVario: false,
+    autres: [ctrlLigne("Pression statique", "Pa")],
     examens: [
       { l: "Examen visuel des installations (gaines, captages, ventilateurs, épurateurs)", s: "", o: "" },
       { l: "Filtres (état, perte de charge)", s: "", o: "" },
@@ -275,22 +317,53 @@ function CTRL() {
   };
 }
 
+/* Bloc ctrl d'une ancienne version : on ajoute l'électrique triphasé et le
+   variateur, et on retire l'ancienne ligne unique « Intensité absorbée du moteur »
+   si elle n'avait pas été remplie. */
+function ctrlMigrer(b) {
+  if (!b.elec) b.elec = ctrlElec();
+  if (!b.vario) b.vario = ctrlVario();
+  b.autres = (b.autres || []).filter(function (a) {
+    return !(a.l === "Intensité absorbée du moteur" && !String(a.r).trim() && !String(a.m).trim() && !a.ok);
+  });
+  return b;
+}
+
 /* Texte → nombre ("12,5" → 12.5). NaN si vide ou illisible. */
 function num(x) { return parseFloat(String(x == null ? "" : x).replace(",", ".")); }
 /* Section d'une gaine ronde en m² à partir du Ø en mm */
 function section(dmm) { var d = num(dmm); return d > 0 ? Math.PI * d * d / 4e6 : NaN; }
-/* Vitesse de référence (m/s) = débit (m³/h) / 3600 / section */
-function ctrlVRef(p) { var s = section(p.d), q = num(p.qr); return s > 0 && q >= 0 ? q / 3600 / s : null; }
-/* Débit mesuré (m³/h) = vitesse (m/s) × section × 3600 */
-function ctrlQMes(p) { var s = section(p.d), v = num(p.v); return s > 0 && v >= 0 ? v * s * 3600 : null; }
-/* Écart en % entre le débit mesuré et le débit de référence */
-function ctrlEcart(p) { var q = ctrlQMes(p), r = num(p.qr); return q != null && r > 0 ? (q - r) / r * 100 : null; }
+
+/* Vitesse de RÉFÉRENCE (m/s) = débit de référence (m³/h) / 3600 / section.
+   Sans Ø, on prend la vitesse de référence tapée ou importée (p.vr). */
+function ctrlVRef(p) {
+  var s = section(p.d), q = num(p.qr);
+  if (s > 0 && q >= 0) return q / 3600 / s;
+  var v = num(p.vr); return v >= 0 ? v : null;
+}
+/* Valeurs MESURÉES : tapées par le technicien, jamais calculées */
+function ctrlVMes(p) { var v = num(p.v); return v >= 0 ? v : null; }
+function ctrlQMes(p) { var q = num(p.q); return q >= 0 ? q : null; }
+
+/* Écart en % avec la référence : sur le débit si on l'a, sinon sur la vitesse */
+function ctrlEcart(p) {
+  var q = ctrlQMes(p), qr = num(p.qr);
+  if (q != null && qr > 0) return (q - qr) / qr * 100;
+  var v = ctrlVMes(p), vr = ctrlVRef(p);
+  return v != null && vr > 0 ? (v - vr) / vr * 100 : null;
+}
 function ctrlEcartTexte(p) { var e = ctrlEcart(p); return e == null ? "" : (e > 0 ? "+" : "") + nf(e) + " %"; }
 
 /* Conversion en blocs ordinaires (texte + tableaux) pour l'aperçu et le Word */
 function ctrlBlocks(b) {
+  ctrlMigrer(b);
   var tiret = function (x) { return String(x == null ? "" : x).trim() || "—"; };
   var ouiNon = function (ok) { return ok === "OUI" ? "OUI" : ok === "NON" ? "**NON**" : "—"; };
+  var avecUnite = function (v, u) { return String(v == null ? "" : v).trim() ? v + (u ? " " + u : "") : "—"; };
+  var tableau = function (titre, col1, col2, col3, lignes) {
+    return { t: "table", w1: 34, title: titre, cols: [col1, col2, col3, "Conforme"],
+      rows: lignes.map(function (a) { return [tiret(a.l), avecUnite(a.r, a.u), avecUnite(a.m, a.u), ouiNon(a.ok)]; }) };
+  };
   var loc = CTRL_LOCAUX.filter(function (x) { return x[0] === b.locaux; })[0];
   var ref = [b.refNo ? "n° " + b.refNo : "", b.refDate ? "du " + fmtDate(b.refDate) : ""].filter(Boolean).join(" ");
   var out = [];
@@ -301,16 +374,14 @@ function ctrlBlocks(b) {
   out.push({ t: "table", w1: 22, title: "Débits : valeurs de référence et mesures du jour",
     cols: ["Point de mesure", "Ø gaine (mm)", "Q réf. (m³/h)", "V réf. (m/s)", "V mesurée (m/s)", "Q mesuré (m³/h)", "Écart", "Conforme"],
     rows: b.points.map(function (p) {
-      var vr = ctrlVRef(p), qm = ctrlQMes(p);
-      return [tiret(p.n), tiret(p.d), tiret(p.qr), vr == null ? "—" : nf(vr), tiret(p.v), qm == null ? "—" : nf0(qm), tiret(ctrlEcartTexte(p)), ouiNon(p.ok)];
+      var vr = ctrlVRef(p);
+      return [tiret(p.n), tiret(p.d), tiret(p.qr), vr == null ? "—" : nf(vr), tiret(p.v), tiret(p.q), tiret(ctrlEcartTexte(p)), ouiNon(p.ok)];
     }) });
 
-  if (b.autres.length) out.push({ t: "table", w1: 34, title: "Autres paramètres",
-    cols: ["Paramètre", "Valeur de référence", "Valeur mesurée", "Conforme"],
-    rows: b.autres.map(function (a) {
-      var u = a.u ? " " + a.u : "";
-      return [tiret(a.l), String(a.r).trim() ? a.r + u : "—", String(a.m).trim() ? a.m + u : "—", ouiNon(a.ok)];
-    }) });
+  out.push(tableau("Côté électrique : intensité absorbée (triphasé)", "Paramètre", "Valeur de référence", "Valeur mesurée", b.elec));
+  if (b.sansVario) out.push(T("**Variateur de fréquence :** sans objet (le ventilateur n'en possède pas)."));
+  else out.push(tableau("Côté électrique : paramètres du variateur de fréquence", "Paramètre du variateur", "Valeur de référence / consigne", "Valeur relevée", b.vario));
+  if (b.autres.length) out.push(tableau("Autres paramètres", "Paramètre", "Valeur de référence", "Valeur mesurée", b.autres));
 
   out.push({ t: "table", w1: 44, title: "Examens",
     cols: ["Examen", "Résultat", "Observation"],
@@ -330,6 +401,9 @@ function ctrlBlocks(b) {
    5. CHANGER DE TYPE DE RAPPORT OU DE CAS
    m = "mesure" ou "interv", force = sans demander confirmation, cas = "huile" / "cta" / "poussiere"
    -------------------------------------------------------------------------- */
+/* Titre d'un nouveau rapport d'intervention = rapport périodique annuel */
+var TITRE_PERIODIQUE = "RAPPORT DE CONTRÔLE PÉRIODIQUE ANNUEL";
+
 function setMode(m, force, cas) {
   cas = cas || state.cas || "huile";
   if (m === state.mode && (m !== "interv" || cas === state.cas)) return;   // rien ne change
@@ -348,7 +422,7 @@ function setMode(m, force, cas) {
   delete state.hid;   // nouveau rapport = nouvelle fiche dans l'historique (voir js/app/historique.js)
 
   if (m === "interv") {
-    state.info.titre = "RAPPORT D'INTERVENTION";
+    state.info.titre = TITRE_PERIODIQUE;
     state.info.sous = "";
     if (!state.info.interv) state.info.interv = "Maintenance préventive";
     var S = itvSecs(cas), C0 = ITV_CAS[cas];
@@ -458,6 +532,10 @@ function synthRows() {
     state.secs[k].blocks.forEach(function (b) {
       if (b.t === "ctrl") {   // contrôle périodique : points non conformes et examens à reprendre
         b.points.forEach(function (p) { if (p.ok === "NON") lignes.push(["Contrôle périodique", "Débit : " + (p.n || "point"), "Non conforme " + ctrlEcartTexte(p)]); });
+        ctrlMigrer(b);
+        b.elec.concat(b.sansVario ? [] : b.vario, b.autres).forEach(function (a) {
+          if (a.ok === "NON") lignes.push(["Contrôle périodique", a.l || "Paramètre", "Non conforme (mesuré : " + (String(a.m).trim() ? a.m + (a.u ? " " + a.u : "") : "—") + ")"]);
+        });
         b.autres.forEach(function (a) { if (a.ok === "NON") lignes.push(["Contrôle périodique", a.l, "Non conforme"]); });
         b.examens.forEach(function (x) { if (x.s === "KO") lignes.push(["Contrôle périodique", x.l, x.o || "À reprendre"]); });
         return;

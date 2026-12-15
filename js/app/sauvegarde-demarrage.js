@@ -97,3 +97,10 @@ startApp();
  S.addEventListener("pointerup",end);S.addEventListener("pointercancel",end);
  S.addEventListener("dblclick",function(){set(null);try{localStorage.removeItem(KEY);}catch(e){}});
  window.addEventListener("resize",function(){var c=document.documentElement.style.getPropertyValue("--edw");if(c&&parseFloat(c)>maxW())set(maxW());});})();
+
+/* Numéro de version affiché en bas de l'accueil (ex. « Version v29 ») : on le
+   demande au service worker (sw.js) qui sert l'application en ce moment.
+   Pratique pour vérifier qu'un appareil a bien reçu la dernière mise à jour. */
+(function(){var el=document.getElementById("version-appli"),sw=navigator.serviceWorker;if(!el||!sw)return;
+ sw.addEventListener("message",function(e){if(e.data&&e.data.version)el.textContent="Version "+String(e.data.version).replace("aai-rapport-","");});
+ sw.ready.then(function(){if(sw.controller)sw.controller.postMessage("version");}).catch(function(){});})();

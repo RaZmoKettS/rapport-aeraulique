@@ -109,6 +109,8 @@ js/
 │   ├── intervention.js           cartes propres au rapport d'intervention, annuler/rétablir
 │   ├── base-donnees-ecran.js     écran « 🗂 Base de données » + menus déroulants
 │   ├── controle-periodique.js    écran du contrôle périodique annuel
+│   ├── calcul-debit.js           débit ⇄ vitesse de référence avec le Ø (relevé des mesures)
+│   ├── import-initial.js         import du Word du rapport initial dans le contrôle annuel
 │   └── photos-legendes.js        photos et flèches de légende
 ├── apercu/      ← LES PAGES A4 de droite
 ├── export/      ← LE FICHIER WORD (création et ré-import)
@@ -185,7 +187,7 @@ Le fichier montre une technique utile : **« envelopper » une fonction existant
 ## 7. Publier une mise à jour
 
 1. Modifier les fichiers.
-2. Dans `sw.js`, augmenter le numéro : `var V = "aai-rapport-v27";` → `v28`. Sinon, les tablettes gardent l'ancienne version en mémoire.
+2. Dans `sw.js`, augmenter le numéro : `var V = "aai-rapport-v30";` → `v31`. Sinon, les tablettes gardent l'ancienne version en mémoire.
 3. Si vous avez **ajouté un nouveau fichier**, l'ajouter aussi dans la liste `FILES` de `sw.js` (sinon il ne marche pas hors ligne).
 4. Envoyer sur GitHub (et fusionner dans `main`). Les tablettes ouvertes avec du réseau se mettent à jour **toutes seules** : l'appli se recharge d'elle-même quelques secondes après.
 5. Si vous changez la **structure** d'un rapport (titre de partie, nouvelle partie…), pensez à `migrerBrouillon()` à la fin de `js/donnees/rapport-mesure.js` : elle met à jour les brouillons déjà commencés.
@@ -219,6 +221,8 @@ L'ancien code était très compact (tout sur une ligne). La réécriture lisible
 - ✅ `js/donnees/base-donnees.js` (nouveau)
 - ✅ `js/editeur/base-donnees-ecran.js` (nouveau)
 - ✅ `js/editeur/controle-periodique.js` (nouveau)
+- ✅ `js/editeur/calcul-debit.js` (nouveau)
+- ✅ `js/editeur/import-initial.js` (nouveau)
 - ✅ `js/app/historique.js` (nouveau)
 - ✅ `js/app/animation-export.js` (nouveau)
 - ⏳ `js/editeur/formulaire.js`, `js/editeur/intervention.js`
