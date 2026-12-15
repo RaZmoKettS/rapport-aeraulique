@@ -203,11 +203,11 @@ body{transition:background-color .6s}
 body[data-mode="interv"]{--blue:#159D4E;--blue-d:#0f7a3b;--blue-soft:#e3f5ea;--acc:21 157 78}
 header.top::after{transition:background .6s}
 header.top h1::after{
-  content:"Initial";display:inline-block;margin-left:10px;padding:2px 10px;border-radius:999px;vertical-align:middle;
+  content:"Mise en service";display:inline-block;margin-left:10px;padding:2px 10px;border-radius:999px;vertical-align:middle;
   font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
   background:rgb(var(--acc) / .18);color:#7fd4f5;border:1px solid rgb(var(--acc) / .35);
 }
-body[data-mode="interv"] header.top h1::after{content:"Périodique annuel";color:#7fe0a5}
+body[data-mode="interv"] header.top h1::after{content:"Intervention";color:#7fe0a5}
 /* boutons « type de rapport » / « cas » : couleur d'accent du mode (et plus le vert conforme) */
 .seg.on[data-act="mode"]{background:var(--blue);border-color:var(--blue);box-shadow:0 4px 14px rgb(var(--acc) / .35)}
 

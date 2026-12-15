@@ -2,9 +2,10 @@
    CONTRÔLE PÉRIODIQUE ANNUEL — ÉCRAN DE SAISIE
    --------------------------------------------------------------------------
    Dessine la carte du bloc « ctrl » (données et calculs dans
-   js/donnees/rapport-intervention.js, section 4 bis) en 6 étapes :
-     1. Type de locaux       2. Rapport de référence    3. Débits
-     4. Autres paramètres    5. Examens                 6. Bilan
+   js/donnees/rapport-intervention.js, section 4 bis) en 9 étapes :
+     1. Type de locaux    2. Rapport de référence   3. Débits
+     4. Intensités        5. Variateur              6. Mesure de bruit
+     7. Autres paramètres 8. Examens                9. Bilan
 
    Les champs texte utilisent data-p (chemin dans state) : formulaire.js
    enregistre la saisie tout seul. Les boutons utilisent data-act="ctl…",
@@ -88,13 +89,13 @@ function ctrlEd(sid, i, b) {
       return bouton(x[1], b.locaux === x[0], sid, i, "locaux", x[0]);
     }).join("") + "</div>");
 
-  /* 2. Rapport de référence (+ import du Word du rapport initial) */
-  h += etape(2, "Rapport de mesure initial de référence",
-    "Le rapport initial (Dossier de Valeurs de Référence) dont viennent les valeurs de référence. "
-    + "<b>Importez son Word</b> (exporté par l'appli) : n°, date, type de locaux, débits, intensités et variateur se remplissent tout seuls.",
+  /* 2. Rapport de référence (+ import du Word du rapport de mise en service) */
+  h += etape(2, "Rapport de mise en service de référence",
+    "Le rapport de mise en service (Dossier de Valeurs de Référence) dont viennent les valeurs de référence. "
+    + "<b>Importez son Word</b> (exporté par l'appli) : n°, date, type de locaux, débits, intensités, variateur et bruit se remplissent tout seuls.",
     '<div class="ctl-2col"><label>N° du rapport' + champ(P + "refNo", b.refNo, "ex. R-2024-015") + "</label>"
     + "<label>Date" + champ(P + "refDate", b.refDate, "", false, "date") + "</label></div>"
-    + '<label class="exp ctl-import">📄 Importer le Word du rapport initial'
+    + '<label class="exp ctl-import">📄 Importer le Word du rapport de mise en service'
     + '<input type="file" accept=".docx" data-ctl-import="' + sid + "|" + i + '"></label>');
 
   /* 3. Débits */
@@ -117,27 +118,41 @@ function ctrlEd(sid, i, b) {
       + "</div>";
   }).join("");
   h += etape(3, "Débits",
-    "Référence : <b>Ø</b> + <b>débit</b> du rapport initial, la vitesse de référence se calcule. "
+    "Référence : <b>Ø</b> + <b>débit</b> du rapport de mise en service, la vitesse de référence se calcule. "
     + "Mesure du jour : tapez ce que <b>vous mesurez</b> (vitesse et/ou débit) ; l'écart se calcule.",
     pts + '<button class="sec"' + act("ctladd", sid, i, "points") + ">+ Ajouter un point de mesure</button>");
 
-  /* 4. Côté électrique : triphasé */
-  h += etape(4, "Côté électrique : intensité absorbée (triphasé)", "",
-    b.elec.map(function (a, j) { return ligneParam(P, sid, i, "elec", a, j, true); }).join(""));
+  /* Lignes « Extraction – PH 1 » rangées sous un petit titre par ventilateur */
+  var groupes = function (f, lignes, colRef, colMes) {
+    var h2 = "", avant = null;
+    lignes.forEach(function (a, j) {
+      var m = /^(.+?) – /.exec(a.l || ""), g = m ? m[1] : "";
+      if (g !== avant) { if (g) h2 += '<div class="ctl-groupe">' + html(g) + "</div>"; avant = g; }
+      h2 += ligneParam(P, sid, i, f, a, j, false, colRef, colMes);
+    });
+    return h2 + '<button class="sec"' + act("ctladd", sid, i, f) + ">+ Ajouter une ligne</button>";
+  };
+
+  /* 4. Intensités sur phases */
+  h += etape(4, "Intensités sur phases", "Tension et intensité des 3 phases, pour chaque ventilateur. ✕ pour retirer une ligne (ex. pas de soufflage).",
+    groupes("elec", b.elec));
 
   /* 5. Variateur de fréquence */
-  h += etape(5, "Côté électrique : variateur de fréquence", "Si le ventilateur n'a pas de variateur, touchez « Pas de variateur » : le tableau n'est pas imprimé.",
+  h += etape(5, "Variateur", "Si le ventilateur n'a pas de variateur, touchez « Pas de variateur » : le tableau n'est pas imprimé.",
     '<div class="ctl-boutons">' + bouton("Pas de variateur", !!b.sansVario, sid, i, "sansVario", "1", "na") + "</div>"
-    + (b.sansVario ? "" : b.vario.map(function (a, j) {
-        return ligneParam(P, sid, i, "vario", a, j, true, "Référence / consigne", "Valeur relevée");
-      }).join("")));
+    + (b.sansVario ? "" : groupes("vario", b.vario, "Référence / consigne", "Valeur relevée")));
 
-  /* 6. Autres paramètres */
-  h += etape(6, "Autres paramètres", "",
+  /* 6. Mesure de bruit (acoustique) */
+  h += etape(6, "Mesure de bruit", "Touchez « Pas de mesure de bruit » pour la retirer du rapport.",
+    '<div class="ctl-boutons">' + bouton("Pas de mesure de bruit", !!b.sansBruit, sid, i, "sansBruit", "1", "na") + "</div>"
+    + (b.sansBruit ? "" : groupes("bruit", b.bruit)));
+
+  /* 7. Autres paramètres */
+  h += etape(7, "Autres paramètres", "",
     b.autres.map(function (a, j) { return ligneParam(P, sid, i, "autres", a, j, false); }).join("")
     + '<button class="sec"' + act("ctladd", sid, i, "autres") + ">+ Ajouter un paramètre</button>");
 
-  /* 7. Examens */
+  /* 8. Examens */
   var examens = b.examens.map(function (x, j) {
     var f = "examens." + j + ".s";
     return '<div class="ctl-point ctl-examen"><b>' + html(x.l) + "</b>"
@@ -146,10 +161,10 @@ function ctrlEd(sid, i, b) {
       + champ(P + "examens." + j + ".o", x.o, "Observation (facultatif)")
       + "</div>";
   }).join("");
-  h += etape(7, "Examens", "", examens);
+  h += etape(8, "Examens", "", examens);
 
-  /* 8. Bilan */
-  h += etape(8, "Bilan du contrôle", "",
+  /* 9. Bilan */
+  h += etape(9, "Bilan du contrôle", "",
     '<div class="ctl-boutons ctl-bilan">'
     + bouton("✔ SUIT les exigences", b.bilan === "OUI", sid, i, "bilan", "OUI")
     + bouton("✖ NE SUIT PAS les exigences", b.bilan === "NON", sid, i, "bilan", "NON", "no") + "</div>");
@@ -181,11 +196,11 @@ document.addEventListener("click", function (e) {
   if (d.act === "ctlset") {   // bouton à bascule
     var chemin = d.f, avant = chemin.indexOf(".") > -1 ? lire(b, chemin) : b[chemin];
     var apres = avant === d.m ? "" : d.m;
-    if (chemin === "sansVario") apres = !b.sansVario;      // oui / non
+    if (chemin === "sansVario" || chemin === "sansBruit") apres = !b[chemin];   // oui / non
     if (chemin.indexOf(".") > -1) ecrire(b, chemin, apres); else b[chemin] = apres;
   } else if (d.act === "ctladd") {
     if (d.f === "points") b.points.push(ctrlPoint(""));
-    else b.autres.push({ l: "", u: "", r: "", m: "", ok: "" });
+    else b[d.f].push(ctrlLigne("", ""));   // elec, vario, bruit ou autres
   } else if (d.act === "ctldel") {
     var L = b[d.f], el = L[+d.j];
     var nom = el.n || el.l || "cette ligne";

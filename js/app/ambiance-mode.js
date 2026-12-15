@@ -6,8 +6,8 @@
 (function(){
 "use strict";
 var MODES={
- mesure:{t:"Rapport initial",s:"Mesures de référence"},
- interv:{t:"Rapport périodique annuel",s:"Contrôle annuel et intervention"}
+ mesure:{t:"Rapport de mise en service",s:"Mesures de référence"},
+ interv:{t:"Rapport d'intervention",s:"Contrôle périodique annuel · Maintenance"}
 };
 var NS="http://www.w3.org/2000/svg";
 function reduced(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);}
