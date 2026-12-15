@@ -1,6 +1,6 @@
 # Générateur de rapports AAI — organisation des fichiers
 
-Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v32` -> `v33`).
+Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v33` -> `v34`).
 
 📘 **Pour apprendre le code :** lire `GUIDE-DU-CODE.md`.
 
@@ -18,6 +18,7 @@ Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier 
 | `js/editeur/formulaire.js` | Formulaire de gauche (cartes de saisie, clics). |
 | `js/editeur/photos-legendes.js` | Photos et légendes fléchées. |
 | `js/editeur/base-donnees-ecran.js` + `css/base-donnees.css` | Écran à onglets « 🗂 Base de données », menu déroulant sur chaque ligne des tableaux « Instruments de mesure », menu « Ajouter une opération » du tableau de périodicité. |
+| `js/editeur/navigation-parties.js` | Parties du formulaire **repliables** (seule la 1re est ouverte au départ ; « Ouvrir ▾ », « ▴ Replier », « Tout déplier / replier » dans « Structure et titres ») et **clic sur un titre de l'aperçu** (ou du sommaire) → la partie s'ouvre à gauche, avec un léger surlignage. Une partie repliée n'est pas dessinée : formulaire ~4× plus rapide. |
 | `js/editeur/calcul-debit.js` | Rapport initial, relevé des mesures : avec le **Ø gaine**, sur la ligne « Réf. » seulement, taper le débit calcule la vitesse et inversement. La ligne « Mesuré » n'est jamais calculée. |
 | `js/editeur/import-initial.js` | Bouton « 📄 Importer le Word du rapport initial » du contrôle périodique : recopie n°, date, type de locaux, débits, intensités (triphasé) et variateur du rapport initial comme références. |
 | `js/editeur/controle-periodique.js` + `css/controle.css` | Écran de saisie du **contrôle périodique annuel** (rapport d'intervention) en 6 étapes ; données et calculs dans `rapport-intervention.js` (section 4 bis). |
@@ -42,6 +43,8 @@ L'ordre des `<script>` dans `index.html` compte : ne pas le changer.
 
 
 ## Ajouts récents
+- **Nom du fichier Word** : type de rapport + Réf. AAI, ex. `Rapport_intervention_26-EZ.docx` (le site si la Réf. AAI est vide). Code : `js/export/word-base.js`.
+- **Formulaire rangé par parties repliables** et **titres de l'aperçu cliquables** (voir `js/editeur/navigation-parties.js`).
 - **Noms des rapports** : « Rapport de mise en service » (ancien rapport de mesure initial) et « Rapport d'intervention », avec un sous-titre « Contrôle périodique annuel – Maintenance » sur la page de garde (lignes 2 et suivantes du titre). Fichiers Word : `Rapport_mise_en_service…` / `Rapport_intervention…`.
 - **Côté électrique et acoustique, même modèle dans les 2 rapports** : « Intensités sur phases » (Tension, PH 1, PH 2, PH 3) et « Variateur » (Fréquence, Puissance moteur, Tension, V de rotation, Activation du mot de passe) **par ventilateur** (extraction, soufflage / recyclage), puis « Mesure de bruit » (à 1,5 m du ventilateur, au poste de travail 1 et 2). Mise en service : `ELEC()` et `LIGNES_…` dans `rapport-mesure.js`, chaque tableau se supprime d'un ✕. Contrôle annuel : étapes 4 à 6, boutons « Pas de variateur » / « Pas de mesure de bruit », ✕ par ligne. L'import du Word de mise en service reprend ces tableaux.
 - **Mises à jour plus fiables** (`sw.js`) : chaque version est servie d'un bloc depuis son propre cache (plus de mélange de fichiers de 2 versions), téléchargée sans passer par le cache du navigateur, et le numéro de version en bas de l'accueil s'affiche même si le service worker répond en retard.

@@ -10,7 +10,7 @@ function unitsToHtml(us){
   var o="",i=0;
   while(i<us.length){var u=us[i];
     if(u.tid){var j=i,rows="";while(j<us.length&&us[j].tid===u.tid){rows+=us[j].html;j++;}o+=tableHtml(u.tid,rows);i=j;}
-    else{o+=u.html;i++;}}
+    else{o+=u.a?u.html.replace(/^<(\w+)/,'<$1 data-sec="'+u.a+'" title="Modifier cette partie dans le formulaire"'):u.html;i++;}}   /* titre cliquable : js/editeur/navigation-parties.js */
   return o;
 }
 function hOf(html){var m=document.getElementById("measure");m.innerHTML='<div class="mb">'+html.replace(/src="data:image[^"]*"/g,'src=""')+'</div>';return m.firstChild.offsetHeight;}

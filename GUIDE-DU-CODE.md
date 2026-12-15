@@ -109,6 +109,7 @@ js/
 │   ├── intervention.js           cartes propres au rapport d'intervention, annuler/rétablir
 │   ├── base-donnees-ecran.js     écran « 🗂 Base de données » + menus déroulants
 │   ├── controle-periodique.js    écran du contrôle périodique annuel
+│   ├── navigation-parties.js     parties repliables + clic sur un titre de l'aperçu
 │   ├── calcul-debit.js           débit ⇄ vitesse de référence avec le Ø (relevé des mesures)
 │   ├── import-initial.js         import du Word du rapport initial dans le contrôle annuel
 │   └── photos-legendes.js        photos et flèches de légende
@@ -187,7 +188,7 @@ Le fichier montre une technique utile : **« envelopper » une fonction existant
 ## 7. Publier une mise à jour
 
 1. Modifier les fichiers.
-2. Dans `sw.js`, augmenter le numéro : `var V = "aai-rapport-v32";` → `v33`. Sinon, les tablettes gardent l'ancienne version en mémoire.
+2. Dans `sw.js`, augmenter le numéro : `var V = "aai-rapport-v33";` → `v34`. Sinon, les tablettes gardent l'ancienne version en mémoire.
 3. Si vous avez **ajouté un nouveau fichier**, l'ajouter aussi dans la liste `FILES` de `sw.js` (sinon il ne marche pas hors ligne).
 4. Envoyer sur GitHub (et fusionner dans `main`). Les tablettes ouvertes avec du réseau se mettent à jour **toutes seules** : l'appli se recharge d'elle-même quelques secondes après.
 5. Si vous changez la **structure** d'un rapport (titre de partie, nouvelle partie…), pensez à `migrerBrouillon()` à la fin de `js/donnees/rapport-mesure.js` : elle met à jour les brouillons déjà commencés.

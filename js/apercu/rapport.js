@@ -39,7 +39,7 @@ function buildUnits(pm){var U=[],I=state.info;TB={};if(state.mode==="interv")cov
  if(I.client)U.push(blk('<p style="text-align:right;font-size:13pt;font-weight:bold;font-style:italic;color:#'+BLUE+'">'+esc(I.client)+"</p>"));
  if(I.affaire)U.push(blk('<p style="text-align:right;font-size:11pt;font-weight:bold;font-style:italic;color:#'+BLUE+'">'+esc(I.affaire)+"</p>"));}
  if(state.toc){U.push(blk("<h1>SOMMAIRE</h1>",{keep:1,brk:1}));tocEntries().forEach(function(e){
-  U.push(blk('<div class="toc l'+e.l+'"><span class="n">'+esc(e.n)+'</span><span class="t">'+esc(e.t)+'</span><span class="d"></span><span class="p">'+(pm[e.id]||"")+"</span></div>"));});}
+  U.push(blk('<div class="toc l'+e.l+'" data-sec="'+e.id+'"><span class="n">'+esc(e.n)+'</span><span class="t">'+esc(e.t)+'</span><span class="d"></span><span class="p">'+(pm[e.id]||"")+"</span></div>"));});}
  secList().forEach(function(sc){var k=sc.k,n=sc.n,S=state.secs[k],j=0;
   U.push(blk('<h2><span style="display:inline-block;width:28px">'+n+".</span><u>"+esc(ttl(k))+"</u></h2>",{keep:1,brk:S.pb||sc.n===1,a:k}));
   S.blocks.forEach(function(b,i){
