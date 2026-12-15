@@ -79,7 +79,7 @@ function startApp(){
       toast("Nouvelle version de l'appli : rechargement…");
       setTimeout(function(){location.reload();},900);
     });
-    window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(r){r.update();}).catch(function(){});});}
+    window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();}).catch(function(){});});}
 }
 /* ---- Démarrage ---- */
 startApp();
@@ -98,9 +98,18 @@ startApp();
  S.addEventListener("dblclick",function(){set(null);try{localStorage.removeItem(KEY);}catch(e){}});
  window.addEventListener("resize",function(){var c=document.documentElement.style.getPropertyValue("--edw");if(c&&parseFloat(c)>maxW())set(maxW());});})();
 
-/* Numéro de version affiché en bas de l'accueil (ex. « Version v29 ») : on le
+/* Numéro de version affiché en bas de l'accueil (ex. « Version v31 ») : on le
    demande au service worker (sw.js) qui sert l'application en ce moment.
+   Il peut répondre en retard (démarrage, mise à jour) : on redemande chaque
+   seconde, et au bout de 4 s on lit le nom du cache en secours.
    Pratique pour vérifier qu'un appareil a bien reçu la dernière mise à jour. */
-(function(){var el=document.getElementById("version-appli"),sw=navigator.serviceWorker;if(!el||!sw)return;
- sw.addEventListener("message",function(e){if(e.data&&e.data.version)el.textContent="Version "+String(e.data.version).replace("aai-rapport-","");});
- sw.ready.then(function(){if(sw.controller)sw.controller.postMessage("version");}).catch(function(){});})();
+(function(){var sw=navigator.serviceWorker,essais=0,trouve=false;
+ function afficher(v){var el=document.getElementById("version-appli");if(!el||!v)return;trouve=true;el.textContent="Version "+String(v).replace("aai-rapport-","");}
+ function demander(){if(trouve)return;essais++;
+  if(sw&&sw.controller)sw.controller.postMessage("version");
+  if(essais>=4&&window.caches)caches.keys().then(function(k){if(trouve)return;   /* secours : le plus récent des caches de l'appli */
+   var v=k.filter(function(n){return /^aai-rapport-v\d+$/.test(n);}).sort(function(a,b){return +b.split("-v")[1]-(+a.split("-v")[1]);})[0];afficher(v);}).catch(function(){});
+  if(essais<8)setTimeout(demander,1000);}
+ if(sw){sw.addEventListener("message",function(e){if(e.data&&e.data.version)afficher(e.data.version);});
+  sw.addEventListener("controllerchange",function(){trouve=false;essais=0;demander();});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",demander);else demander();})();

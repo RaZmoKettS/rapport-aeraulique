@@ -1,6 +1,6 @@
 # Générateur de rapports AAI — organisation des fichiers
 
-Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v30` -> `v31`).
+Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier une mise à jour : modifier un fichier, puis augmenter le numéro de version dans `sw.js` (`aai-rapport-v31` -> `v32`).
 
 📘 **Pour apprendre le code :** lire `GUIDE-DU-CODE.md`.
 
@@ -42,6 +42,7 @@ L'ordre des `<script>` dans `index.html` compte : ne pas le changer.
 
 
 ## Ajouts récents
+- **Mises à jour plus fiables** (`sw.js`) : chaque version est servie d'un bloc depuis son propre cache (plus de mélange de fichiers de 2 versions), téléchargée sans passer par le cache du navigateur, et le numéro de version en bas de l'accueil s'affiche même si le service worker répond en retard.
 - **Deux rapports qui se répondent** : le rapport de mesure = **rapport initial** (valeurs de référence), le rapport d'intervention = **rapport périodique annuel** (nouveau titre « RAPPORT DE CONTRÔLE PÉRIODIQUE ANNUEL » ; noms des fichiers Word `Rapport_initial…` / `Rapport_periodique_annuel…`).
 - **Contrôle périodique comparable au rapport initial** (8 étapes, `js/editeur/controle-periodique.js`) : débits, **intensité des 3 phases** (triphasé), **variateur de fréquence** (bouton « Pas de variateur »), autres paramètres, examens, bilan. Les non-conformités vont dans la synthèse.
 - **Import du rapport initial** dans le contrôle annuel (`js/editeur/import-initial.js`) : les valeurs mesurées du rapport initial deviennent les références du contrôle. Les mesures du jour restent à saisir.
