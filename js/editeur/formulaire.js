@@ -65,12 +65,16 @@ function renderEditor(){var NUM={};secList().forEach(function(s){NUM[s.k]=s.n;})
   +'<div class="pills">'+TYPES.map(function(t){return '<label class="pill"><input type="checkbox" data-p="types.'+t.k+'"'+(state.types[t.k]?" checked":"")+"><span>"+esc(t.l)+' <small>('+esc(t.tag)+")</small></span></label>";}).join("")+"</div></fieldset>";
  h+='<fieldset><legend>Structure et titres</legend><div class="hint">Les titres sont fixes. Cochez les parties facultatives à inclure ; numérotation et sommaire se mettent à jour tout seuls.</div>';
  state.order.forEach(function(k){var S=state.secs[k],lk=S.fixed||S.req;h+='<div class="chk"><input type="checkbox" data-p="on.'+k+'"'+(state.on[k]?" checked":"")+(lk?" disabled":"")+"><b><a href=\"#\" data-act=\"goto\" data-k=\""+k+"\" style=\"color:inherit;text-decoration:none\">"+(NUM[k]?NUM[k]+". ":"")+esc(S.titre)+"</a></b>"+(lk?' <span style="color:#6b7785;font-size:11px">(obligatoire)</span>':"")+"</div>";});
- h+="</fieldset>";
+ h+='<div class="row part-tout"><button class="sec" type="button" data-act="partall" data-m="1">▾ Tout déplier</button><button class="sec" type="button" data-act="partall" data-m="0">▴ Tout replier</button></div></fieldset>';
  state.order.forEach(function(k){var S=state.secs[k],lk=S.fixed||S.req;
   /* Partie retirée : un simple bandeau avec « + Ajouter cette partie » (son contenu est gardé de côté) */
   if(!state.on[k]){h+='<fieldset id="sec_'+k+'" class="part-off"><legend>'+esc(S.titre)+'</legend><div class="row"><span class="hint">Partie retirée : elle n\'apparaît pas dans le rapport.</span><button class="exp" data-act="secon" data-k="'+k+'">+ Ajouter cette partie</button></div></fieldset>';return;}
-  h+='<fieldset id="sec_'+k+'"><legend>'+(NUM[k]?NUM[k]+". ":"")+esc(S.titre)+"</legend>"
-   +(lk?"":'<div class="part-outils"><button class="sec" data-act="secoff" data-k="'+k+'" title="Retirer toute cette partie du rapport">✕ Retirer cette partie</button></div>');
+  /* Partie repliée : seulement son titre (moins dense, et plus rapide : son contenu n'est pas dessiné).
+     Ouvrir / replier : js/editeur/navigation-parties.js */
+  var titrePartie=(NUM[k]?NUM[k]+". ":"")+esc(S.titre);
+  if(!partieOuverte(k)){h+='<fieldset id="sec_'+k+'" class="part-pliee"><legend>'+titrePartie+'</legend><button class="part-tete" type="button" data-act="partopen" data-k="'+k+'"><span>'+resumePartie(S)+'</span><b>Ouvrir ▾</b></button></fieldset>';return;}
+  h+='<fieldset id="sec_'+k+'" class="part-ouverte"><legend>'+titrePartie+"</legend>"
+   +'<div class="part-outils"><button class="sec" data-act="partclose" data-k="'+k+'" title="Replier cette partie">▴ Replier</button>'+(lk?"":'<button class="sec" data-act="secoff" data-k="'+k+'" title="Retirer toute cette partie du rapport">✕ Retirer cette partie</button>')+"</div>";
   if(S.fixed){h+='<div class="hint">Partie obligatoire : Date, Opérateur, Site et Responsable viennent de « En-tête du rapport ». Cochez ici la nature de l\'intervention.</div>';
    h+='<div class="pills">'+S.blocks[1].rows[0].o.map(function(x,m){return '<label class="pill"><input type="checkbox" data-p="secs.'+k+'.blocks.1.rows.0.o.'+m+'.c"'+(x.c?" checked":"")+"><span>"+mk(x.l)+"</span></label>";}).join("")+"</div>";}
   else S.blocks.forEach(function(b,i){h+=blockEd(k,i,b);});

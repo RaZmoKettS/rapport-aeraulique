@@ -274,3 +274,25 @@ fieldset.part-off .row{justify-content:space-between;gap:10px;flex-wrap:wrap;ali
 #editor .gt:not(.hint)>div{min-width:0}
 #editor .gt .slots{flex-wrap:nowrap}
 #editor .gt .slots input.sl{min-width:0;flex:1 1 auto}
+
+/* ---------- Parties repliables (js/editeur/navigation-parties.js) ---------- */
+#editor fieldset.part-pliee{padding-bottom:10px}
+.part-tete{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 0;padding:10px 14px;border:1.5px solid #dfe7ef;border-radius:12px;background:#f7fafc;color:#6b7785;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.part-tete b{color:var(--blue,#1594D2);font-size:13px;white-space:nowrap}
+.part-tete:hover{border-color:var(--blue,#1594D2);background:#fff}
+.part-outils{gap:6px}
+.part-tout{justify-content:flex-start;gap:6px;margin-top:10px}
+.part-tout .sec{font-size:12px;padding:5px 12px}
+/* Partie rejointe depuis l'aperçu : bref surlignage */
+@keyframes partFlash{0%{box-shadow:0 0 0 0 rgb(var(--acc,21 148 210) / .55)}100%{box-shadow:0 0 0 14px rgb(var(--acc,21 148 210) / 0)}}
+#editor fieldset.part-flash{animation:partFlash 1.1s ease-out 2}
+/* Titres de l'aperçu cliquables (ramènent au formulaire) */
+#pages [data-sec]{cursor:pointer;transition:color .15s}
+#pages [data-sec]:hover{color:var(--blue,#1594D2)}
+#pages h2[data-sec]:hover u,#pages h3[data-sec]:hover{text-decoration:underline}
+#editor > fieldset[id^="sec_"]{scroll-margin-top:120px}
+#editor .part-tete{background:#f7fafc!important;color:#6b7785!important;border:1.5px solid #dfe7ef!important;box-shadow:none!important;min-height:44px;font-weight:500}
+#editor .part-tete:hover{background:#fff!important;border-color:var(--blue,#1594D2)!important}
+#editor .part-tete b{color:var(--blue,#1594D2)!important}
+#editor fieldset.part-pliee{padding-top:14px;padding-bottom:14px}
+#editor fieldset.part-pliee legend{margin-bottom:8px}
