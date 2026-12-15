@@ -6,8 +6,8 @@ function getPath(path){var k=path.split("."),o=state;for(var i=0;i<k.length;i++)
 function st(x){return esc(x.replace(/\*\*/g,"")).replace(/\n/g,"<br>");}
 function slots(path,s){s=String(s);var re=new RegExp(TKS,"g"),out="",last=0,n=0,m,t;
  while((m=re.exec(s))){t=m[0];out+=st(s.slice(last,m.index));
-  if(t.charAt(0)==="["||t.charAt(0)==="{")out+='<input class="sl" data-sp="'+path+'" data-n="'+n+'" value="'+esc(t.charAt(0)==="{"?t.slice(2,-2):"")+'" placeholder="…">';
-  else out+='<label class="scb"><input type="checkbox" data-sp="'+path+'" data-n="'+n+'"'+(t.charAt(0)==="☒"?" checked":"")+"> "+esc(t.replace(/^[☐☒] ?/,""))+"</label>";
+  if(t.charAt(0)==="["||t.charAt(0)==="{")out+='<input type="text" class="sl" data-sp="'+path+'" data-n="'+n+'" value="'+esc(t.charAt(0)==="{"?t.slice(2,-2):"")+'" placeholder="…">';
+  else{var mot=t.replace(/^[☐☒] ?/,"");out+='<label class="scb" data-v="'+esc(mot)+'"><input type="checkbox" data-sp="'+path+'" data-n="'+n+'"'+(t.charAt(0)==="☒"?" checked":"")+"><span>"+esc(mot)+"</span></label>";}   /* case ☐ OUI / ☐ NON : bouton à toucher */
   n++;last=m.index+t.length;}
  return '<div class="slots">'+out+st(s.slice(last))+"</div>";}
 function fd(d){return d?fmtDate(d):"[___/___/______]";}
@@ -88,8 +88,15 @@ function flushPreview(){if(PVT){clearTimeout(PVT);PVT=0;renderPreview();}}
 window.addEventListener("pagehide",flushPreview);document.addEventListener("visibilitychange",function(){if(document.hidden)flushPreview();});
 function onChange(e){var t=e.target,p=t.getAttribute("data-p"),sp=t.getAttribute("data-sp"),ik=t.getAttribute("data-ik");
  if(ik){var ii=+t.getAttribute("data-ii");getItems(ik)[ii].img.notes[+t.getAttribute("data-in")].t=t.value;rebake(ik,ii);return;}
- if(sp){var n=+t.getAttribute("data-n"),k=0;setPath(sp,String(getPath(sp)).replace(TKG,function(m){if(k++!==n)return m;
-  if(t.type==="checkbox")return (t.checked?"☒":"☐")+m.slice(1);var v=t.value.replace(/[{}]/g,"");return v.trim()?"{{"+v+"}}":"[________]";}));schedulePreview(e.type==="input"&&t.type!=="checkbox"?250:40);return;}
+ if(sp){var n=+t.getAttribute("data-n"),k=0,toks=String(getPath(sp)).match(TKG)||[],duo=-1;
+  /* ☐ OUI ☐ NON côte à côte : cocher l'un décoche l'autre (duo = numéro de l'autre case) */
+  if(t.type==="checkbox"&&t.checked){var w=/OUI|NON/.exec(toks[n]||"");
+   if(w&&w[0]==="OUI"&&/^[☐☒] ?NON/.test(toks[n+1]||""))duo=n+1;
+   if(w&&w[0]==="NON"&&/^[☐☒] ?OUI/.test(toks[n-1]||""))duo=n-1;}
+  setPath(sp,String(getPath(sp)).replace(TKG,function(m){var j=k++;if(j===duo)return "☐"+m.slice(1);if(j!==n)return m;
+  if(t.type==="checkbox")return (t.checked?"☒":"☐")+m.slice(1);var v=t.value.replace(/[{}]/g,"");return v.trim()?"{{"+v+"}}":"[________]";}));
+  if(duo>-1){var autre=document.querySelector('[data-sp="'+sp+'"][data-n="'+duo+'"]');if(autre)autre.checked=false;}
+  schedulePreview(e.type==="input"&&t.type!=="checkbox"?250:40);return;}
  if(!p)return;setPath(p,t.type==="checkbox"?t.checked:t.value);
  /* Nature « contrôle … annuel » choisie : la partie « Contrôle périodique annuel » est ajoutée d'office */
  if(p==="info.interv"&&e.type==="change"&&/annuel/i.test(t.value)&&state.secs.i_ctrl&&!state.on.i_ctrl){state.on.i_ctrl=true;renderEditor();toast("Partie « Contrôle périodique annuel » ajoutée au rapport.");}

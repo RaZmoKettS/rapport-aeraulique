@@ -6,8 +6,8 @@
 (function(){
 "use strict";
 var MODES={
- mesure:{t:"Rapport de mesure initial",s:"Arrêté du 8 octobre 1987"},
- interv:{t:"Rapport d'intervention",s:"Maintenance préventive"}
+ mesure:{t:"Rapport initial",s:"Mesures de référence"},
+ interv:{t:"Rapport périodique annuel",s:"Contrôle annuel et intervention"}
 };
 var NS="http://www.w3.org/2000/svg";
 function reduced(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);}

@@ -27,6 +27,9 @@ async function readReport(file){
   return {o:o};
 }
 
+/* Aussi utilisée par js/editeur/import-initial.js (rapport initial → contrôle annuel) */
+window.lireRapportWord=readReport;
+
 async function importFile(file){
   if(!file)return;
   if(!/\.docx$/i.test(file.name)){say("Choisissez un fichier Word (.docx) exporté par l'appli.");return;}

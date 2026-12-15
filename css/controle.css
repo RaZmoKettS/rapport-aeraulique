@@ -76,3 +76,10 @@
   .ctl-lib { grid-column: 1 / -1; margin-top: 4px; }
   .ctl-2col { grid-template-columns: 1fr; }
 }
+
+/* Bouton « Importer le Word du rapport initial » (le champ fichier est caché dedans) */
+.ctl-import { position: relative; display: inline-flex !important; align-items: center; margin-top: 10px; cursor: pointer; font-size: 14px !important; color: inherit !important; }
+.ctl-import input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; }
+.ctl-entete > b { font-size: 14px; color: #1f2d3a; }
+.ctl-import { padding: 10px 16px; border-radius: 12px; border: 1.5px dashed #9cc9ae; background: #eef8f2; font-weight: 600; color: #0f7a3b !important; }
+.ctl-import:hover { background: #e1f3e8; }

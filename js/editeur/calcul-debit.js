@@ -1,9 +1,10 @@
 /* ==========================================================================
    RELEVÉ DES MESURES (rapport de mesure initial) : CALCUL DÉBIT ⇄ VITESSE
    --------------------------------------------------------------------------
-   Chaque point de mesure a un champ « Ø gaine » (mm). Quand il est rempli :
-     - taper le DÉBIT Q (m³/h) calcule la VITESSE V (m/s), et inversement ;
-     - pareil pour la ligne « Réf. » (qr ⇄ vr).
+   Chaque point de mesure a un champ « Ø gaine » (mm). Quand il est rempli,
+   sur la ligne « Réf. » seulement : taper le DÉBIT Q (m³/h) calcule la
+   VITESSE V (m/s), et inversement (qr ⇄ vr).
+   La ligne « Mesuré » n'est JAMAIS calculée : on y tape ce qu'on mesure.
    Formules (gaine ronde) : section = π × Ø² / 4  (Ø en m)
                             V = Q / 3600 / section      Q = V × section × 3600
 
@@ -14,8 +15,8 @@
 (function () {
 "use strict";
 
-/* Les 2 paires de champs d'un point : [débit, vitesse] mesurés, puis de référence */
-var PAIRES = [["q", "v"], ["qr", "vr"]];
+/* Paire de champs calculée : [débit, vitesse] de RÉFÉRENCE (les mesures sont tapées) */
+var PAIRES = [["qr", "vr"]];
 
 function arrondi(x, decimales) {
   var f = Math.pow(10, decimales);

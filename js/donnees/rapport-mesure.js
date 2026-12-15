@@ -404,6 +404,8 @@ function migrerBrouillon() {
     }
     C.req = true;               // partie obligatoire
     state.on.i_ctrl = true;
+    C.blocks.forEach(function (b) { if (b.t === "ctrl") ctrlMigrer(b); });   // triphasé + variateur
+    if (I.titre === "RAPPORT D'INTERVENTION") I.titre = TITRE_PERIODIQUE;      // = rapport périodique annuel
     remettreInstruments(S.i_app, itvSecs(state.cas).i_app);
     return;
   }

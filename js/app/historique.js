@@ -163,7 +163,7 @@ function afficher() {
       h += '<ul class="hs-liste">' + liste.map(function (f) {
         var d = new Date(f.t), iv = f.mode === "interv";
         return '<li class="' + (iv ? "hs-interv" : "hs-mesure") + '">'
-          + '<span class="hs-type">' + (iv ? "🔧 Intervention" : "📏 Mesure") + "</span>"
+          + '<span class="hs-type">' + (iv ? "🔧 Périodique annuel" : "📏 Initial") + "</span>"
           + '<span class="hs-info"><b>' + html(nomFiche(f)) + "</b>"
           + "<small>" + (f.affaire ? "N° " + html(f.affaire) + " · " : "") + "rapport du " + (dateFr(f.date) || "—")
           + " · archivé le " + deux(d.getDate()) + "/" + deux(d.getMonth() + 1) + "/" + d.getFullYear() + " · " + poids(f.taille || 0) + "</small></span>"

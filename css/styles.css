@@ -250,3 +250,27 @@ fieldset.part-off .row{justify-content:space-between;gap:10px;flex-wrap:wrap;ali
 .pt .ph .ph-d{margin-left:12px;font-weight:600;font-size:13px}
 .pt .ph .ph-d small{font-weight:400;color:#6b7785}
 #editor{overflow-anchor:none}
+
+/* ---------- Harmonisation : le rapport de mesure prend le style du rapport d'intervention ---------- */
+/* Champs des tableaux et des textes à trous : arrondis comme les autres champs */
+.slots input.sl{width:120px;min-height:38px;padding:6px 10px;margin:2px 4px;font-size:14px}
+/* Cases ☐ OUI / ☐ NON : boutons à toucher, comme « Conforme ? OUI / NON » */
+.slots .scb{position:relative;margin:2px 4px 2px 0;cursor:pointer}
+.slots .scb input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.slots .scb span{display:inline-block;min-width:58px;text-align:center;padding:7px 14px;border-radius:12px;border:1.5px solid #d3deea;background:#f1f6fb;font-weight:700;font-size:13px;line-height:1.2;color:#1f2d3a;transition:background-color .2s,border-color .2s,color .2s}
+.slots .scb input:checked+span{background:var(--green,#159D4E);border-color:var(--green,#159D4E);color:#fff}
+.slots .scb[data-v="NON"] input:checked+span{background:var(--red,#d64545);border-color:var(--red,#d64545)}
+.slots .scb input:focus-visible+span{outline:3px solid rgba(21,157,217,.45);outline-offset:2px}
+/* Tableaux du formulaire : une sous-carte arrondie par ligne (comme les points du contrôle) */
+#editor .gt.hint{display:none}
+#editor .gt:not(.hint){position:relative;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important;background:#f7fafc;border:1px solid #e1e9f2;border-radius:10px;padding:10px 12px;margin:8px 0;gap:8px 12px;align-items:center}
+#editor .gt:not(.hint)>div[data-h]::before{content:attr(data-h);display:block;font-size:12px;font-weight:500;color:#6b7785;margin-bottom:3px}
+#editor .gt:not(.hint)>div:first-child{grid-column:1/-1;font-weight:700;padding-right:44px}
+#editor .gt:not(.hint)>div:first-child::before{display:none}
+#editor .gt:not(.hint)>button.del{position:absolute;top:8px;right:8px}
+#editor .gt:not(.hint)>span:empty{display:none}
+#editor .gt .slots{display:flex;flex-wrap:wrap;align-items:center;gap:4px;line-height:1.4}
+#editor .gt .slots input.sl{flex:1 1 90px;width:auto;margin:0}
+#editor .gt:not(.hint)>div{min-width:0}
+#editor .gt .slots{flex-wrap:nowrap}
+#editor .gt .slots input.sl{min-width:0;flex:1 1 auto}
