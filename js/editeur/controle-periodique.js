@@ -36,6 +36,13 @@ function champ(chemin, valeur, exemple, nombre, type) {
   return '<input type="' + (type || "text") + '"' + (nombre ? ' inputmode="decimal"' : "") + ' enterkeyhint="next" data-p="' + chemin
     + '" value="' + html(valeur) + '" placeholder="' + exemple + '">';
 }
+/* Champ chiffré avec son unité DANS le champ (grand, lisible au doigt).
+   ref = champ de la colonne « Référence » (fond violet pâle) ;
+   cleU = chemin de l'unité modifiable, pour la mettre à jour pendant la frappe. */
+function champU(chemin, valeur, exemple, unite, ref, cleU) {
+  return '<span class="ctl-saisie' + (ref ? " ref" : "") + '">' + champ(chemin, valeur, exemple, true)
+    + '<span class="ctl-u"' + (cleU ? ' data-ctl-u="' + cleU + '"' : "") + ">" + html(unite || "") + "</span></span>";
+}
 /* Boutons Conforme OUI / NON */
 function conforme(ok, sid, i, f) {
   return '<div class="ctl-ok"><span>Conforme ?</span>'
@@ -66,8 +73,8 @@ function ligneParam(P, sid, i, f, a, j, fixe, colRef, colMes) {
             : '<div class="ctl-entete">' + champ(q + "l", a.l, "Paramètre (ex. Pression statique)")
               + '<button class="del"' + act("ctldel", sid, i, f, null, j) + ' title="Retirer ce paramètre">✕</button></div>')
     + '<div class="ctl-grille ctl-3">'
-    +   "<label>" + (colRef || "Référence") + (a.u ? " <small>" + html(a.u) + "</small>" : "") + champ(q + "r", a.r, "réf.", true) + "</label>"
-    +   "<label>" + (colMes || "Mesuré") + (a.u ? " <small>" + html(a.u) + "</small>" : "") + champ(q + "m", a.m, "mesuré", true) + "</label>"
+    +   '<label class="ctl-l-ref">' + (colRef || "Référence") + champU(q + "r", a.r, "réf.", a.u, true, q + "u") + "</label>"
+    +   '<label class="ctl-l-mes">' + (colMes || "Mesuré") + champU(q + "m", a.m, "mesuré", a.u, false, q + "u") + "</label>"
     +   (fixe ? "<span></span>" : "<label>Unité" + champ(q + "u", a.u, "A, Pa…") + "</label>")
     + "</div>"
     + conforme(a.ok, sid, i, f + "." + j + ".ok")
@@ -106,12 +113,12 @@ function ctrlEd(sid, i, b) {
       + '<button class="del"' + act("ctldel", sid, i, "points", null, j) + ' title="Retirer ce point">✕</button></div>'
       + '<div class="ctl-grille">'
       +   '<span class="ctl-lib">Référence</span>'
-      +   "<label>Ø gaine <small>mm</small>" + champ(q + "d", p.d, "Ø", true) + "</label>"
-      +   "<label>Débit Q réf. <small>m³/h</small>" + champ(q + "qr", p.qr, "Q", true) + "</label>"
+      +   '<label class="ctl-l-ref">Ø gaine' + champU(q + "d", p.d, "Ø", "mm", true) + "</label>"
+      +   '<label class="ctl-l-ref">Débit Q réf.' + champU(q + "qr", p.qr, "Q", "m³/h", true) + "</label>"
       +   '<div class="ctl-calc"><small>Vitesse réf. calculée</small><b data-ctl-calc="' + cle + '|vr">' + c.vr + "</b></div>"
       +   '<span class="ctl-lib">Mesure du jour</span>'
-      +   "<label>Vitesse V mesurée <small>m/s</small>" + champ(q + "v", p.v, "V", true) + "</label>"
-      +   "<label>Débit Q mesuré <small>m³/h</small>" + champ(q + "q", p.q, "Q", true) + "</label>"
+      +   '<label class="ctl-l-mes">Vitesse V mesurée' + champU(q + "v", p.v, "V", "m/s") + "</label>"
+      +   '<label class="ctl-l-mes">Débit Q mesuré' + champU(q + "q", p.q, "Q", "m³/h") + "</label>"
       +   '<div class="ctl-calc"><small>Écart / réf.</small><b class="' + (c.loin ? "loin" : "") + '" data-ctl-calc="' + cle + '|ecart">' + (c.ecart || "—") + "</b></div>"
       + "</div>"
       + conforme(p.ok, sid, i, "points." + j + ".ok")
@@ -216,6 +223,8 @@ document.addEventListener("click", function (e) {
    redessiner la carte (sinon le curseur quitterait le champ). */
 document.addEventListener("input", function (e) {
   var p = e.target.getAttribute("data-p") || "";
+  /* Unité modifiée : elle se met à jour tout de suite dans les champs Référence / Mesuré */
+  if (/\.u$/.test(p)) Array.prototype.forEach.call(document.querySelectorAll('[data-ctl-u="' + p + '"]'), function (el) { el.textContent = e.target.value; });
   var m = /^secs\.(\w+)\.blocks\.(\d+)\.points\.(\d+)\./.exec(p);
   if (!m) return;
   var c = calculs(state.secs[m[1]].blocks[+m[2]].points[+m[3]]);
