@@ -272,7 +272,7 @@ function itvSecs(c) {
    locaux  = "non" / "spec" / "rec" (type de locaux)
    refNo, refDate = rapport de mesure initial qui sert de référence
    points  = débits : n = nom, d = Ø gaine (mm), qr = débit de référence (m³/h),
-             vr = vitesse de référence (m/s, seulement si pas de Ø),
+             vr = vitesse de référence (m/s ; avec un Ø, V réf. et Q réf. se calculent l'un l'autre),
              v = vitesse MESURÉE, q = débit MESURÉ (tapés, jamais calculés), ok
    elec    = intensité absorbée des 3 phases (triphasé)  } chaque ligne :
    vario   = paramètres du variateur de fréquence         } l = libellé, u = unité,
