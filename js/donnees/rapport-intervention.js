@@ -352,7 +352,7 @@ function ctrlVRef(p) {
   if (s > 0 && q >= 0) return q / 3600 / s;
   var v = num(p.vr); return v >= 0 ? v : null;
 }
-/* Valeurs MESURÉES : tapées par le technicien, jamais calculées */
+/* Valeurs MESURÉES : V ou Q tapé, l'autre calculé avec le Ø (js/editeur/controle-periodique.js, mesureAuto) */
 function ctrlVMes(p) { var v = num(p.v); return v >= 0 ? v : null; }
 function ctrlQMes(p) { var q = num(p.q); return q >= 0 ? q : null; }
 

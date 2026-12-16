@@ -158,3 +158,9 @@
 }
 #editor .ctl .ctl-saisie input::placeholder { font-weight: 400; font-size: 15px; color: #a0adba; }
 #editor .ctl .ctl-grille.ctl-3 > label:not(.ctl-l-ref):not(.ctl-l-mes) input { min-height: 48px; box-sizing: border-box; }
+
+/* Valeur calculée automatiquement (V ⇄ Q du jour) : fond bleu pâle + petite mention */
+.ctl-saisie.auto { background: #eef7fd; border-style: dashed; }
+.ctl-saisie.auto input { color: #0b5f8a !important; }
+.ctl-saisie.auto { position: relative; }
+.ctl-saisie.auto::after { content: "calculé"; position: absolute; top: 3px; left: 8px; font-size: 10px; font-style: italic; color: #4a6b85; pointer-events: none; }

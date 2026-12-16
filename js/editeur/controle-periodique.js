@@ -54,7 +54,7 @@ function etape(n, titre, aide, contenu) {
 }
 
 /* Résultats calculés d'un point de débit (mis à jour pendant la frappe, voir plus bas).
-   Seules la vitesse de RÉFÉRENCE et l'écart sont calculés : les mesures du jour sont tapées. */
+   Vitesse de RÉFÉRENCE et écart (la vitesse ⇄ le débit du jour : voir mesureAuto). */
 function calculs(p) {
   var vr = ctrlVRef(p), e = ctrlEcart(p);
   return {
@@ -117,8 +117,8 @@ function ctrlEd(sid, i, b) {
       +   '<label class="ctl-l-ref">Débit Q réf.' + champU(q + "qr", p.qr, "Q", "m³/h", true) + "</label>"
       +   '<div class="ctl-calc"><small>Vitesse réf. calculée</small><b data-ctl-calc="' + cle + '|vr">' + c.vr + "</b></div>"
       +   '<span class="ctl-lib">Mesure du jour</span>'
-      +   '<label class="ctl-l-mes">Vitesse V mesurée' + champU(q + "v", p.v, "V", "m/s") + "</label>"
-      +   '<label class="ctl-l-mes">Débit Q mesuré' + champU(q + "q", p.q, "Q", "m³/h") + "</label>"
+      +   '<label class="ctl-l-mes">Vitesse V mesurée' + champU(q + "v", p.v, "V", "m/s").replace('"ctl-saisie', '"ctl-saisie' + ((p.auto || []).indexOf("v") > -1 ? " auto" : "")) + "</label>"
+      +   '<label class="ctl-l-mes">Débit Q mesuré' + champU(q + "q", p.q, "Q", "m³/h").replace('"ctl-saisie', '"ctl-saisie' + ((p.auto || []).indexOf("q") > -1 ? " auto" : "")) + "</label>"
       +   '<div class="ctl-calc"><small>Écart / réf.</small><b class="' + (c.loin ? "loin" : "") + '" data-ctl-calc="' + cle + '|ecart">' + (c.ecart || "—") + "</b></div>"
       + "</div>"
       + conforme(p.ok, sid, i, "points." + j + ".ok")
@@ -126,7 +126,7 @@ function ctrlEd(sid, i, b) {
   }).join("");
   h += etape(3, "Débits",
     "Référence : <b>Ø</b> + <b>débit</b> du rapport de mise en service, la vitesse de référence se calcule. "
-    + "Mesure du jour : tapez ce que <b>vous mesurez</b> (vitesse et/ou débit) ; l'écart se calcule.",
+    + "Mesure du jour : tapez la <b>vitesse</b> ou le <b>débit</b> mesuré, l'autre se calcule avec le Ø ; l'écart aussi.",
     pts + '<button class="sec"' + act("ctladd", sid, i, "points") + ">+ Ajouter un point de mesure</button>");
 
   /* Lignes « Extraction – PH 1 » rangées sous un petit titre par ventilateur */
@@ -219,6 +219,39 @@ document.addEventListener("click", function (e) {
   schedulePreview(30);
 });
 
+/* Mesure du jour : vitesse V ⇄ débit Q avec le Ø de la gaine (gaine ronde).
+   Taper V calcule Q, taper Q calcule V. pt.auto garde le champ CALCULÉ :
+   lui seul est recalculé ensuite ; une valeur tapée à la main n'est jamais écrasée. */
+function texte(x, dec) { var f = Math.pow(10, dec); return String(Math.round(x * f) / f).replace(".", ","); }
+function mesureAuto(pt, champ, chemin) {
+  if (champ !== "v" && champ !== "q" && champ !== "d") return;
+  pt.auto = (pt.auto || []).filter(function (x) { return x !== champ; });   // tapé à la main
+  var s = section(pt.d);
+  var calc = function (cible) {
+    if (!(s > 0)) return "";
+    var x = num(pt[cible === "q" ? "v" : "q"]);
+    if (!(x >= 0)) return "";
+    return cible === "q" ? texte(x * s * 3600, 0) : texte(x / 3600 / s, 2);
+  };
+  var ecrit = function (cible) {
+    var val = calc(cible);
+    pt[cible] = val;
+    if (val === "") pt.auto = pt.auto.filter(function (x) { return x !== cible; });
+    else if (pt.auto.indexOf(cible) < 0) pt.auto.push(cible);
+    var el = document.querySelector('[data-p="' + chemin + cible + '"]');
+    if (el && el !== document.activeElement) el.value = val;
+    if (el) el.closest(".ctl-saisie") && el.closest(".ctl-saisie").classList.toggle("auto", val !== "");
+  };
+  var vide = function (f) { return !String(pt[f] || "").trim(); };
+  if (champ === "d") {
+    ["q", "v"].forEach(function (f) { var autre = f === "q" ? "v" : "q";
+      if ((pt.auto.indexOf(f) > -1 || (vide(f) && !vide(autre))) && pt.auto.indexOf(autre) < 0) ecrit(f); });
+  } else {
+    var cible = champ === "v" ? "q" : "v";
+    if (pt.auto.indexOf(cible) > -1 || vide(cible)) ecrit(cible);
+  }
+}
+
 /* Pendant la frappe : vitesse de référence et écart se mettent à jour sans
    redessiner la carte (sinon le curseur quitterait le champ). */
 document.addEventListener("input", function (e) {
@@ -227,7 +260,9 @@ document.addEventListener("input", function (e) {
   if (/\.u$/.test(p)) Array.prototype.forEach.call(document.querySelectorAll('[data-ctl-u="' + p + '"]'), function (el) { el.textContent = e.target.value; });
   var m = /^secs\.(\w+)\.blocks\.(\d+)\.points\.(\d+)\./.exec(p);
   if (!m) return;
-  var c = calculs(state.secs[m[1]].blocks[+m[2]].points[+m[3]]);
+  var pt = state.secs[m[1]].blocks[+m[2]].points[+m[3]];
+  mesureAuto(pt, p.slice(p.lastIndexOf(".") + 1), p.slice(0, p.lastIndexOf(".") + 1));
+  var c = calculs(pt);
   var cle = m[1] + "|" + m[2] + "|" + m[3] + "|";
   var maj = function (nom, texte) {
     var el = document.querySelector('[data-ctl-calc="' + cle + nom + '"]');
