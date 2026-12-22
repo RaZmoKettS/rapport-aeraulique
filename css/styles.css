@@ -170,6 +170,7 @@ label.fbtn input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;o
 .annw{position:relative;display:block;width:100%;margin:6px 0;line-height:0;user-select:none;-webkit-user-select:none}
 .annw img{width:100%;height:auto;display:block;border-radius:6px;pointer-events:none}
 .annw.on{outline:3px solid #e67e22;cursor:crosshair;touch-action:manipulation}
+.mkt{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);border:2px dashed #c0392b;color:#c0392b;opacity:.75;font:700 16px/26px sans-serif;text-align:center;touch-action:none;cursor:move;box-shadow:0 1px 5px rgba(0,0,0,.35);z-index:2}
 .mkh{position:absolute;transform:translate(-85%,-85%);width:30px;height:30px;border-radius:50%;background:#e67e22;color:#fff;font:700 15px/30px sans-serif;text-align:center;touch-action:none;cursor:grab;box-shadow:0 1px 5px rgba(0,0,0,.45)}
 @media (max-width:899px){
  #editor .card{overflow-x:visible}
@@ -197,6 +198,7 @@ label.fbtn input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;o
 .mh .ar{font-size:18px;color:#1f4e79}.mh b{flex:1;color:#1f4e79}
 .mh .bd{background:#eef2f6;border-radius:10px;padding:3px 10px;font-size:13px;font-weight:700;color:#6b7785}.mh .bd.full{background:#d4efdf;color:#1e8449}
 .pg3{display:grid;grid-template-columns:58px 1fr 1fr 1fr;gap:6px;align-items:center;margin-top:8px}
+.pg3.nodp{grid-template-columns:58px 1fr 1fr}
 .pg3 .c{font-size:11px;font-weight:700;color:#1f4e79;text-align:center;line-height:1.1}.pg3 .c small{display:block;font-weight:400;color:#6b7785}
 .pg3 .l{font-size:12px;font-weight:700;color:#6b7785}
 .pg3 input[type=text]{width:100%;min-width:0;box-sizing:border-box;text-align:center;padding-left:2px;padding-right:2px}

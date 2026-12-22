@@ -82,7 +82,7 @@ header.top .brand img{box-sizing:border-box;height:46px;width:auto;padding:7px 1
   #sv{display:none}
 }
 /* les poignées de légende des photos se déplacent au doigt sans faire défiler la page */
-.mkh{touch-action:none}
+.mkh,.mkt{touch-action:none}
 /* confort tactile (tablette, téléphone) */
 @media (pointer:coarse){
   #home button.hm-go{min-height:0}

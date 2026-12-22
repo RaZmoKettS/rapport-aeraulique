@@ -87,7 +87,7 @@ function phW(t){
   return wp('',{af:0})+'<w:tbl><w:tblPr><w:tblW w:w="9072" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="9072"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="3969" w:hRule="atLeast"/></w:trPr>'
    +wcell(9072,wp(wr(t||"Espace réservé – Photo",{i:1,c:"7F8C8D"}),{jc:"center",af:0}),{bd:bd})+'</w:tr></w:tbl>'+wp('',{af:0});}
 function itemsW(items){var o="";(items||[]).forEach(function(it){
-  if(it.t==="img"&&it.img)o+=it.full?wp("",{pb:1,af:0})+wimgOf(it.img,590,740):wimgOf(it.img,600,520);
+  if(it.t==="img"&&it.img){var k=photoK(it);o+=it.full?wp("",{pb:1,af:0})+wimgOf(it.img,590*k,740*k):wimgOf(it.img,600*k,520*k);}
   else if(it.t==="text")o+=txtW(it.v);});return o;}
 function wimgOf(c,mw,mh){var z=imgSize(c,mw,mh);IM.push(c.data);return wimg(IM.length-1,z.w*9525,z.h*9525);}
 
