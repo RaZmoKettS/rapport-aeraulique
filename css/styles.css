@@ -171,6 +171,12 @@ label.fbtn input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;o
 .annw img{width:100%;height:auto;display:block;border-radius:6px;pointer-events:none}
 .annw.on{outline:3px solid #e67e22;cursor:crosshair;touch-action:manipulation}
 .mkt{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);border:2px dashed #c0392b;color:#c0392b;opacity:.75;font:700 16px/26px sans-serif;text-align:center;touch-action:none;cursor:move;box-shadow:0 1px 5px rgba(0,0,0,.35);z-index:2}
+/* Poignée de taille des photos dans l'aperçu (n'apparaît pas dans le Word) */
+#pages .rzw{position:relative;display:inline-block;line-height:0}
+#pages .rz{position:absolute;right:-9px;bottom:-9px;width:22px;height:22px;border-radius:50%;background:#1f78d1;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:nwse-resize;touch-action:none}
+#pages .rzw:hover img,#pages .rzw.on img{outline:2px dashed #1f78d1;outline-offset:2px}
+#pages .rzw.on::after{content:attr(data-pc);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(31,120,209,.9);color:#fff;font:700 16px/1 sans-serif;padding:6px 10px;border-radius:8px}
+@media print{#pages .rz{display:none}}
 .mkh{position:absolute;transform:translate(-85%,-85%);width:30px;height:30px;border-radius:50%;background:#e67e22;color:#fff;font:700 15px/30px sans-serif;text-align:center;touch-action:none;cursor:grab;box-shadow:0 1px 5px rgba(0,0,0,.45)}
 @media (max-width:899px){
  #editor .card{overflow-x:visible}
