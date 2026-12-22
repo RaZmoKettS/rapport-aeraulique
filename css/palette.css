@@ -1,0 +1,59 @@
+/* ==========================================================================
+   PALETTE — couleurs de l'interface choisies par momo (décembre 2026)
+     Texte      #030507   presque noir
+     Fond       #F3F6F9   bleu très clair
+     Principal  #587EB0   bleu  → rapport de mise en service
+     Secondaire #B69ACF   lilas → fonds doux, survols
+     Accent     #BB85C5   mauve → rapport d'intervention
+   Les boutons à texte blanc utilisent une nuance un peu plus foncée de la même
+   couleur, pour rester lisibles (contraste ≥ 4,5:1).
+   Ne touche PAS : le logo AAI, les pages A4 de l'aperçu, l'export Word,
+   ni les couleurs de sens : vert = conforme, rouge = non conforme, orange = alerte.
+   Pour revenir aux anciennes couleurs : retirer la ligne <link> de ce fichier dans index.html.
+   ========================================================================== */
+:root{
+  --ink:#030507;--text:#262b33;--muted:#5b6370;--line:#dfe5ee;
+  --canvas:#F3F6F9;--card:#ffffff;--night:#07090d;
+  --blue:#4E73A5;--blue-d:#3D5F8F;--blue-soft:#e4ebf5;--acc:88 126 176;
+  --lilas:#B69ACF;--lilas-soft:#ece5f4;--mauve:#BB85C5;--mauve-d:#8E5CA0;
+  --green:#1e8449;   /* conforme / validé : reste vert */
+}
+body[data-mode="interv"]{--blue:#8E5CA0;--blue-d:#74478A;--blue-soft:#f1e8f5;--acc:187 133 197}
+
+/* En-tête sombre : filet bleu → mauve */
+header.top{background:linear-gradient(120deg,#030507 0%,#111521 100%)}
+header.top::after{background:linear-gradient(90deg,var(--blue) 0,#BB85C5 160px,rgb(187 133 197 / 0) 70%)}
+header.top button.exp:hover,#editor button:not(.sec):not(.del):not(.exp):not(.seg):hover{background:#587EB0}
+body[data-mode="interv"] header.top button.exp:hover,body[data-mode="interv"] #editor button:not(.sec):not(.del):not(.exp):not(.seg):hover{background:#9B6AAE}
+button.sec{background:var(--lilas-soft);color:var(--ink)}
+#editor button.sec:hover:not(:disabled){background:#e1daec}
+
+/* Accueil : carte bleue (mise en service) et carte mauve (intervention) */
+.hm-card{--a:#9B6AAE;--a2:#74478A;--ac:187 133 197}
+.hm-card.hm-mesure{--a:#587EB0;--a2:#3D5F8F;--ac:88 126 176}
+#hist .hs-mesure .hs-type{color:#3D5F8F}
+#hist .hs-interv .hs-type{color:#74478A}
+
+/* Rideau de changement de type */
+.mfx-mesure .mfx-curtain{background:linear-gradient(115deg,#3D5F8F 0%,#587EB0 55%,#8aa6cc 100%)}
+.mfx-interv .mfx-curtain{background:linear-gradient(200deg,#74478A 0%,#9B6AAE 55%,#BB85C5 100%)}
+
+/* Écran de démarrage et export : trait bleu → mauve */
+#splash::after{background:linear-gradient(90deg,#587EB0,#BB85C5) left/0% 100% no-repeat,rgb(88 126 176 / .15)}
+.xbar i{background:linear-gradient(90deg,#587EB0,#BB85C5)}
+
+/* Petits éléments d'accent */
+.ctl-num{background:var(--blue)}
+.ctl-saisie:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgb(var(--acc) / .2)}
+#appbase .ab-onglets button.on{color:var(--ink);border-bottom-color:var(--blue)}
+.pill input:checked+span{background:var(--blue);border-color:var(--blue)}
+.pill input:focus-visible+span{outline-color:rgb(var(--acc) / .5)}
+
+/* Badge du type dans l'en-tête */
+header.top h1::after{color:#b7c9e2}
+body[data-mode="interv"] header.top h1::after{color:#dcbde3}
+
+/* Contrôle périodique : titres de groupe et bouton d'import dans la couleur du mode
+   (les libellés « Mesuré » restent verts et « Référence » violets : codes de lecture) */
+.ctl-groupe{color:var(--blue-d)}
+.ctl-import{border-color:#c9b6dc;background:#f4effa;color:var(--blue-d)!important}
