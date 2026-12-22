@@ -1,0 +1,43 @@
+/* ==========================================================================
+   EN-TÊTE — place du logo et rangée de boutons (le logo lui-même ne change pas).
+   - Le logo est posé dans un onglet blanc accroché au bord haut de l'écran,
+     qui dépasse un peu sous la barre, avec un filet de la couleur du rapport.
+   - Petits écrans : les boutons ne passent plus jamais sur le logo ; s'ils ne
+     tiennent pas, la rangée défile au doigt. « Enregistré » devient une pastille.
+   Pour revenir à l'ancien en-tête : retirer la ligne <link> de ce fichier dans index.html.
+   ========================================================================== */
+header.top .brand{flex:none;position:relative;z-index:2;align-self:stretch;align-items:flex-start}
+header.top .brand img{
+  box-sizing:content-box;height:34px;width:auto;
+  padding:calc(12px + env(safe-area-inset-top)) 14px 10px;
+  margin:calc(-8px - env(safe-area-inset-top)) 0 -16px;
+  background:#fff;border-radius:0 0 18px 18px;
+  box-shadow:inset 0 -3px 0 var(--blue),0 12px 26px rgba(3,5,7,.32),0 2px 6px rgba(3,5,7,.2);
+  transition:box-shadow .6s,transform .35s var(--ease,ease);
+}
+header.top .brand img:hover{transform:translateY(2px)}
+header.top .brand h1{align-self:center}
+
+/* rangée de boutons : jamais par-dessus le logo */
+header.top .hb{min-width:0;flex:1 1 auto;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;
+  padding:6px 2px;margin:-6px 0}
+header.top .hb::-webkit-scrollbar{display:none}
+header.top .hb::before{content:"";flex:1 0 0}   /* pousse les boutons à droite, sans les faire passer sous le logo */
+header.top .hb>*{flex:none}
+
+@media (max-width:599px){
+  header.top .brand img{height:28px;padding:calc(10px + env(safe-area-inset-top)) 11px 8px;margin-bottom:-14px;border-radius:0 0 15px 15px}
+  /* « ✓ Enregistré » → petite pastille verte (rouge si erreur) */
+  #sv{font-size:0;display:inline-flex;align-items:center}
+  #sv:not(:empty)::before{content:"";width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgb(74 222 128 / .2)}
+  #sv.err:not(:empty)::before{background:#f87171;box-shadow:0 0 0 3px rgb(248 113 113 / .25)}
+}
+@media (prefers-reduced-motion:reduce){header.top .brand img{transition:none}header.top .brand img:hover{transform:none}}
+
+/* très petits écrans (iPhone) : tout serré pour que « Word » reste visible */
+@media (max-width:440px){
+  header.top{gap:6px;padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}
+  header.top .brand img{height:24px;padding-left:9px;padding-right:9px}
+  header.top .hb{gap:4px}
+  header.top .hb button{padding-left:9px;padding-right:9px;min-width:36px}
+}
