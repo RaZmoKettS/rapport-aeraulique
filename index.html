@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="css/base-donnees.css">
 <link rel="stylesheet" href="css/controle.css">
 <link rel="stylesheet" href="css/historique.css">
+<link rel="stylesheet" href="css/transfert.css">
 <link rel="stylesheet" href="css/animation-export.css">
 <link rel="stylesheet" href="css/palette.css">
 <link rel="stylesheet" href="css/en-tete.css">
@@ -45,7 +46,7 @@
 
 <header class="top">
   <div class="brand"><img id="hlogo" alt="AAI"><h1>Rapports AAI – Mesure &amp; intervention</h1></div>
-  <div class="hb"><span id="sv"></span><button class="sec" id="bhome" type="button" data-act="home" title="Retour à l'accueil (choix du type de rapport)"><span class="lg">Accueil</span><span class="sm">🏠</span></button><button class="sec" id="bun" data-act="undo" title="Annuler" disabled>↶</button><button class="sec" id="bre" data-act="redo" title="Rétablir" disabled>↷</button><button class="sec" id="bapp" type="button" data-act="bddopen" title="Base de données : appareils de mesure, opérations de maintenance"><span class="lg">🗂 Base de données</span><span class="sm">🗂</span></button><button class="sec" id="bimp" type="button" title="Rouvrir un rapport exporté par l'appli (.docx)"><span class="lg">Importer un Word</span><span class="sm">Importer</span></button><button class="sec" data-act="newrep"><span class="lg">Nouveau rapport</span><span class="sm">Nouveau</span></button><button class="exp" data-act="export"><span class="lg">Exporter en Word (.docx)</span><span class="sm">Word</span></button></div>
+  <div class="hb"><span id="sv"></span><button class="sec" id="bhome" type="button" data-act="home" title="Retour à l'accueil (choix du type de rapport)"><span class="lg">Accueil</span><span class="sm">🏠</span></button><button class="sec" id="bun" data-act="undo" title="Annuler" disabled>↶</button><button class="sec" id="bre" data-act="redo" title="Rétablir" disabled>↷</button><button class="sec" id="bapp" type="button" data-act="bddopen" title="Base de données : appareils de mesure, opérations de maintenance"><span class="lg">🗂 Base de données</span><span class="sm">🗂</span></button><button class="sec" id="bimp" type="button" title="Rouvrir un rapport exporté par l'appli (.docx)"><span class="lg">Importer un Word</span><span class="sm">Importer</span></button><button class="sec" id="btrf" type="button" data-trf-ouvrir title="Envoyer ce rapport vers un autre appareil (tablette ↔ PC), ou reprendre un rapport envoyé">📤</button><button class="sec" data-act="newrep"><span class="lg">Nouveau rapport</span><span class="sm">Nouveau</span></button><button class="exp" data-act="export"><span class="lg">Exporter en Word (.docx)</span><span class="sm">Word</span></button></div>
 </header>
 <nav class="tabs"><button data-act="tab" data-tab="form">Formulaire</button><button data-act="tab" data-tab="prev">Aperçu</button></nav>
 <section id="home" aria-label="Choix du type de rapport">
@@ -74,7 +75,7 @@
     </div>
     <section id="hist" aria-label="Historique des rapports"></section>
     <p id="version-appli" class="hint" style="text-align:center;opacity:.7;margin:18px 0 4px"></p>
-    <p class="hm-s"><button class="sec" type="button" data-act="bddopen">🗂 Base de données (appareils de mesure, opérations de maintenance)</button></p>
+    <p class="hm-s"><button class="sec" type="button" data-trf-ouvrir>📤 Transférer un rapport (tablette ↔ PC)</button> <button class="sec" type="button" data-act="bddopen">🗂 Base de données (appareils de mesure, opérations de maintenance)</button></p>
   </div>
 </section>
 <main>
@@ -83,7 +84,7 @@
   <div id="preview"><div id="pages"></div></div>
 </main>
 <input type="file" id="impf" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
-<div id="dropz" aria-hidden="true"><div><b>Déposez le fichier Word ici</b><small>Rapport exporté par l'appli (.docx)</small></div></div>
+<div id="dropz" aria-hidden="true"><div><b>Déposez le fichier ici</b><small>Rapport exporté par l'appli (.docx) ou fichier de transfert (.aai)</small></div></div>
 <div id="measure"></div>
 <div id="toast"></div>
 
@@ -129,6 +130,7 @@
 <script src="js/app/accueil.js"></script>
 <script src="js/app/sauvegarde-demarrage.js"></script>
 <script src="js/app/historique.js"></script>
+<script src="js/app/transfert.js"></script>
 <script src="js/app/animation-export.js"></script>
 <script src="js/app/transitions.js"></script>
 
