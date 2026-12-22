@@ -10,7 +10,7 @@ function itemsCtl(key){var h="",bt=function(a,i,l,c){return '<button class="'+(c
     +'<span class="mkt" title="Glissez pour placer le texte où vous voulez" data-ak="'+key+'" data-ai="'+k+'" data-an="'+m+'" style="left:'+posTxt(n)[0]*100+"%;top:"+posTxt(n)[1]*100+'%">✥</span>';}).join("")+"</div>"
    +'<div class="row" style="justify-content:flex-start">'+bt("annon",k,on?"✔ Terminer":"🏷 Ajouter une légende",on?"exp":"sec")+"</div>"
    /* Taille de la photo dans le rapport (aperçu et Word) */
-   +'<div class="row photo-taille" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="hint">Taille dans le rapport :</span>'+[[100,"Grande"],[75,"Moyenne"],[50,"Petite"],[33,"Très petite"]].map(function(z){return '<button class="seg'+((+x.sz||100)===z[0]?" on":"")+'" style="padding:6px 10px" data-act="itemsz" data-k="'+key+'" data-i="'+k+'" data-m="'+z[0]+'">'+z[1]+"</button>";}).join("")+"</div>"
+   +'<div class="row photo-taille" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="hint">Taille dans le rapport (ou glissez le rond bleu au coin de la photo, à droite) :</span>'+[[100,"Grande"],[75,"Moyenne"],[50,"Petite"],[33,"Très petite"]].map(function(z){return '<button class="seg'+((+x.sz||100)===z[0]?" on":"")+'" style="padding:6px 10px" data-act="itemsz" data-k="'+key+'" data-i="'+k+'" data-m="'+z[0]+'">'+z[1]+"</button>";}).join("")+"</div>"
    +(on?'<div class="hint" style="color:#b9590b">Touchez la photo là où la flèche doit pointer : le texte se place sur le côté. Glissez la poignée ✥ pour placer le texte où vous voulez, tout autour de la pointe (la flèche suit). Raccourcis : ◀ ▲ ▶ ▼ pour gauche, haut, droite, bas, ↻ pour tourner de 45°. Glissez le numéro orange pour déplacer la flèche.</div>':"")
    +nt.map(function(n,m){return '<div class="chk"><b>'+(m+1)+'</b><input type="text" data-ik="'+key+'" data-ii="'+k+'" data-in="'+m+'" value="'+esc(n.t)+'" placeholder="Texte de la légende">'+[[180,"◀","Texte à gauche"],[270,"▲","Texte en haut"],[0,"▶","Texte à droite"],[90,"▼","Texte en bas"],[-1,"↻","Tourner de 45°"]].map(function(z){return '<button class="'+(n.bx==null&&z[0]===angLeg(n)?"exp":"sec")+'" style="padding:4px 9px" title="'+z[2]+'" data-act="nang" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'" data-a="'+z[0]+'">'+z[1]+"</button>";}).join("")+'<button class="del" data-act="ndel" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'">✕</button></div>';}).join("")+"</div>";});
  return h+'<div class="row" style="justify-content:flex-start"><label class="fbtn">+ Photo / image <input type="file" accept="image/*" multiple data-img="items:'+key+'"></label><label class="fbtn cam">📷 Prendre une photo <input type="file" accept="image/*" capture="environment" data-img="items:'+key+'"></label><label class="fbtn">📄 Importer un PDF <input type="file" accept="application/pdf,.pdf" multiple data-pdf="'+key+'"></label></div>';}
@@ -86,3 +86,20 @@ function importPdf(file,key){
     }).catch(fail);
   },fail);};
   fr.readAsArrayBuffer(file);}
+
+/* ---- Taille d'une photo réglée directement dans l'aperçu (page A4 à droite) ----
+   Glisser la poignée du coin bas-droit : la photo grandit ou rétrécit en direct,
+   puis sa taille (it.sz, en % de la pleine largeur) est gardée pour l'aperçu et le Word. */
+var RZ=null;
+function largeurPleine(it){return it.full?imgSize(it.img,590,760).w:imgSize(it.img,600,520).w;}
+document.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest("#pages .rz");if(!h)return;
+ var w=h.parentNode,q=w.getAttribute("data-ph").split("|"),it=getItems(q[0]+"|"+q[1])[+q[2]],im=w.querySelector("img");if(!it||!im)return;
+ var w0=parseFloat(im.style.width),h0=parseFloat(im.style.height),r=im.getBoundingClientRect();
+ RZ={it:it,im:im,w0:w0,ratio:h0/w0,sc:r.width/w0||1,x0:e.clientX,y0:e.clientY,max:largeurPleine(it),w:w0};
+ w.classList.add("on");try{h.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();e.stopPropagation();},true);
+document.addEventListener("pointermove",function(e){if(!RZ)return;
+ var dx=(e.clientX-RZ.x0)/RZ.sc,dy=(e.clientY-RZ.y0)/RZ.sc/RZ.ratio,d=Math.abs(dx)>Math.abs(dy)?dx:dy;
+ RZ.w=Math.min(RZ.max,Math.max(RZ.max*0.2,RZ.w0+d));RZ.im.style.width=RZ.w+"px";RZ.im.style.height=RZ.w*RZ.ratio+"px";
+ RZ.im.parentNode.setAttribute("data-pc",Math.round(RZ.w/RZ.max*100)+" %");});
+document.addEventListener("pointerup",function(){if(!RZ)return;var z=RZ;RZ=null;z.im.parentNode.classList.remove("on");
+ if(Math.abs(z.w-z.w0)<1)return;z.it.sz=Math.round(z.w/z.max*100);renderEditor();renderPreview();});

@@ -4,7 +4,9 @@ function fmtDate(d){if(!d)return "XX/XX/20XX";var p=d.split("-");return p.length
 function imgSize(c,mw,mh){var k=Math.min(mw/c.w,mh/c.h);return {w:Math.round(c.w*k),h:Math.round(c.h*k)};}
 function blk(html,o){o=o||{};return {html:html,keep:!!o.keep,brk:!!o.brk,a:o.a};}
 function row(tid,html){return {tid:tid,html:html};}
-function imgBlk(c,mw,mh){var z=imgSize(c,mw,mh);return blk('<div style="text-align:center;margin:10pt 0"><img src="'+c.data+'" style="width:'+z.w+'px;height:'+z.h+'px"></div>');}
+/* ph = "partie|bloc|n° photo" : la photo reçoit une poignée pour changer sa taille dans l'aperçu (photos-legendes.js) */
+function imgBlk(c,mw,mh,ph){var z=imgSize(c,mw,mh),im='<img src="'+c.data+'" style="width:'+z.w+'px;height:'+z.h+'px">';
+ return blk('<div style="text-align:center;margin:10pt 0">'+(ph?'<span class="rzw" data-ph="'+ph+'">'+im+'<span class="rz" title="Glissez pour agrandir ou réduire la photo"></span></span>':im)+"</div>");}
 function tableHtml(tid,rows){return '<table class="mt" border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;table-layout:fixed">'+TB[tid].cols+TB[tid].head+rows+'</table>';}
 function unitsToHtml(us){
   var o="",i=0;
