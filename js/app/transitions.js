@@ -85,9 +85,9 @@ function splitTitle(){
 }
 function onPage(){
   var p=B.getAttribute("data-page");if(p===lastPage)return;lastPage=p;
-  B.classList.remove("fx-home","fx-app");void B.offsetWidth;
+  B.classList.remove("fx-home");void B.offsetWidth;
   if(p==="home"){splitTitle();B.classList.add("fx-home");setTimeout(function(){B.classList.remove("fx-home");},1600);}
-  else{seen={};B.classList.add("fx-app");setTimeout(function(){B.classList.remove("fx-app");watchCards();},1300);}
+  else{seen={};setTimeout(watchCards,2300);}   /* après l'entrée propre à l'appli (rideau + cartes) */
 }
 new MutationObserver(onPage).observe(B,{attributes:true,attributeFilter:["data-page"]});
 /* Au démarrage, l'accueil se dévoile quand l'écran du logo s'efface */
