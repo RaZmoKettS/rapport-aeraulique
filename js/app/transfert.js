@@ -152,8 +152,24 @@ function envoyer(m) {
   var texte = JSON.stringify({ app: APP, v: VERSION, saveV: SAVE_V, t: Date.now(), m: m, state: o.state, bdd: lireBdd() });
   pret = { blob: new Blob([texte], { type: "application/octet-stream" }), nom: nomFichier(m) };
   if (dossier) { ecrireDansDossier(); return; }   // PC : directement dans le dossier retenu
-  saveBlob(pret.blob, pret.nom, true);
+  partager(pret, m);
   fermer();
+}
+
+/* Tablette / téléphone : feuille de partage (Mail, Fichiers, OneDrive, Teams…).
+   Le titre devient l'objet du mail. Sinon (ordinateur) : téléchargement. */
+function partager(f, m) {
+  if (navigator.canShare && navigator.share) {
+    try {
+      var fi = new File([f.blob], f.nom, { type: f.blob.type });
+      if (navigator.canShare({ files: [fi] })) {
+        navigator.share({ files: [fi], title: "Rapport AAI · " + etiquette(m), text: "Rapport à reprendre dans l'appli AAI (📤 > Ouvrir un fichier de transfert)." })
+          .catch(function (e) { if (!e || e.name !== "AbortError") saveBlob(f.blob, f.nom, false); });
+        return;
+      }
+    } catch (e) {}
+  }
+  saveBlob(f.blob, f.nom, false);
 }
 
 
@@ -231,11 +247,12 @@ function dessiner() {
     + '<section><h4>Envoyer</h4>'
     + (ms.length
       ? '<div class="trf-btns">' + ms.map(function (m) {
-          return '<button class="exp" type="button" data-trf="envoyer" data-m="' + m + '">📤 ' + html(etiquette(m)) + "</button>";
+          return '<button class="exp" type="button" data-trf="envoyer" data-m="' + m + '">📤 ' + (NEEDTAP ? "Partager : " : "Envoyer : ") + html(etiquette(m)) + "</button>";
         }).join("") + "</div>"
         + '<p class="hint">' + (dossier
           ? "Le fichier est enregistré directement dans « " + html(dossier.name) + " »."
-          : "Puis « Enregistrer dans Fichiers » et le dossier réseau ou le OneDrive de l'entreprise (ou mail, clé USB…). Le rapport et la Base de données partent ensemble.") + "</p>"
+          : (NEEDTAP ? "Choisissez Mail pour l'envoyer par mail, ou « Enregistrer dans Fichiers » pour le dossier réseau. " : "")
+            + "Le rapport et la Base de données partent ensemble dans un fichier .aai.") + "</p>"
       : '<p class="hint">Aucun brouillon sur cet appareil.</p>')
     + "</section>"
     + '<section><h4>Reprendre un rapport envoyé</h4><div class="trf-btns">'
@@ -283,7 +300,12 @@ window.ouvrirTransfert = function (f) {
 };
 
 document.addEventListener("click", function (e) {
-  if (e.target.closest("[data-trf-ouvrir]")) { e.preventDefault(); ouvrir(); }
+  var b = e.target.closest("[data-trf-ouvrir]");
+  if (!b) return;
+  e.preventDefault();
+  /* Tablette, dans un rapport : le bouton « Partager » du haut partage directement ce rapport */
+  if (b.id === "btrf" && NEEDTAP && document.body.getAttribute("data-page") === "app" && typeof state !== "undefined") { envoyer(slotOf(state.mode)); return; }
+  ouvrir();
 });
 
 })();
