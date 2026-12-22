@@ -1,0 +1,73 @@
+/* ==========================================================================
+   TRANSITIONS — mouvements fluides de l'appli (aucun effet sur l'export Word).
+   Chargé en dernier. Pour tout couper : retirer la ligne <link> de ce fichier
+   dans index.html (et le <script> js/app/transitions.js).
+   Tout s'arrête si l'appareil demande « Réduire les animations ».
+   ========================================================================== */
+:root{
+  --fx-spring:cubic-bezier(.34,1.56,.5,1);
+  --fx-ease:cubic-bezier(.22,.8,.24,1);
+  --fx-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --fx-cross:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E");
+}
+
+/* ---------- 1. Le bouton choisi devient une coche ---------- */
+.seg{transition:background-color .35s var(--fx-ease),border-color .35s var(--fx-ease),color .3s,transform .35s var(--fx-spring),box-shadow .35s var(--fx-ease)}
+.seg.on::before{
+  content:"";display:inline-block;width:1em;height:1em;margin-right:.4em;vertical-align:-.16em;
+  background:currentColor;-webkit-mask:var(--fx-check) center/contain no-repeat;mask:var(--fx-check) center/contain no-repeat;
+}
+.seg.on.no::before{-webkit-mask-image:var(--fx-cross);mask-image:var(--fx-cross)}
+.seg.on.na::before{display:none}
+.seg.fx-pop{animation:fxPop .55s var(--fx-spring)}
+.seg.fx-pop::before{animation:fxTick .5s var(--fx-spring) both}
+@keyframes fxPop{0%{transform:scale(.92)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes fxTick{from{width:0;margin-right:0;opacity:0;transform:scale(.2) rotate(-25deg)}}
+
+/* tout bouton touché : petit rebond */
+button.fx-tap{animation:fxTap .45s var(--fx-spring)}
+@keyframes fxTap{0%{transform:scale(.94)}100%{transform:scale(1)}}
+
+/* ---------- 2. Ce qui apparaît arrive en fondu flou (comme un fondu au noir, mais en net) ---------- */
+@keyframes fxIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.fx-in{animation:fxIn .6s var(--fx-ease) both;animation-delay:calc(var(--fx-i,0) * 60ms)}
+.fx-new{animation:fxIn .55s var(--fx-spring) both}
+.fx-new{box-shadow:0 0 0 2px rgb(var(--acc,21 157 217) / .35)}
+.fx-new.fx-done{box-shadow:none;transition:box-shadow 1.2s var(--fx-ease)}
+
+/* ---------- 3. Accueil : le titre se dévoile mot par mot ---------- */
+.hm-t .fx-w{display:inline-block;white-space:pre}
+body.fx-home .hm-t .fx-w{animation:fxWord .7s var(--fx-ease) both;animation-delay:calc(var(--fx-i) * 70ms)}
+@keyframes fxWord{from{opacity:0;transform:translateY(.35em);filter:blur(10px)}}
+body.fx-home .hm-s,body.fx-home .hm-card,body.fx-home #hist{animation:fxIn .7s var(--fx-ease) both}
+body.fx-home .hm-s{animation-delay:.25s}
+body.fx-home .hm-card:nth-child(1){animation-delay:.32s}
+body.fx-home .hm-card:nth-child(2){animation-delay:.42s}
+body.fx-home #hist{animation-delay:.55s}
+
+/* ---------- 4. Entrée dans un rapport : le formulaire et l'aperçu glissent en place ---------- */
+body.fx-app #editor>*:nth-child(-n+4){animation:fxIn .6s var(--fx-ease) both;animation-delay:calc(var(--fx-n,0) * 70ms)}
+body.fx-app #editor>*:nth-child(2){--fx-n:1}
+body.fx-app #editor>*:nth-child(3){--fx-n:2}
+body.fx-app #editor>*:nth-child(4){--fx-n:3}
+body.fx-app #preview{animation:fxIn .8s var(--fx-ease) .15s both}
+
+/* ---------- 5. Formulaire ⇄ Aperçu (téléphone / tablette portrait) ---------- */
+::view-transition-old(root){animation:fxOut .28s var(--fx-ease) both}
+::view-transition-new(root){animation:fxIn .45s var(--fx-ease) both}
+@keyframes fxOut{to{opacity:0;filter:blur(6px);transform:scale(.99)}}
+
+/* ---------- 6. « Enregistré » s'allume doucement ---------- */
+#sv.fx-sv{animation:fxSv .9s var(--fx-ease)}
+@keyframes fxSv{0%{opacity:0;filter:blur(4px);transform:translateY(4px)}}
+
+/* ---------- 7. Message en bas : arrive avec un petit ressort ---------- */
+#toast{transition:opacity .35s var(--fx-ease),transform .5s var(--fx-spring),filter .35s;filter:blur(4px)}
+#toast.on{filter:none}
+
+@media (prefers-reduced-motion:reduce){
+  .seg,.fx-in,.fx-new,.seg.fx-pop,.seg.fx-pop::before,button.fx-tap,#sv.fx-sv,#toast,
+  body.fx-home .hm-t .fx-w,body.fx-home .hm-s,body.fx-home .hm-card,body.fx-home #hist,
+  body.fx-app #editor>*,body.fx-app #preview{animation:none!important;transition:none!important;filter:none!important}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+}
