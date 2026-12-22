@@ -231,7 +231,7 @@ var TYPES = [
       KV(1, [C("Polluant(s) représentatif(s)", [], { v: ZL })], 1),
       H("Mesures globales de l'installation"),
       TBL(CONF, [["Débit global d'air extrait", Z + " m³/h", Z + " m³/h", "☐ OUI ☐ NON"]], 34)
-    ].concat(ELEC(["extraction"]), [
+    ].concat(ELEC(["extraction", "soufflage"]), [
       KV(1, [
         C("Examen visuel des équipements (Art. 4.2.a)", ["OK", "Action requise"], { nl: 1,
           v: "État des systèmes de captage, gaines, dépoussiéreurs, épurateurs, apport d'air de compensation :" }),

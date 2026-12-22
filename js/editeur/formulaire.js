@@ -29,10 +29,10 @@ function blockEd(sid,i,b){if(b.t==="ctrl")return ctrlEd(sid,i,b);   /* contrôle
   h2+='<label>Nom de la machine</label><input type="text" enterkeyhint="next" data-p="'+p+'.name" value="'+esc(b.name)+'" placeholder="ex. Cabine de peinture n°2">';
   b.rows.forEach(function(r,j){var q=p+".rows."+j+".",ni=function(f,ph){return '<input type="text" inputmode="decimal" enterkeyhint="next" data-p="'+q+f+'" value="'+esc(r[f])+'" placeholder="'+ph+'">';};
    h2+='<div class="pt"><div class="ph"><span>Point n°</span><input type="text" inputmode="numeric" enterkeyhint="next" data-p="'+q+'n" value="'+esc(r.n)+'"><span class="ph-d">Ø gaine <small>mm</small></span><input type="text" inputmode="decimal" enterkeyhint="next" data-p="'+q+'d" value="'+esc(r.d||"")+'" placeholder="Ø" title="Avec le Ø : tapez le débit, la vitesse se calcule (et inversement)"><button class="del"'+D("pdel",j)+"✕</button></div>"
-    +'<div class="pg3"><span></span><span class="c">Débit Q<small>m³/h</small></span><span class="c">Vitesse V<small>m/s</small></span><span class="c">Pression ΔP<small>Pa</small></span>'
-    +'<span class="l">Mesuré</span>'+ni("q","Q")+ni("v","V")+ni("p","ΔP")+'<span class="l">Réf.</span>'+ni("qr","réf.")+ni("vr","réf.")+ni("pr","réf.")
-    +'<span class="l">Suit les exig.</span><button class="seg'+(r.ok==="OK"?" on":"")+'"'+D("okset",j,"OK")+'OUI</button><button class="seg'+(r.ok==="NON"?" on no":"")+'"'+D("okset",j,"NON")+"NON</button><span></span></div></div>";});
-  return h2+'<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sec"'+D("padd")+'+ Point</button><button class="sec"'+D("mdup")+'⧉ Dupliquer la machine</button><button class="del"'+D("bdel")+"✕ Supprimer</button></div></div>";}
+    +'<div class="pg3'+(b.nodp?" nodp":"")+'"><span></span><span class="c">Débit Q<small>m³/h</small></span><span class="c">Vitesse V<small>m/s</small></span>'+(b.nodp?"":'<span class="c">Pression ΔP<small>Pa</small></span>')
+    +'<span class="l">Mesuré</span>'+ni("q","Q")+ni("v","V")+(b.nodp?"":ni("p","ΔP"))+'<span class="l">Réf.</span>'+ni("qr","réf.")+ni("vr","réf.")+(b.nodp?"":ni("pr","réf."))
+    +'<span class="l">Suit les exig.</span><button class="seg'+(r.ok==="OK"?" on":"")+'"'+D("okset",j,"OK")+'OUI</button><button class="seg'+(r.ok==="NON"?" on no":"")+'"'+D("okset",j,"NON")+"NON</button>"+(b.nodp?"":"<span></span>")+"</div></div>";});
+  return h2+'<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sec"'+D("padd")+'+ Point</button><button class="sec"'+D("mdup")+'⧉ Dupliquer la machine</button><button class="sec"'+D("mdp")+(b.nodp?"+ Remettre les colonnes ΔP":"✕ Retirer les colonnes ΔP")+'</button><button class="del"'+D("bdel")+"✕ Supprimer</button></div></div>";}
  if(b.t==="h")return '<div class="sub">'+esc(F(b.v))+"</div>";
  if(b.t==="text"){var suiv=state.secs[sid].blocks[i+1];if(suiv&&suiv.t==="kv"&&suiv.rows[0]&&suiv.rows[0].ti&&String(b.v).replace(/\s*:\s*$/,"")===suiv.rows[0].ti)return "";}   /* titre en double avec la carte suivante */
  if(b.t==="text")return /\[_{3,}\]|\{\{/.test(b.v)?'<div class="card">'+slots(p+".v",b.v)+"</div>":'<div class="hint" style="margin:6px 0">'+mk(b.v)+"</div>";
@@ -121,7 +121,9 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
  else if(a==="delc"){O.splice(O.indexOf(d.k),1);delete state.secs[d.k];delete state.on[d.k];}
  else if(a==="addpart"){var m=0;Object.keys(state.secs).forEach(function(x){if(x.charAt(0)==="c")m=Math.max(m,parseInt(x.slice(1),10)||0);});
   var id="c"+(m+1);state.secs[id]={titre:"NOUVELLE PARTIE",blocks:[],pb:false,tag:"",o:"x"};state.on[id]=true;O.splice(i+1,0,id);}
- else if(a==="badd"){if(d.b==="mach")L.forEach(function(x){if(x.t==="mach")x.open=false;});L.push(NEWB[d.b]());}
+ else if(a==="badd"){var nb=NEWB[d.b](),av=null;if(d.b==="mach")L.forEach(function(x){if(x.t==="mach"){x.open=false;av=x;}});
+  if(av&&av.nodp)nb.nodp=1;   /* la machine d'avant n'a pas de ΔP : la nouvelle non plus */
+  L.push(nb);}
  else if(a==="bup"||a==="bdn")sw(L,i,a==="bup"?i-1:i+1);
  else if(a==="bdel"){if(K&&K.t==="mach"&&!confirm("Supprimer cette machine et toutes ses mesures ?"))return;
   if(K&&K.t==="chk"&&!confirm("Supprimer l'équipement « "+(K.name||"Équipement")+" » et tous ses points de contrôle ?"))return;L.splice(i,1);}
@@ -140,7 +142,9 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
   K.rows.push(lr.map(function(v,q){if(q===0)return /^\{\{\d+\}\}$/.test(v)?"{{"+(K.rows.length+1)+"}}":(/\[_{3,}\]|\{\{/.test(v)?"[________]":"[________]");return v.replace(/\{\{[^}]*\}\}/g,"[________]").replace(/☒/g,"☐");}));}}
  else if(a==="rmsign")K.img=null;
  else if(a==="mtoggle")K.open=K.open===false;
- else if(a==="mdup"){var cp=JSON.parse(JSON.stringify(K));cp.name="";cp.open=true;cp.rows.forEach(function(r){r.q=r.v=r.p=r.ok="";});L.forEach(function(x){if(x.t==="mach")x.open=false;});L.splice(i+1,0,cp);}
+ else if(a==="mdp"){K.nodp=K.nodp?0:1;if(K.nodp)K.rows.forEach(function(r){r.p=r.pr="";});}   /* retirer / remettre les colonnes ΔP de cette machine */
+ /* Dupliquer : copie complète (nom, points, Ø, valeurs, choix ΔP), pratique quand la même machine revient plusieurs fois */
+ else if(a==="mdup"){var cp=JSON.parse(JSON.stringify(K));cp.open=true;L.forEach(function(x){if(x.t==="mach")x.open=false;});L.splice(i+1,0,cp);}
  else if(a==="padd")K.rows.push({n:String(K.rows.length+1),q:"",qr:"",v:"",vr:"",p:"",pr:"",ok:""});
  else if(a==="pdel")K.rows.splice(j,1);
  else if(a==="okset")K.rows[j].ok=K.rows[j].ok===d.m?"":d.m;
@@ -152,7 +156,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
  else if(a==="tcdel"){if(K.cols.length>1){K.cols.splice(j,1);K.rows.forEach(function(r){r.splice(j,1);});}}
  else if(a.indexOf("item")===0){var IL=getItems(d.k);
   if(a==="itemadd")IL.push({t:"text",v:""});else if(a==="itemph")IL.push({t:"ph",v:"Espace réservé – Photo / schéma"});
-  else if(a==="itemdel")IL.splice(i,1);else sw(IL,i,a==="itemup"?i-1:i+1);}
+  else if(a==="itemdel")IL.splice(i,1);else if(a==="itemsz")IL[i].sz=+d.m;else sw(IL,i,a==="itemup"?i-1:i+1);}
  else if(!itvAct(a,d,S,L,K,i,j))return;
  renderEditor();schedulePreview(30);});
 window.addEventListener("resize",fit);

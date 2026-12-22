@@ -6,8 +6,11 @@ function ttl(k){return String(state.secs[k].titre||"").trim().toUpperCase();}
 function secList(){var n=0,L=[];state.order.forEach(function(k){if(state.on[k]&&state.secs[k]){n++;L.push({k:k,n:n});}});return L;}
 function HT(b){if(b.t==="chk")return String(b.name||"").trim()||"Équipement [________]";return b.t==="mach"?"Machine / équipement : "+(String(b.name||"").trim()||"[________]"):F(b.v);}
 function vv(x){return String(x==null?"":x).trim()||"[_____]";}
-function machTbl(b){return {t:"table",cols:["Point N°","Débit Q mesuré (m³/h)","Débit Q réf. (m³/h)","Vitesse V mesurée (m/s)","Vitesse V réf. (m/s)","Pression ΔP mesurée (Pa)","Pression ΔP réf. (Pa)","Écart vs Réf / Suit les exigences"],
- rows:b.rows.map(function(r){return [vv(r.n),vv(r.q),vv(r.qr),vv(r.v),vv(r.vr),vv(r.p),vv(r.pr),(r.ok==="OK"?"☒":"☐")+" OUI   "+(r.ok==="NON"?"☒":"☐")+" NON"];}),w1:6,wl:17};}
+/* b.nodp : colonnes ΔP retirées (bouton « Retirer les colonnes ΔP » de la machine) */
+function machTbl(b){var dp=!b.nodp;return {t:"table",cols:["Point N°","Débit Q mesuré (m³/h)","Débit Q réf. (m³/h)","Vitesse V mesurée (m/s)","Vitesse V réf. (m/s)"].concat(dp?["Pression ΔP mesurée (Pa)","Pression ΔP réf. (Pa)"]:[],["Écart vs Réf / Suit les exigences"]),
+ rows:b.rows.map(function(r){return [vv(r.n),vv(r.q),vv(r.qr),vv(r.v),vv(r.vr)].concat(dp?[vv(r.p),vv(r.pr)]:[],[(r.ok==="OK"?"☒":"☐")+" OUI   "+(r.ok==="NON"?"☒":"☐")+" NON"]);}),w1:dp?6:8,wl:dp?17:20};}
+/* Taille d'une photo dans le rapport : it.sz = 100 (pleine largeur, par défaut), 75, 50 ou 33 % */
+function photoK(it){var s=+it.sz||100;return Math.min(100,Math.max(20,s))/100;}
 function tocEntries(){var E=[];secList().forEach(function(s){E.push({id:s.k,n:s.n+".",t:ttl(s.k),l:1});var j=0;
  state.secs[s.k].blocks.forEach(function(b){if(isH(b)){j++;E.push({id:s.k+"_"+j,n:s.n+"."+j,t:HT(b),l:2});}});});return E;}
 function getItems(key){var p=key.split("|");return state.secs[p[0]].blocks[+p[1]].items;}
@@ -16,7 +19,7 @@ function ipath(key){var p=key.split("|");return "secs."+p[0]+".blocks."+p[1]+".i
 function txtU(U,t,st){String(t||"").split(/\r?\n/).forEach(function(l){var m=/^\s*[-–•]\s+(.*)$/.exec(l),h=l.trim()===""?"&nbsp;":mk(m?m[1]:l);
  if(st==="i")h="<i>"+h+"</i>";if(st==="b")h="<b>"+h+"</b>";U.push(blk(m?"<ul><li>"+h+"</li></ul>":"<p>"+h+"</p>"));});}
 function itemsU(U,items){(items||[]).forEach(function(it){
- if(it.t==="img"&&it.img){var ib=it.full?imgBlk(it.img,590,760):imgBlk(it.img,600,520);if(it.full)ib.brk=true;U.push(ib);}
+ if(it.t==="img"&&it.img){var k=photoK(it),ib=it.full?imgBlk(it.img,590*k,760*k):imgBlk(it.img,600*k,520*k);if(it.full)ib.brk=true;U.push(ib);}
  else if(it.t==="text")txtU(U,it.v);});}
 function kvH(r){var o=(r.o||[]).map(function(x){return (x.c?"☒ ":"☐ ")+mk(x.l);}),h=r.l?"<b>"+esc(r.l)+" :</b>"+(r.nl?"<br>":" "):"";
  return h+mk(r.v)+(r.v&&o.length?"&nbsp;&nbsp;":"")+o.join(r.v?"&nbsp;&nbsp;":"<br>");}

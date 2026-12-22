@@ -197,6 +197,7 @@ label.fbtn input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;o
 .mh .ar{font-size:18px;color:#1f4e79}.mh b{flex:1;color:#1f4e79}
 .mh .bd{background:#eef2f6;border-radius:10px;padding:3px 10px;font-size:13px;font-weight:700;color:#6b7785}.mh .bd.full{background:#d4efdf;color:#1e8449}
 .pg3{display:grid;grid-template-columns:58px 1fr 1fr 1fr;gap:6px;align-items:center;margin-top:8px}
+.pg3.nodp{grid-template-columns:58px 1fr 1fr}
 .pg3 .c{font-size:11px;font-weight:700;color:#1f4e79;text-align:center;line-height:1.1}.pg3 .c small{display:block;font-weight:400;color:#6b7785}
 .pg3 .l{font-size:12px;font-weight:700;color:#6b7785}
 .pg3 input[type=text]{width:100%;min-width:0;box-sizing:border-box;text-align:center;padding-left:2px;padding-right:2px}
