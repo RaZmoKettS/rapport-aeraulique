@@ -31,6 +31,13 @@
 
 var APP = "aai-transfert", VERSION = 1;
 var CLE_DOSSIER = "aai-transfert-dossier";   // dossier retenu (PC), rangé dans IndexedDB
+/* Appareil tactile (tablette, téléphone) : on partage (feuille de partage) au lieu
+   de télécharger. On ne se fie pas seulement au navigateur annoncé (NEEDTAP) :
+   Chrome sur tablette Samsung se présente comme un ordinateur (« version
+   ordinateur »), et l'appli téléchargeait alors un .aai qu'Android proposait
+   d'ouvrir avec Wallet, Health… au lieu de l'envoyer par Outlook. */
+var TACTILE = typeof NEEDTAP !== "undefined" && NEEDTAP;
+try { TACTILE = TACTILE || (!!navigator.share && matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) || (!!navigator.share && /Android/i.test(navigator.userAgent)); } catch (e) {}
 var EST_TRANSFERT = /\.aai(\.txt)?$/i;      // noms acceptés : .aai (PC) et .aai.txt (tablette)
 var NOMS = { mesure: "Mise en service", interv: "Intervention" };
 
@@ -77,7 +84,7 @@ function lireBdd() {
 function nomFichier(m) {
   var d = new Date();
   return "transfert-AAI-" + (m === "interv" ? "intervention" : "mise-en-service") + "-" + d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate())
-    + "-" + deux(d.getHours()) + "h" + deux(d.getMinutes()) + (NEEDTAP ? ".aai.txt" : ".aai");
+    + "-" + deux(d.getHours()) + "h" + deux(d.getMinutes()) + (TACTILE ? ".aai.txt" : ".aai");
 }
 
 function etiquette(m) {
@@ -154,27 +161,45 @@ function envoyer(m) {
   /* Tablette / téléphone : fichier texte (.aai.txt, text/plain). Android ne propose
      Outlook, Gmail… dans le partage que pour des types connus : avec un type
      inconnu, il n'affichait que Google Wallet, Samsung Health… */
-  pret = { blob: new Blob([texte], { type: NEEDTAP ? "text/plain" : "application/octet-stream" }), nom: nomFichier(m) };
+  pret = { blob: new Blob([texte], { type: TACTILE ? "text/plain" : "application/octet-stream" }), nom: nomFichier(m), m: m };
   if (dossier) { ecrireDansDossier(); return; }   // PC : directement dans le dossier retenu
   partager(pret, m);
-  fermer();
 }
 
-/* Tablette / téléphone : feuille de partage (Mail, Fichiers, OneDrive, Teams…).
-   Le titre devient l'objet du mail. Sinon (ordinateur) : téléchargement. */
+/* Tablette / téléphone : feuille de partage (Mail, Outlook, Gmail, Fichiers…).
+   Le titre devient l'objet du mail. Si le navigateur refuse, on n'essaie PAS de
+   télécharger en silence (Android ouvrait alors « Ouvrir avec » Wallet, Health…) :
+   la fenêtre s'ouvre avec la raison exacte et un bouton « Télécharger ». */
+var LIMITE_MAIL = 20 * 1048576;   // pièces jointes : ~20 Mo chez la plupart des messageries
 function partager(f, m) {
-  if (navigator.canShare && navigator.share) {
-    try {
-      var fi = new File([f.blob], f.nom, { type: f.blob.type });
-      if (navigator.canShare({ files: [fi] })) {
-        navigator.share({ files: [fi], title: "Rapport AAI · " + etiquette(m), text: "Rapport à reprendre dans l'appli AAI (📤 > Ouvrir un fichier de transfert)." })
-          .catch(function (e) { if (!e || e.name !== "AbortError") saveBlob(f.blob, f.nom, false); });
-        return;
-      }
-    } catch (e) {}
+  var raison = "";
+  if (!navigator.share) raison = "ce navigateur ne sait pas partager de fichier (utilisez Chrome à jour).";
+  else {
+    var fi = null;
+    try { fi = new File([f.blob], f.nom, { type: f.blob.type }); } catch (e) {}
+    if (!fi) raison = "fichier impossible à préparer.";
+    else if (navigator.canShare && !navigator.canShare({ files: [fi] })) raison = "le navigateur refuse de partager ce type de fichier (" + (f.blob.type || "?") + ").";
+    else {
+      navigator.share({ files: [fi], title: "Rapport AAI · " + etiquette(m), text: "Rapport à reprendre dans l'appli AAI (📤 > Ouvrir un fichier de transfert)." })
+        .then(function () { fermer(); if (f.blob.size > LIMITE_MAIL) say("⚠ Fichier de " + poids(f.blob.size) + " : trop gros pour certains mails."); })
+        .catch(function (e) {
+          if (e && e.name === "AbortError") { fermer(); return; }   // l'utilisateur a fermé le partage
+          echec(f, (e && e.name === "NotAllowedError")
+            ? "le partage a été bloqué par le navigateur (délai dépassé ou fichier trop gros : " + poids(f.blob.size) + "). Réessayez avec le bouton ci-dessous."
+            : "le partage a échoué (" + ((e && (e.name + " " + (e.message || ""))) || "erreur inconnue") + ").");
+        });
+      return;
+    }
   }
-  saveBlob(f.blob, f.nom, false);
+  echec(f, raison);
 }
+function poids(n) { return n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(n / 1024)) + " ko"; }
+function echec(f, raison) {
+  pret = f;
+  probleme = "Partage impossible : " + raison;
+  ouvrir(true);
+}
+var probleme = "";   // message affiché dans la fenêtre après un échec du partage
 
 
 /* --------------------------------------------------------------------------
@@ -234,6 +259,8 @@ function creer() {
     var a = b.getAttribute("data-trf");
     if (a === "fermer") fermer();
     else if (a === "envoyer") envoyer(b.getAttribute("data-m"));
+    else if (a === "repartager" && pret) partager(pret, b.getAttribute("data-m") || "mesure");
+    else if (a === "telecharger" && pret) { saveBlob(pret.blob, pret.nom, false); fermer(); }
     else if (a === "fichier") choisirFichier();
     else if (a === "dossier-choisir") choisirDossier();
     else if (a === "dossier-oublier") { kvDel(CLE_DOSSIER, function () {}); dossier = null; dessiner(); }
@@ -247,15 +274,22 @@ function dessiner() {
   var ms = ["mesure", "interv"].filter(function (m) { return brouillon(m); });
   var cur = typeof state !== "undefined" && document.body.getAttribute("data-page") === "app" ? slotOf(state.mode) : null;
   if (cur) ms.sort(function (a, b) { return (b === cur) - (a === cur); });   // le rapport ouvert en premier
-  var h = '<div class="trf-tete"><b>📤 Transférer un rapport</b><button class="sec" type="button" data-trf="fermer">Fermer</button></div>'
+  var ver = (document.getElementById("version-appli") || {}).textContent || "";
+  var h = '<div class="trf-tete"><b>📤 Transférer un rapport</b><span class="trf-ver">' + html(ver) + '</span><button class="sec" type="button" data-trf="fermer">Fermer</button></div>'
+    + (probleme && pret
+      ? '<div class="trf-pb"><p>⚠ ' + html(probleme) + '</p><p class="hint">Fichier : ' + html(pret.nom) + " · " + poids(pret.blob.size)
+        + (pret.blob.size > LIMITE_MAIL ? " (trop gros pour la plupart des mails : préférez le dossier réseau)" : "") + '</p>'
+        + '<div class="trf-btns"><button class="exp" type="button" data-trf="repartager" data-m="' + (pret.m || "") + '">📤 Réessayer le partage</button>'
+        + '<button class="sec" type="button" data-trf="telecharger">⬇ Télécharger le fichier</button></div></div>'
+      : "")
     + '<section><h4>Envoyer</h4>'
     + (ms.length
       ? '<div class="trf-btns">' + ms.map(function (m) {
-          return '<button class="exp" type="button" data-trf="envoyer" data-m="' + m + '">📤 ' + (NEEDTAP ? "Partager : " : "Envoyer : ") + html(etiquette(m)) + "</button>";
+          return '<button class="exp" type="button" data-trf="envoyer" data-m="' + m + '">📤 ' + (TACTILE ? "Partager : " : "Envoyer : ") + html(etiquette(m)) + "</button>";
         }).join("") + "</div>"
         + '<p class="hint">' + (dossier
           ? "Le fichier est enregistré directement dans « " + html(dossier.name) + " »."
-          : (NEEDTAP ? "Choisissez Mail pour l'envoyer par mail, ou « Enregistrer dans Fichiers » pour le dossier réseau. " : "")
+          : (TACTILE ? "Choisissez Mail pour l'envoyer par mail, ou « Enregistrer dans Fichiers » pour le dossier réseau. " : "")
             + "Le rapport et la Base de données partent ensemble dans un fichier .aai.") + "</p>"
       : '<p class="hint">Aucun brouillon sur cet appareil.</p>')
     + "</section>"
@@ -273,7 +307,8 @@ function dessiner() {
   fenetre.querySelector(".trf-box").innerHTML = h;
 }
 
-function ouvrir() {
+function ouvrir(garderProbleme) {
+  if (!garderProbleme) probleme = "";
   if (!fenetre) creer();
   if (typeof flushSave === "function") flushSave();
   dessiner();
@@ -282,7 +317,7 @@ function ouvrir() {
 }
 function fermer() {
   if (fenetre) fenetre.classList.remove("on");
-  pret = null;
+  pret = null; probleme = "";
 }
 
 /* Sélecteur de fichier (sans filtre : l'iPad grise les extensions qu'il ne connaît pas) */
@@ -308,7 +343,7 @@ document.addEventListener("click", function (e) {
   if (!b) return;
   e.preventDefault();
   /* Tablette, dans un rapport : le bouton « Partager » du haut partage directement ce rapport */
-  if (b.id === "btrf" && NEEDTAP && document.body.getAttribute("data-page") === "app" && typeof state !== "undefined") { envoyer(slotOf(state.mode)); return; }
+  if (b.id === "btrf" && TACTILE && document.body.getAttribute("data-page") === "app" && typeof state !== "undefined") { envoyer(slotOf(state.mode)); return; }
   ouvrir();
 });
 
