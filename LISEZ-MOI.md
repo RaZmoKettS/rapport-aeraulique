@@ -32,6 +32,7 @@ Ouvrir `index.html` (ou le publier tel quel avec tout le dossier). Pour publier 
 | `img/peugeot-expert.png`, `img/roue-av.png`, `img/roue-ar.png` | Photo du Peugeot Expert (fond transparent) et ses deux roues, découpées pour tourner utilisée dans l'animation d'export (`index.html`, bloc `<svg class="vsvg">`). |
 | `js/app/sauvegarde-demarrage.js` | Sauvegarde automatique, démarrage, écran d'accueil. |
 | `js/app/historique.js` + `css/historique.css` | **Historique des rapports** (liste sur l'accueil) : archivage automatique, réouverture, recherche, suppression. |
+| `js/app/transfert.js` + `css/transfert.css` | **Transfert tablette ↔ PC** (bouton 📤) : brouillon + Base de données dans un fichier `.aai` (JSON, non chiffré), envoi en un appui (feuille de partage iPad). Ouverture par bouton ou glisser-déposer, ancien brouillon rangé dans l'historique. Sur PC (Edge / Chrome) : dossier retenu (réseau, OneDrive), écriture directe et « Reprendre le dernier rapport ». |
 | `js/app/animation-export.js` + `css/animation-export.css` | Animation de l'export Word (feuilles, étapes, confettis). Apparence seulement. |
 | `js/vendor/jszip.min.js` | Bibliothèque externe (création du .docx). |
 

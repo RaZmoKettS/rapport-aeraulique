@@ -25,6 +25,15 @@ Attention : le dépôt étant public, le logo et le modèle Word AAI contenus da
 - **Exporter en Word** : sur iPad / iPhone, toucher « Enregistrer / partager le .docx », puis « Enregistrer dans Fichiers » ou ouvrir dans Word.
 - Pour la photo et la signature, « Prendre une photo » ouvre l'appareil photo.
 
+## 3 bis. Passer de la tablette au PC (et inversement)
+
+1. Sur la tablette : **📤** (en haut) ou « Transférer un rapport » (accueil), puis toucher le rapport à envoyer.
+2. Choisir « Enregistrer dans Fichiers » puis le dossier réseau ou le OneDrive de l'entreprise (ou mail pro, clé USB…).
+3. Sur le PC : **📤** > « Ouvrir un fichier de transfert » (ou glisser le fichier `.aai` sur la page). Le rapport revient avec ses photos et la Base de données. Le brouillon déjà présent est rangé dans l'historique avant d'être remplacé.
+4. Sur PC (Edge / Chrome) : « Retenir un dossier » une fois. Ensuite « Reprendre le dernier rapport » ouvre directement le plus récent, en un clic.
+
+⚠ Le fichier `.aai` n'est pas chiffré : comme le Word, il contient le rapport en clair. Le ranger dans un dossier à accès limité.
+
 ## 4. Publier une mise à jour
 
 1. Remplacer `index.html` dans le dépôt (**Add file > Upload files**, même nom).
