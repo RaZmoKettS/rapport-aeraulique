@@ -10,9 +10,10 @@ function itemsCtl(key){var h="",bt=function(a,i,l,c){return '<button class="'+(c
     +'<span class="mkt" title="Glissez pour placer le texte où vous voulez" data-ak="'+key+'" data-ai="'+k+'" data-an="'+m+'" style="left:'+posTxt(n)[0]*100+"%;top:"+posTxt(n)[1]*100+'%">✥</span>';}).join("")+"</div>"
    +'<div class="row" style="justify-content:flex-start">'+bt("annon",k,on?"✔ Terminer":"🏷 Ajouter une légende",on?"exp":"sec")+"</div>"
    /* Taille de la photo dans le rapport (aperçu et Word) */
-   +'<div class="row photo-taille" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="hint">Taille dans le rapport (ou glissez le rond bleu au coin de la photo, à droite) :</span>'+[[100,"Grande"],[75,"Moyenne"],[50,"Petite"],[33,"Très petite"]].map(function(z){return '<button class="seg'+((+x.sz||100)===z[0]?" on":"")+'" style="padding:6px 10px" data-act="itemsz" data-k="'+key+'" data-i="'+k+'" data-m="'+z[0]+'">'+z[1]+"</button>";}).join("")+"</div>"
+   +'<div class="row photo-taille" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="hint">Taille dans le rapport (ou glissez le rond bleu au coin de la photo, à droite). Deux photos petites ou moyennes qui se suivent se placent côte à côte :</span>'+[[100,"Grande"],[75,"Moyenne"],[50,"Petite"],[33,"Très petite"]].map(function(z){return '<button class="seg'+((+x.sz||100)===z[0]?" on":"")+'" style="padding:6px 10px" data-act="itemsz" data-k="'+key+'" data-i="'+k+'" data-m="'+z[0]+'">'+z[1]+"</button>";}).join("")+"</div>"
    /* Place et orientation de la photo */
    +'<div class="row photo-taille" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="hint">Place :</span>'+[["left","◧ Gauche"],["center","▣ Centre"],["right","◨ Droite"]].map(function(z){return '<button class="seg'+(photoAl(x)===z[0]?" on":"")+'" style="padding:6px 10px" data-act="itemal" data-k="'+key+'" data-i="'+k+'" data-m="'+z[0]+'">'+z[1]+"</button>";}).join("")
+   +'<button class="seg'+(x.seule?" on":"")+'" style="padding:6px 10px" title="Par défaut, les photos assez petites se mettent côte à côte" data-act="itemseule" data-k="'+key+'" data-i="'+k+'">⇤ Seule sur sa ligne</button>'
    +'<span class="hint" style="margin-left:8px">Pivoter :</span><button class="sec" style="padding:6px 10px" data-act="itemrot" data-k="'+key+'" data-i="'+k+'" data-m="-1">⟲</button><button class="sec" style="padding:6px 10px" data-act="itemrot" data-k="'+key+'" data-i="'+k+'" data-m="1">⟳</button></div>'
    +(on?'<div class="hint" style="color:#b9590b">Touchez la photo là où la flèche doit pointer : le texte se place sur le côté. Glissez la poignée ✥ pour placer le texte où vous voulez, tout autour de la pointe (la flèche suit). Raccourcis : ◀ ▲ ▶ ▼ pour gauche, haut, droite, bas, ↻ pour tourner de 45°. Glissez le numéro orange pour déplacer la flèche.</div>':"")
    +nt.map(function(n,m){return '<div class="chk"><b>'+(m+1)+'</b><input type="text" data-ik="'+key+'" data-ii="'+k+'" data-in="'+m+'" value="'+esc(n.t)+'" placeholder="Texte de la légende">'+[[180,"◀","Texte à gauche"],[270,"▲","Texte en haut"],[0,"▶","Texte à droite"],[90,"▼","Texte en bas"],[-1,"↻","Tourner de 45°"]].map(function(z){return '<button class="'+(n.bx==null&&z[0]===angLeg(n)?"exp":"sec")+'" style="padding:4px 9px" title="'+z[2]+'" data-act="nang" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'" data-a="'+z[0]+'">'+z[1]+"</button>";}).join("")+'<button class="del" data-act="ndel" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'">✕</button></div>';}).join("")+"</div>";});
@@ -134,14 +135,16 @@ document.addEventListener("click",function(e){var r=e.target.closest&&e.target.c
 var MV=null;
 document.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest("#pages .mv");if(!h)return;
  var w=h.parentNode,im=w.querySelector("img"),r=im.getBoundingClientRect(),box=w.parentNode.getBoundingClientRect();
- MV={w:w,p:photoDe(w),x0:e.clientX,y0:e.clientY,dx:0,dy:0,cx:r.left+r.width/2-box.left,bw:box.width,h:r.height};
+ MV={w:w,p:photoDe(w),x0:e.clientX,y0:e.clientY,dx:0,dy:0,cx:r.left+r.width/2-box.left,bw:box.width,h:r.height,lw:r.width,voisins:w.parentNode.querySelectorAll(".rzw").length};
  w.classList.add("on");try{h.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();e.stopPropagation();},true);
 document.addEventListener("pointermove",function(e){if(!MV)return;MV.dx=e.clientX-MV.x0;MV.dy=e.clientY-MV.y0;
  MV.w.style.transform="translate("+MV.dx+"px,"+MV.dy+"px)";
- var f=(MV.cx+MV.dx)/MV.bw;MV.w.setAttribute("data-pc",Math.abs(MV.dy)>Math.max(60,MV.h/2)?(MV.dy<0?"↑ Avant":"↓ Après"):(f<0.38?"◧ Gauche":(f>0.62?"◨ Droite":"▣ Centre")));});
+ var f=(MV.cx+MV.dx)/MV.bw;MV.w.setAttribute("data-pc",Math.abs(MV.dy)>Math.max(60,MV.h/2)?(MV.dy<0?"↑ Avant":"↓ Après"):(MV.voisins>1&&Math.abs(MV.dx)>MV.lw/2?(MV.dx<0?"⇠ Échanger":"Échanger ⇢"):(f<0.38?"◧ Gauche":(f>0.62?"◨ Droite":"▣ Centre"))));});
 document.addEventListener("pointerup",function(){if(!MV)return;var m=MV;MV=null;m.w.classList.remove("on");m.w.style.transform="";
  var it=m.p.it,L=getItems(m.p.key),n=m.p.n;if(!it)return;
  if(Math.abs(m.dy)>Math.max(60,m.h/2)){var j=n+(m.dy<0?-1:1);if(j<0||j>=L.length)return;L[n]=L[j];L[j]=it;}
- else if(Math.abs(m.dx)>20){var f=(m.cx+m.dx)/m.bw;it.al=f<0.38?"left":(f>0.62?"right":"center");}
+ else if(m.voisins>1&&Math.abs(m.dx)>m.lw/2){var j2=n+(m.dx<0?-1:1);if(j2<0||j2>=L.length)return;L[n]=L[j2];L[j2]=it;}   /* ligne de photos : passe à gauche / à droite de sa voisine */
+ else if(Math.abs(m.dx)>20){var f=(m.cx+m.dx)/m.bw,al=f<0.38?"left":(f>0.62?"right":"center");
+  Array.prototype.forEach.call(m.w.parentNode.querySelectorAll(".rzw"),function(x){var q=photoDe(x);if(q.it)q.it.al=al;});}
  else return;
  renderEditor();renderPreview();});

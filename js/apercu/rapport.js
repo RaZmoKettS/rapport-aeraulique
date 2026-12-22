@@ -20,8 +20,20 @@ function ipath(key){var p=key.split("|");return "secs."+p[0]+".blocks."+p[1]+".i
 /* ---- Aperçu : blocs -> unités HTML ---- */
 function txtU(U,t,st){String(t||"").split(/\r?\n/).forEach(function(l){var m=/^\s*[-–•]\s+(.*)$/.exec(l),h=l.trim()===""?"&nbsp;":mk(m?m[1]:l);
  if(st==="i")h="<i>"+h+"</i>";if(st==="b")h="<b>"+h+"</b>";U.push(blk(m?"<ul><li>"+h+"</li></ul>":"<p>"+h+"</p>"));});}
-function itemsU(U,items,key){(items||[]).forEach(function(it,n){
- if(it.t==="img"&&it.img){var k=photoK(it),ph=key?key+"|"+n:"",ib=it.full?imgBlk(it.img,590*k,760*k,ph,photoAl(it)):imgBlk(it.img,600*k,520*k,ph,photoAl(it));if(it.full)ib.brk=true;U.push(ib);}
+/* Range les éléments d'une zone photos en lignes : des photos qui se suivent et tiennent ensemble
+   dans la largeur de la page (600 px) se mettent côte à côte, sauf si l'une est « seule sur sa ligne » (it.seule).
+   Renvoie [{row:[{it,n,w,h}]}] pour les photos, {it,n} pour le reste. Utilisé par l'aperçu ET le Word. */
+function photoLignes(items){var out=[],cur=null,larg=0;
+ (items||[]).forEach(function(it,n){
+  if(it.t==="img"&&it.img&&!it.full){var k=photoK(it),z=imgSize(it.img,600*k,520*k),p={it:it,n:n,w:z.w,h:z.h};
+   if(cur&&!it.seule&&larg+PHOTO_ECART+z.w<=600){cur.row.push(p);larg+=PHOTO_ECART+z.w;}
+   else{cur={row:[p]};larg=z.w;out.push(cur);}return;}
+  cur=null;out.push({it:it,n:n});});
+ return out;}
+function itemsU(U,items,key){photoLignes(items).forEach(function(g){
+ if(g.row){U.push(imgRowBlk(g.row.map(function(p){return {c:p.it.img,w:p.w,h:p.h,ph:key?key+"|"+p.n:""};}),photoAl(g.row[0].it)));return;}
+ var it=g.it,n=g.n;
+ if(it.t==="img"&&it.img){var k=photoK(it),ph=key?key+"|"+n:"",ib=imgBlk(it.img,590*k,760*k,ph,photoAl(it));ib.brk=true;U.push(ib);}
  else if(it.t==="text")txtU(U,it.v);});}
 function kvH(r){var o=(r.o||[]).map(function(x){return (x.c?"☒ ":"☐ ")+mk(x.l);}),h=r.l?"<b>"+esc(r.l)+" :</b>"+(r.nl?"<br>":" "):"";
  return h+mk(r.v)+(r.v&&o.length?"&nbsp;&nbsp;":"")+o.join(r.v?"&nbsp;&nbsp;":"<br>");}
