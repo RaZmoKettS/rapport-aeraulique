@@ -28,7 +28,7 @@ Attention : le dépôt étant public, le logo et le modèle Word AAI contenus da
 ## 3 bis. Passer de la tablette au PC (et inversement)
 
 1. Sur la tablette, dans le rapport : **📤 Partager** (en haut). La feuille de partage s'ouvre directement.
-2. Choisir **Mail** (le fichier est joint, l'objet est rempli : il reste l'adresse), ou « Enregistrer dans Fichiers » puis le dossier réseau ou le OneDrive de l'entreprise.
+2. Choisir **Mail** (sur tablette Samsung : Outlook ou Gmail ; le fichier .aai.txt est joint, l'objet est rempli : il reste l'adresse), ou « Enregistrer dans Fichiers » puis le dossier réseau ou le OneDrive de l'entreprise.
 3. Sur le PC : **📤** > « Ouvrir un fichier de transfert » (ou glisser le fichier `.aai` sur la page). Le rapport revient avec ses photos et la Base de données. Le brouillon déjà présent est rangé dans l'historique avant d'être remplacé.
 4. Sur PC (Edge / Chrome) : « Retenir un dossier » une fois. Ensuite « Reprendre le dernier rapport » ouvre directement le plus récent, en un clic.
 

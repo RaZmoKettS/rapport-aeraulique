@@ -31,6 +31,7 @@
 
 var APP = "aai-transfert", VERSION = 1;
 var CLE_DOSSIER = "aai-transfert-dossier";   // dossier retenu (PC), rangé dans IndexedDB
+var EST_TRANSFERT = /\.aai(\.txt)?$/i;      // noms acceptés : .aai (PC) et .aai.txt (tablette)
 var NOMS = { mesure: "Mise en service", interv: "Intervention" };
 
 var fenetre = null;   // la fenêtre (créée à la première ouverture)
@@ -76,7 +77,7 @@ function lireBdd() {
 function nomFichier(m) {
   var d = new Date();
   return "transfert-AAI-" + (m === "interv" ? "intervention" : "mise-en-service") + "-" + d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate())
-    + "-" + deux(d.getHours()) + "h" + deux(d.getMinutes()) + ".aai";
+    + "-" + deux(d.getHours()) + "h" + deux(d.getMinutes()) + (NEEDTAP ? ".aai.txt" : ".aai");
 }
 
 function etiquette(m) {
@@ -118,7 +119,7 @@ async function dernierDuDossier() {
   var mieux = null;
   try {
     for await (var h of dossier.values()) {
-      if (h.kind !== "file" || !/\.aai$/i.test(h.name)) continue;
+      if (h.kind !== "file" || !EST_TRANSFERT.test(h.name)) continue;
       var f = await h.getFile();
       if (!mieux || f.lastModified > mieux.lastModified) mieux = f;
     }
@@ -150,7 +151,10 @@ function envoyer(m) {
   var o = brouillon(m);
   if (!o) { say("Aucun brouillon " + NOMS[m] + " sur cet appareil."); return; }
   var texte = JSON.stringify({ app: APP, v: VERSION, saveV: SAVE_V, t: Date.now(), m: m, state: o.state, bdd: lireBdd() });
-  pret = { blob: new Blob([texte], { type: "application/octet-stream" }), nom: nomFichier(m) };
+  /* Tablette / téléphone : fichier texte (.aai.txt, text/plain). Android ne propose
+     Outlook, Gmail… dans le partage que pour des types connus : avec un type
+     inconnu, il n'affichait que Google Wallet, Samsung Health… */
+  pret = { blob: new Blob([texte], { type: NEEDTAP ? "text/plain" : "application/octet-stream" }), nom: nomFichier(m) };
   if (dossier) { ecrireDansDossier(); return; }   // PC : directement dans le dossier retenu
   partager(pret, m);
   fermer();
@@ -294,7 +298,7 @@ function choisirFichier() { entree.value = ""; entree.click(); }
 /* Appelé aussi par le glisser-déposer (js/export/word-import.js) */
 window.ouvrirTransfert = function (f) {
   if (!f) return;
-  if (!/\.aai$/i.test(f.name)) { say("Choisissez un fichier de transfert (.aai)."); return; }
+  if (!EST_TRANSFERT.test(f.name)) { say("Choisissez un fichier de transfert (.aai)."); return; }
   fermer();
   recevoir(f);
 };

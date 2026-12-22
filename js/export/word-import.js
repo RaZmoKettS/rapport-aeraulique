@@ -32,7 +32,7 @@ window.lireRapportWord=readReport;
 
 async function importFile(file){
   if(!file)return;
-  if(/\.aai$/i.test(file.name)&&window.ouvrirTransfert){ouvrirTransfert(file);return;}   /* fichier de transfert chiffré : js/app/transfert.js */
+  if(/\.aai(\.txt)?$/i.test(file.name)&&window.ouvrirTransfert){ouvrirTransfert(file);return;}   /* fichier de transfert : js/app/transfert.js */
   if(!/\.docx$/i.test(file.name)){say("Choisissez un fichier Word (.docx) exporté par l'appli.");return;}
   if(!window.JSZip){say("Bibliothèque JSZip absente : import impossible.");return;}
   var res;
