@@ -10,6 +10,8 @@ function vv(x){return String(x==null?"":x).trim()||"[_____]";}
 function machTbl(b){var dp=!b.nodp;return {t:"table",cols:["Point N°","Débit Q mesuré (m³/h)","Débit Q réf. (m³/h)","Vitesse V mesurée (m/s)","Vitesse V réf. (m/s)"].concat(dp?["Pression ΔP mesurée (Pa)","Pression ΔP réf. (Pa)"]:[],["Écart vs Réf / Suit les exigences"]),
  rows:b.rows.map(function(r){return [vv(r.n),vv(r.q),vv(r.qr),vv(r.v),vv(r.vr)].concat(dp?[vv(r.p),vv(r.pr)]:[],[(r.ok==="OK"?"☒":"☐")+" OUI   "+(r.ok==="NON"?"☒":"☐")+" NON"]);}),w1:dp?6:8,wl:dp?17:20};}
 /* Taille d'une photo dans le rapport : it.sz = 100 (pleine largeur, par défaut), 75, 50 ou 33 % */
+/* Alignement d'une photo : it.al = "left", "right", sinon centrée */
+function photoAl(it){return it.al==="left"||it.al==="right"?it.al:"center";}
 function photoK(it){var s=+it.sz||100;   /* toute valeur de 20 à 100 : boutons du formulaire ou poignée de l'aperçu */return Math.min(100,Math.max(20,s))/100;}
 function tocEntries(){var E=[];secList().forEach(function(s){E.push({id:s.k,n:s.n+".",t:ttl(s.k),l:1});var j=0;
  state.secs[s.k].blocks.forEach(function(b){if(isH(b)){j++;E.push({id:s.k+"_"+j,n:s.n+"."+j,t:HT(b),l:2});}});});return E;}
@@ -19,7 +21,7 @@ function ipath(key){var p=key.split("|");return "secs."+p[0]+".blocks."+p[1]+".i
 function txtU(U,t,st){String(t||"").split(/\r?\n/).forEach(function(l){var m=/^\s*[-–•]\s+(.*)$/.exec(l),h=l.trim()===""?"&nbsp;":mk(m?m[1]:l);
  if(st==="i")h="<i>"+h+"</i>";if(st==="b")h="<b>"+h+"</b>";U.push(blk(m?"<ul><li>"+h+"</li></ul>":"<p>"+h+"</p>"));});}
 function itemsU(U,items,key){(items||[]).forEach(function(it,n){
- if(it.t==="img"&&it.img){var k=photoK(it),ph=key?key+"|"+n:"",ib=it.full?imgBlk(it.img,590*k,760*k,ph):imgBlk(it.img,600*k,520*k,ph);if(it.full)ib.brk=true;U.push(ib);}
+ if(it.t==="img"&&it.img){var k=photoK(it),ph=key?key+"|"+n:"",ib=it.full?imgBlk(it.img,590*k,760*k,ph,photoAl(it)):imgBlk(it.img,600*k,520*k,ph,photoAl(it));if(it.full)ib.brk=true;U.push(ib);}
  else if(it.t==="text")txtU(U,it.v);});}
 function kvH(r){var o=(r.o||[]).map(function(x){return (x.c?"☒ ":"☐ ")+mk(x.l);}),h=r.l?"<b>"+esc(r.l)+" :</b>"+(r.nl?"<br>":" "):"";
  return h+mk(r.v)+(r.v&&o.length?"&nbsp;&nbsp;":"")+o.join(r.v?"&nbsp;&nbsp;":"<br>");}

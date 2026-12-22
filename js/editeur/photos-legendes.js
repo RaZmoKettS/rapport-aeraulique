@@ -11,6 +11,9 @@ function itemsCtl(key){var h="",bt=function(a,i,l,c){return '<button class="'+(c
    +'<div class="row" style="justify-content:flex-start">'+bt("annon",k,on?"✔ Terminer":"🏷 Ajouter une légende",on?"exp":"sec")+"</div>"
    /* Taille de la photo dans le rapport (aperçu et Word) */
    +'<div class="row photo-taille" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="hint">Taille dans le rapport (ou glissez le rond bleu au coin de la photo, à droite) :</span>'+[[100,"Grande"],[75,"Moyenne"],[50,"Petite"],[33,"Très petite"]].map(function(z){return '<button class="seg'+((+x.sz||100)===z[0]?" on":"")+'" style="padding:6px 10px" data-act="itemsz" data-k="'+key+'" data-i="'+k+'" data-m="'+z[0]+'">'+z[1]+"</button>";}).join("")+"</div>"
+   /* Place et orientation de la photo */
+   +'<div class="row photo-taille" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="hint">Place :</span>'+[["left","◧ Gauche"],["center","▣ Centre"],["right","◨ Droite"]].map(function(z){return '<button class="seg'+(photoAl(x)===z[0]?" on":"")+'" style="padding:6px 10px" data-act="itemal" data-k="'+key+'" data-i="'+k+'" data-m="'+z[0]+'">'+z[1]+"</button>";}).join("")
+   +'<span class="hint" style="margin-left:8px">Pivoter :</span><button class="sec" style="padding:6px 10px" data-act="itemrot" data-k="'+key+'" data-i="'+k+'" data-m="-1">⟲</button><button class="sec" style="padding:6px 10px" data-act="itemrot" data-k="'+key+'" data-i="'+k+'" data-m="1">⟳</button></div>'
    +(on?'<div class="hint" style="color:#b9590b">Touchez la photo là où la flèche doit pointer : le texte se place sur le côté. Glissez la poignée ✥ pour placer le texte où vous voulez, tout autour de la pointe (la flèche suit). Raccourcis : ◀ ▲ ▶ ▼ pour gauche, haut, droite, bas, ↻ pour tourner de 45°. Glissez le numéro orange pour déplacer la flèche.</div>':"")
    +nt.map(function(n,m){return '<div class="chk"><b>'+(m+1)+'</b><input type="text" data-ik="'+key+'" data-ii="'+k+'" data-in="'+m+'" value="'+esc(n.t)+'" placeholder="Texte de la légende">'+[[180,"◀","Texte à gauche"],[270,"▲","Texte en haut"],[0,"▶","Texte à droite"],[90,"▼","Texte en bas"],[-1,"↻","Tourner de 45°"]].map(function(z){return '<button class="'+(n.bx==null&&z[0]===angLeg(n)?"exp":"sec")+'" style="padding:4px 9px" title="'+z[2]+'" data-act="nang" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'" data-a="'+z[0]+'">'+z[1]+"</button>";}).join("")+'<button class="del" data-act="ndel" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'">✕</button></div>';}).join("")+"</div>";});
  return h+'<div class="row" style="justify-content:flex-start"><label class="fbtn">+ Photo / image <input type="file" accept="image/*" multiple data-img="items:'+key+'"></label><label class="fbtn cam">📷 Prendre une photo <input type="file" accept="image/*" capture="environment" data-img="items:'+key+'"></label><label class="fbtn">📄 Importer un PDF <input type="file" accept="application/pdf,.pdf" multiple data-pdf="'+key+'"></label></div>';}
@@ -103,3 +106,42 @@ document.addEventListener("pointermove",function(e){if(!RZ)return;
  RZ.im.parentNode.setAttribute("data-pc",Math.round(RZ.w/RZ.max*100)+" %");});
 document.addEventListener("pointerup",function(){if(!RZ)return;var z=RZ;RZ=null;z.im.parentNode.classList.remove("on");
  if(Math.abs(z.w-z.w0)<1)return;z.it.sz=Math.round(z.w/z.max*100);renderEditor();renderPreview();});
+
+/* ---- Pivoter une photo d'un quart de tour (sens = 1 : horaire, -1 : antihoraire) ----
+   On tourne vraiment l'image (aperçu ET Word identiques). Les légendes tournent avec elle :
+   la pointe et le texte restent au même endroit de la photo, le texte reste droit et lisible. */
+function pivoterPhoto(it,sens,cb){var img=it.img,src=img.o||img.data,im=new Image();
+ im.onload=function(){var c=document.createElement("canvas"),x;c.width=im.height;c.height=im.width;x=c.getContext("2d");
+  x.translate(c.width/2,c.height/2);x.rotate(sens*Math.PI/2);x.drawImage(im,-im.width/2,-im.height/2);
+  var url=c.toDataURL("image/jpeg",0.9),t=img.w;img.w=img.h;img.h=t;
+  var tourne=function(px,py){return sens>0?[1-py,px]:[py,1-px];};
+  (img.notes||[]).forEach(function(n){var p=tourne(n.x,n.y);n.x=p[0];n.y=p[1];
+   if(n.bx!=null){p=tourne(n.bx,n.by);n.bx=p[0];n.by=p[1];}
+   if(n.cx!=null){p=tourne(n.cx,n.cy);n.cx=p[0];n.cy=p[1];}
+   n.a=(angLeg(n)+(sens>0?90:270))%360;delete n.s;});
+  if(img.o){img.o=url;bake(img,cb);}else{img.data=url;cb();}};
+ im.src=src;}
+function photoPivotee(){renderEditor();renderPreview();}
+
+/* ---- Dans l'aperçu : ⟲ ⟳ pour pivoter, poignée ✥ pour déplacer ----
+   Déplacer : vers la gauche / la droite = photo alignée à gauche, au centre ou à droite ;
+   vers le haut / le bas = la photo passe avant / après l'élément voisin de la même partie.
+   (Le Word ne sait pas placer une photo « n'importe où » dans le texte sans risque de chevauchement :
+   ces positions sont celles qu'il reproduit exactement.) */
+function photoDe(w){var q=w.getAttribute("data-ph").split("|");return {key:q[0]+"|"+q[1],n:+q[2],it:getItems(q[0]+"|"+q[1])[+q[2]]};}
+document.addEventListener("click",function(e){var r=e.target.closest&&e.target.closest("#pages .rot");if(!r)return;
+ e.preventDefault();e.stopPropagation();var p=photoDe(r.parentNode);if(p.it&&p.it.img)pivoterPhoto(p.it,+r.getAttribute("data-rot"),photoPivotee);},true);
+var MV=null;
+document.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest("#pages .mv");if(!h)return;
+ var w=h.parentNode,im=w.querySelector("img"),r=im.getBoundingClientRect(),box=w.parentNode.getBoundingClientRect();
+ MV={w:w,p:photoDe(w),x0:e.clientX,y0:e.clientY,dx:0,dy:0,cx:r.left+r.width/2-box.left,bw:box.width,h:r.height};
+ w.classList.add("on");try{h.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();e.stopPropagation();},true);
+document.addEventListener("pointermove",function(e){if(!MV)return;MV.dx=e.clientX-MV.x0;MV.dy=e.clientY-MV.y0;
+ MV.w.style.transform="translate("+MV.dx+"px,"+MV.dy+"px)";
+ var f=(MV.cx+MV.dx)/MV.bw;MV.w.setAttribute("data-pc",Math.abs(MV.dy)>Math.max(60,MV.h/2)?(MV.dy<0?"↑ Avant":"↓ Après"):(f<0.38?"◧ Gauche":(f>0.62?"◨ Droite":"▣ Centre")));});
+document.addEventListener("pointerup",function(){if(!MV)return;var m=MV;MV=null;m.w.classList.remove("on");m.w.style.transform="";
+ var it=m.p.it,L=getItems(m.p.key),n=m.p.n;if(!it)return;
+ if(Math.abs(m.dy)>Math.max(60,m.h/2)){var j=n+(m.dy<0?-1:1);if(j<0||j>=L.length)return;L[n]=L[j];L[j]=it;}
+ else if(Math.abs(m.dx)>20){var f=(m.cx+m.dx)/m.bw;it.al=f<0.38?"left":(f>0.62?"right":"center");}
+ else return;
+ renderEditor();renderPreview();});
