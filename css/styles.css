@@ -176,7 +176,11 @@ label.fbtn input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;o
 #pages .rz{position:absolute;right:-9px;bottom:-9px;width:22px;height:22px;border-radius:50%;background:#1f78d1;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:nwse-resize;touch-action:none}
 #pages .rzw:hover img,#pages .rzw.on img{outline:2px dashed #1f78d1;outline-offset:2px}
 #pages .rzw.on::after{content:attr(data-pc);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(31,120,209,.9);color:#fff;font:700 16px/1 sans-serif;padding:6px 10px;border-radius:8px}
-@media print{#pages .rz{display:none}}
+#pages .mv,#pages .rot{position:absolute;top:-10px;width:28px;height:28px;border-radius:50%;background:#1f78d1;color:#fff;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);font:700 16px/22px sans-serif;text-align:center;touch-action:none;cursor:move;line-height:22px}
+#pages .mv{left:-10px}
+#pages .rot{right:24px;cursor:pointer}#pages .rot.r2{right:-10px}
+#pages .rzw.on{z-index:5}
+@media print{#pages .rz,#pages .mv,#pages .rot{display:none}}
 .mkh{position:absolute;transform:translate(-85%,-85%);width:30px;height:30px;border-radius:50%;background:#e67e22;color:#fff;font:700 15px/30px sans-serif;text-align:center;touch-action:none;cursor:grab;box-shadow:0 1px 5px rgba(0,0,0,.45)}
 @media (max-width:899px){
  #editor .card{overflow-x:visible}

@@ -156,7 +156,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
  else if(a==="tcdel"){if(K.cols.length>1){K.cols.splice(j,1);K.rows.forEach(function(r){r.splice(j,1);});}}
  else if(a.indexOf("item")===0){var IL=getItems(d.k);
   if(a==="itemadd")IL.push({t:"text",v:""});else if(a==="itemph")IL.push({t:"ph",v:"Espace réservé – Photo / schéma"});
-  else if(a==="itemdel")IL.splice(i,1);else if(a==="itemsz")IL[i].sz=+d.m;else sw(IL,i,a==="itemup"?i-1:i+1);}
+  else if(a==="itemdel")IL.splice(i,1);else if(a==="itemsz")IL[i].sz=+d.m;else if(a==="itemal")IL[i].al=d.m;else if(a==="itemrot"){pivoterPhoto(IL[i],+d.m,photoPivotee);return;}else sw(IL,i,a==="itemup"?i-1:i+1);}
  else if(!itvAct(a,d,S,L,K,i,j))return;
  renderEditor();schedulePreview(30);});
 window.addEventListener("resize",fit);

@@ -5,8 +5,12 @@ function imgSize(c,mw,mh){var k=Math.min(mw/c.w,mh/c.h);return {w:Math.round(c.w
 function blk(html,o){o=o||{};return {html:html,keep:!!o.keep,brk:!!o.brk,a:o.a};}
 function row(tid,html){return {tid:tid,html:html};}
 /* ph = "partie|bloc|n° photo" : la photo reçoit une poignée pour changer sa taille dans l'aperçu (photos-legendes.js) */
-function imgBlk(c,mw,mh,ph){var z=imgSize(c,mw,mh),im='<img src="'+c.data+'" style="width:'+z.w+'px;height:'+z.h+'px">';
- return blk('<div style="text-align:center;margin:10pt 0">'+(ph?'<span class="rzw" data-ph="'+ph+'">'+im+'<span class="rz" title="Glissez pour agrandir ou réduire la photo"></span></span>':im)+"</div>");}
+/* al = alignement de la photo : "left", "center" (défaut) ou "right" */
+function imgBlk(c,mw,mh,ph,al){var z=imgSize(c,mw,mh),im='<img src="'+c.data+'" style="width:'+z.w+'px;height:'+z.h+'px">';
+ return blk('<div style="text-align:'+(al||"center")+';margin:10pt 0">'+(ph?'<span class="rzw" data-ph="'+ph+'">'+im
+  +'<span class="mv" title="Glissez pour déplacer la photo (gauche, centre, droite, ou avant / après)">✥</span>'
+  +'<span class="rot" data-rot="-1" title="Pivoter à gauche">⟲</span><span class="rot r2" data-rot="1" title="Pivoter à droite">⟳</span>'
+  +'<span class="rz" title="Glissez pour agrandir ou réduire la photo"></span></span>':im)+"</div>");}
 function tableHtml(tid,rows){return '<table class="mt" border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;table-layout:fixed">'+TB[tid].cols+TB[tid].head+rows+'</table>';}
 function unitsToHtml(us){
   var o="",i=0;
