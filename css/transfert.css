@@ -29,18 +29,6 @@
 #transfert section:first-of-type { border-top: 0; }
 #transfert h4 { margin: 0 0 6px; font-size: 15px; }
 #transfert .hint { font-size: 12.5px; }
-
-#transfert .trf-mdp { display: flex; gap: 10px; flex-wrap: wrap; }
-#transfert .trf-champ { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; flex: 1 1 200px; margin: 6px 0; }
-#transfert .trf-champ input {
-  font: inherit; font-weight: 400; font-size: 16px;   /* 16 px : pas de zoom automatique sur iPad */
-  padding: 10px 12px; border: 1px solid #d5dde5; border-radius: 10px;
-}
 #transfert .trf-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 #transfert .trf-btns button { padding: 10px 14px; font-size: 14px; border-radius: 10px; text-align: left; }
-#transfert .trf-err { color: #c0392b; font-size: 13px; margin: 4px 0 0; min-height: 0; }
-#transfert .trf-err:empty { display: none; }
-#transfert .trf-ok { color: #0c6b34; word-break: break-all; }
-#transfert .trf-attente { margin: 8px 0 0; font-size: 13px; color: #6b7785; }
-#transfert .trf-attente:empty { display: none; }
-#transfert.trf-occupe button { opacity: .5; pointer-events: none; }
+#transfert .trf-lien { padding: 2px 8px; font-size: 12px; }
