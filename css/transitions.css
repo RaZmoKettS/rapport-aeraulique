@@ -45,12 +45,9 @@ body.fx-home .hm-card:nth-child(1){animation-delay:.32s}
 body.fx-home .hm-card:nth-child(2){animation-delay:.42s}
 body.fx-home #hist{animation-delay:.55s}
 
-/* ---------- 4. Entrée dans un rapport : le formulaire et l'aperçu glissent en place ---------- */
-body.fx-app #editor>*:nth-child(-n+4){animation:fxIn .6s var(--fx-ease) both;animation-delay:calc(var(--fx-n,0) * 70ms)}
-body.fx-app #editor>*:nth-child(2){--fx-n:1}
-body.fx-app #editor>*:nth-child(3){--fx-n:2}
-body.fx-app #editor>*:nth-child(4){--fx-n:3}
-body.fx-app #preview{animation:fxIn .8s var(--fx-ease) .15s both}
+/* ---------- 4. Entrée dans un rapport ----------
+   Rien ici : l'appli a déjà son rideau et son entrée (theme-pro.css, body.fx-mesure /
+   body.fx-interv). Une 2e animation par-dessus relançait l'entrée : écran blanc puis rejouée. */
 
 /* ---------- 5. Formulaire ⇄ Aperçu (téléphone / tablette portrait) ---------- */
 ::view-transition-old(root){animation:fxOut .28s var(--fx-ease) both}
@@ -67,7 +64,6 @@ body.fx-app #preview{animation:fxIn .8s var(--fx-ease) .15s both}
 
 @media (prefers-reduced-motion:reduce){
   .seg,.fx-in,.fx-new,.seg.fx-pop,.seg.fx-pop::before,button.fx-tap,#sv.fx-sv,#toast,
-  body.fx-home .hm-t .fx-w,body.fx-home .hm-s,body.fx-home .hm-card,body.fx-home #hist,
-  body.fx-app #editor>*,body.fx-app #preview{animation:none!important;transition:none!important;filter:none!important}
+  body.fx-home .hm-t .fx-w,body.fx-home .hm-s,body.fx-home .hm-card,body.fx-home #hist{animation:none!important;transition:none!important;filter:none!important}
   ::view-transition-old(root),::view-transition-new(root){animation:none!important}
 }
