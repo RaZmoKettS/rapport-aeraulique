@@ -149,7 +149,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
  else if(a==="pdel")K.rows.splice(j,1);
  else if(a==="okset")K.rows[j].ok=K.rows[j].ok===d.m?"":d.m;
  else if(a==="annon"){var kk=d.k+"#"+i;ANN=ANN===kk?null:kk;}
- else if(a==="nang"){var nn=getItems(d.k)[i].img.notes[+d.m],na=+d.a;nn.a=na<0?(angLeg(nn)+45)%360:na;rebake(d.k,i);}   /* côté du texte de la légende : photos-legendes.js */
+ else if(a==="nang"){var nn=getItems(d.k)[i].img.notes[+d.m],na=+d.a;nn.a=na<0?(angLeg(nn)+45)%360:na;delete nn.bx;delete nn.by;delete nn.cx;delete nn.cy;rebake(d.k,i);}   /* côté du texte de la légende : photos-legendes.js */
  else if(a==="ndel"){getItems(d.k)[i].img.notes.splice(+d.m,1);rebake(d.k,i);}
  else if(a==="trdel")K.rows.splice(j,1);
  else if(a==="tcadd"){K.cols.push("Nouvelle colonne");K.rows.forEach(function(r){r.push("");});}

@@ -6,14 +6,17 @@ function itemsCtl(key){var h="",bt=function(a,i,l,c){return '<button class="'+(c
   if(x.t==="text"){h+='<textarea data-p="'+ipath(key)+"."+k+'.v">'+esc(x.v)+"</textarea></div>";return;}
   var on=ANN===key+"#"+k,nt=x.img.notes||[];
   h+='<div class="annw'+(on?" on":"")+'" data-ak="'+key+'" data-ai="'+k+'"><img src="'+x.img.data+'" draggable="false">'
-   +nt.map(function(n,m){return '<span class="mkh" data-ak="'+key+'" data-ai="'+k+'" data-an="'+m+'" style="left:'+n.x*100+"%;top:"+n.y*100+'%">'+(m+1)+"</span>";}).join("")+"</div>"
+   +nt.map(function(n,m){return '<span class="mkh" data-ak="'+key+'" data-ai="'+k+'" data-an="'+m+'" style="left:'+n.x*100+"%;top:"+n.y*100+'%">'+(m+1)+"</span>"
+    +'<span class="mkt" title="Glissez pour placer le texte où vous voulez" data-ak="'+key+'" data-ai="'+k+'" data-an="'+m+'" style="left:'+posTxt(n)[0]*100+"%;top:"+posTxt(n)[1]*100+'%">✥</span>';}).join("")+"</div>"
    +'<div class="row" style="justify-content:flex-start">'+bt("annon",k,on?"✔ Terminer":"🏷 Ajouter une légende",on?"exp":"sec")+"</div>"
    /* Taille de la photo dans le rapport (aperçu et Word) */
    +'<div class="row photo-taille" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="hint">Taille dans le rapport :</span>'+[[100,"Grande"],[75,"Moyenne"],[50,"Petite"],[33,"Très petite"]].map(function(z){return '<button class="seg'+((+x.sz||100)===z[0]?" on":"")+'" style="padding:6px 10px" data-act="itemsz" data-k="'+key+'" data-i="'+k+'" data-m="'+z[0]+'">'+z[1]+"</button>";}).join("")+"</div>"
-   +(on?'<div class="hint" style="color:#b9590b">Touchez la photo là où la flèche doit pointer : le texte se place sur le côté. Boutons ◀ ▲ ▶ ▼ pour mettre le texte à gauche, en haut, à droite ou en bas, ↻ pour tourner la flèche de 45°. Glissez le numéro orange pour déplacer la flèche.</div>':"")
-   +nt.map(function(n,m){return '<div class="chk"><b>'+(m+1)+'</b><input type="text" data-ik="'+key+'" data-ii="'+k+'" data-in="'+m+'" value="'+esc(n.t)+'" placeholder="Texte de la légende">'+[[180,"◀","Texte à gauche"],[270,"▲","Texte en haut"],[0,"▶","Texte à droite"],[90,"▼","Texte en bas"],[-1,"↻","Tourner de 45°"]].map(function(z){return '<button class="'+(z[0]===angLeg(n)?"exp":"sec")+'" style="padding:4px 9px" title="'+z[2]+'" data-act="nang" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'" data-a="'+z[0]+'">'+z[1]+"</button>";}).join("")+'<button class="del" data-act="ndel" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'">✕</button></div>';}).join("")+"</div>";});
+   +(on?'<div class="hint" style="color:#b9590b">Touchez la photo là où la flèche doit pointer : le texte se place sur le côté. Glissez la poignée ✥ pour placer le texte où vous voulez, tout autour de la pointe (la flèche suit). Raccourcis : ◀ ▲ ▶ ▼ pour gauche, haut, droite, bas, ↻ pour tourner de 45°. Glissez le numéro orange pour déplacer la flèche.</div>':"")
+   +nt.map(function(n,m){return '<div class="chk"><b>'+(m+1)+'</b><input type="text" data-ik="'+key+'" data-ii="'+k+'" data-in="'+m+'" value="'+esc(n.t)+'" placeholder="Texte de la légende">'+[[180,"◀","Texte à gauche"],[270,"▲","Texte en haut"],[0,"▶","Texte à droite"],[90,"▼","Texte en bas"],[-1,"↻","Tourner de 45°"]].map(function(z){return '<button class="'+(n.bx==null&&z[0]===angLeg(n)?"exp":"sec")+'" style="padding:4px 9px" title="'+z[2]+'" data-act="nang" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'" data-a="'+z[0]+'">'+z[1]+"</button>";}).join("")+'<button class="del" data-act="ndel" data-k="'+key+'" data-i="'+k+'" data-m="'+m+'">✕</button></div>';}).join("")+"</div>";});
  return h+'<div class="row" style="justify-content:flex-start"><label class="fbtn">+ Photo / image <input type="file" accept="image/*" multiple data-img="items:'+key+'"></label><label class="fbtn cam">📷 Prendre une photo <input type="file" accept="image/*" capture="environment" data-img="items:'+key+'"></label><label class="fbtn">📄 Importer un PDF <input type="file" accept="application/pdf,.pdf" multiple data-pdf="'+key+'"></label></div>';}
 /* Angle de la légende n (degrés, 0 à 315 par pas de 45) ; anciennes légendes : n.s = "r" (droite) ou "l" (gauche) */
+/* Place de la poignée ✥ (fraction de la photo) : position choisie, sinon dernier dessin, sinon estimation */
+function posTxt(n){if(n.bx!=null)return [n.bx,n.by];if(n.cx!=null)return [n.cx,n.cy];var a=angLeg(n)*Math.PI/180;return [Math.min(.97,Math.max(.03,n.x+Math.cos(a)*.18)),Math.min(.97,Math.max(.03,n.y+Math.sin(a)*.12))];}
 function angLeg(n){if(n.a!=null)return n.a;var s=n.s||(n.x<0.5?"r":"l");return s==="r"?0:180;}
 function bake(img,cb){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=img.w;c.height=img.h;var x=c.getContext("2d");x.drawImage(im,0,0,img.w,img.h);
   var fs=Math.max(16,Math.round(img.w/34));x.font="bold "+fs+"px Calibri,Arial,sans-serif";x.textBaseline="top";x.lineJoin="round";x.lineCap="round";
@@ -21,27 +24,30 @@ function bake(img,cb){var im=new Image();im.onload=function(){var c=document.cre
     an=angLeg(n)*Math.PI/180,ca=Math.cos(an),sa=Math.sin(an);   /* direction du texte vu depuis la pointe : 0° droite, 90° bas, 180° gauche, 270° haut */
    if(t){t.split(/\s+/).forEach(function(w){var tt=cur?cur+" "+w:w;if(x.measureText(tt).width>mw&&cur){ls.push(cur);cur=w;}else cur=tt;});ls.push(cur);
     ls.forEach(function(l){bw=Math.max(bw,x.measureText(l).width);});bw+=pad*2;bh=ls.length*fs*1.2+pad*2;
-    var g=Math.max(fs*3.4,img.w*0.08),cx=tx+ca*(g+bw/2),cy=ty+sa*(g+bh/2);
+    var g=Math.max(fs*3.4,img.w*0.08),cx=n.bx!=null?n.bx*img.w:tx+ca*(g+bw/2),cy=n.by!=null?n.by*img.h:ty+sa*(g+bh/2);   /* bx/by : texte glissé librement (poignée ✥) */
     bx=Math.min(Math.max(2,cx-bw/2),img.w-bw-2);by=Math.min(Math.max(2,cy-bh/2),img.h-bh-2);cx=bx+bw/2;cy=by+bh/2;
     /* départ de la flèche : bord du cadre, sur la ligne cadre → pointe */
     var dx=tx-cx,dy=ty-cy,f=Math.min(dx?(bw/2)/Math.abs(dx):1e9,dy?(bh/2)/Math.abs(dy):1e9,1);sx=cx+dx*f;sy=cy+dy*f;}
+   else if(n.bx!=null){sx=n.bx*img.w;sy=n.by*img.h;}
    else{sx=tx+ca*fs*3;sy=ty+sa*fs*3;}
+   n.cx=(t?bx+bw/2:sx)/img.w;n.cy=(t?by+bh/2:sy)/img.h;   /* centre du texte dessiné : place de la poignée ✥ dans le formulaire */
    var a=Math.atan2(ty-sy,tx-sx);
    [["#fff",lw+4],["#c0392b",lw]].forEach(function(q){x.strokeStyle=q[0];x.fillStyle=q[0];x.lineWidth=q[1];x.beginPath();x.moveTo(sx,sy);x.lineTo(tx,ty);x.stroke();
     x.beginPath();x.moveTo(tx,ty);x.lineTo(tx-hl*Math.cos(a-0.45),ty-hl*Math.sin(a-0.45));x.lineTo(tx-hl*Math.cos(a+0.45),ty-hl*Math.sin(a+0.45));x.closePath();x.fill();x.stroke();});
    if(t){x.fillStyle="rgba(255,255,255,.95)";x.fillRect(bx,by,bw,bh);x.lineWidth=Math.max(2,fs/10);x.strokeStyle="#c0392b";x.strokeRect(bx,by,bw,bh);x.fillStyle="#111";ls.forEach(function(l,i){x.fillText(l,bx+pad,by+pad+i*fs*1.2);});}});
   img.data=c.toDataURL("image/jpeg",0.88);cb();};im.src=img.o;}
 function rebake(key,k){clearTimeout(bakeT[key+"#"+k]);bakeT[key+"#"+k]=setTimeout(function(){var it=getItems(key)[k];if(!it||!it.img)return;
- bake(it.img,function(){renderPreview();var e=document.querySelector('.annw[data-ak="'+key+'"][data-ai="'+k+'"] img');if(e)e.src=it.img.data;});},250);}
-document.addEventListener("click",function(e){if(e.target.closest(".mkh"))return;var w=e.target.closest(".annw.on");if(!w)return;
+ bake(it.img,function(){renderPreview();var e=document.querySelector('.annw[data-ak="'+key+'"][data-ai="'+k+'"] img');if(e)e.src=it.img.data;
+  (it.img.notes||[]).forEach(function(n,m){var h=document.querySelector('.mkt[data-ak="'+key+'"][data-ai="'+k+'"][data-an="'+m+'"]'),q=posTxt(n);if(h){h.style.left=q[0]*100+"%";h.style.top=q[1]*100+"%";}});});},250);}
+document.addEventListener("click",function(e){if(e.target.closest(".mkh,.mkt"))return;var w=e.target.closest(".annw.on");if(!w)return;
  var r=w.getBoundingClientRect(),key=w.getAttribute("data-ak"),k=+w.getAttribute("data-ai"),im=getItems(key)[k].img;
  if(!im.o)im.o=im.data;(im.notes=im.notes||[]).push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,t:""});rebake(key,k);
  renderEditor();var f=document.querySelector('[data-ik="'+key+'"][data-ii="'+k+'"][data-in="'+(im.notes.length-1)+'"]');if(f)f.focus();});
-document.addEventListener("pointerdown",function(e){var m=e.target.closest(".mkh");if(!m)return;DRAG={m:m,w:m.parentNode,x:null,y:null};try{m.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
+document.addEventListener("pointerdown",function(e){var m=e.target.closest(".mkh,.mkt");if(!m)return;DRAG={m:m,w:m.parentNode,x:null,y:null};try{m.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
 document.addEventListener("pointermove",function(e){if(!DRAG)return;var r=DRAG.w.getBoundingClientRect();
  DRAG.x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));DRAG.y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));DRAG.m.style.left=DRAG.x*100+"%";DRAG.m.style.top=DRAG.y*100+"%";});
 document.addEventListener("pointerup",function(){if(!DRAG)return;var d=DRAG,m=d.m,key=m.getAttribute("data-ak"),k=+m.getAttribute("data-ai");DRAG=null;if(d.x==null)return;
- var n=getItems(key)[k].img.notes[+m.getAttribute("data-an")];n.x=d.x;n.y=d.y;rebake(key,k);});
+ var n=getItems(key)[k].img.notes[+m.getAttribute("data-an")];if(m.classList.contains("mkt")){n.bx=d.x;n.by=d.y;}else{n.x=d.x;n.y=d.y;}rebake(key,k);});
 function setPath(path,val){var k=path.split("."),o=state;for(var i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=val;}
 function loadImg(file,cb){
   var fr=new FileReader();
