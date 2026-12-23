@@ -58,6 +58,24 @@ var BDD_LISTES = {
     defaut: null   // rempli avec le tableau PER du rapport d'intervention (rapport-intervention.js)
   },
 
+  filtres: {
+    cle: "aai-filtres",
+    titre: "🌀 Filtres",
+    aide: "Alimente les menus déroulants « Type de filtre » et « Dimensions » des cartes Filtres et manomètre. Une ligne par couple type + dimension. On peut aussi ajouter une valeur directement depuis le menu (« + Nouveau… »).",
+    colonnes: [
+      ["type", "Type de filtre", "text", "ex. Filtre plissé G4"],
+      ["dim",  "Dimensions", "text", "ex. 592 × 592 × 48 mm"]
+    ],
+    defaut: [
+      { type: "Filtre plissé G4", dim: "592 × 592 × 48 mm" },
+      { type: "Filtre plissé G4", dim: "592 × 287 × 48 mm" },
+      { type: "Filtre à poches F7", dim: "592 × 592 × 600 mm" },
+      { type: "Filtre à poches F7", dim: "592 × 287 × 600 mm" },
+      { type: "Cartouche filtrante", dim: "Ø 325 × 660 mm" },
+      { type: "Manche filtrante", dim: "Ø 160 × 2500 mm" }
+    ]
+  },
+
   verifs: {
     cle: "aai-verifs",
     titre: "🔧 Modèles de vérification",

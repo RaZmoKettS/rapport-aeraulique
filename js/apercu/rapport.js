@@ -51,18 +51,19 @@ function signW(b){var all="<w:tcBorders>"+["top","left","bottom","right"].map(fu
  var l=wcell(4000,wp(wr("Date : ",{b:1,sz:20})+wr(fd(b.date),{sz:20}),{af:20}),{va:"top",bd:none}),
  r=wcell(5072,wp(wr("Visa de l'opérateur"+(b.box?" / tampon":"")+" :",{b:1,sz:20}),{af:20})+(b.img?wimgOf(b.img,200,100):""),{va:"top",bd:b.box?all:none});
  return wtbl([4000,5072],wrow(l+r,0,b.box?1700:0))+wp("",{af:0});}
-function buildUnits(pm){var U=[],I=state.info;TB={};if(state.mode==="interv")coverU(U);else{String(I.titre).split(/\r?\n/).filter(function(x){return x.trim();}).forEach(function(x,k){U.push(blk('<p style="text-align:center;font-size:20pt;font-weight:bold;font-style:italic;color:#'+BLUE+";margin:"+(k?"8pt":"140pt")+' 0 0">'+esc(x)+"</p>"));});
+function buildUnits(pm){var U=[],I=state.info;TB={};if(state.mode==="interv")coverU(U);else{String(I.titre).split(/\r?\n/).filter(function(x){return x.trim();}).forEach(function(x,k){U.push(blk('<p style="text-align:center;font-size:20pt;font-weight:bold;font-style:italic;color:#'+BLUE+";margin:"+(k?"8pt":"140pt")+' 0 0">'+esc(x.toUpperCase())+"</p>"));});
  if(I.sous.trim())U.push(blk('<p style="text-align:center;font-style:italic;font-size:10pt;margin:10pt 0 14pt">'+esc(I.sous)+"</p>"));
  if(I.client)U.push(blk('<p style="text-align:right;font-size:13pt;font-weight:bold;font-style:italic;color:#'+BLUE+'">'+esc(I.client)+"</p>"));
- if(I.affaire)U.push(blk('<p style="text-align:right;font-size:11pt;font-weight:bold;font-style:italic;color:#'+BLUE+'">'+esc(I.affaire)+"</p>"));}
- if(state.toc){U.push(blk("<h1>SOMMAIRE</h1>",{keep:1,brk:1}));tocEntries().forEach(function(e){
+ garde2U(U);}   /* réf. dossier et projet en bas de la page de garde : rapport-intervention.js */
+ var p2=page2U(U);   /* réf. dossier et projet repris en haut de la 2e page */
+ if(state.toc){U.push(blk("<h1>SOMMAIRE</h1>",{keep:1,brk:!p2}));p2=false;tocEntries().forEach(function(e){
   U.push(blk('<div class="toc l'+e.l+'" data-sec="'+e.id+'"><span class="n">'+esc(e.n)+'</span><span class="t">'+esc(e.t)+'</span><span class="d"></span><span class="p">'+(pm[e.id]||"")+"</span></div>"));});}
  secList().forEach(function(sc){var k=sc.k,n=sc.n,S=state.secs[k],j=0;
-  U.push(blk('<h2><span style="display:inline-block;width:28px">'+n+".</span><u>"+esc(ttl(k))+"</u></h2>",{keep:1,brk:S.pb||sc.n===1,a:k}));
+  U.push(blk('<h2><span style="display:inline-block;width:28px">'+n+".</span><u>"+esc(ttl(k))+"</u></h2>",{keep:1,brk:sc.n===1&&p2?0:S.pb||sc.n===1,a:k}));
   S.blocks.forEach(function(b,i){
    if(isH(b)){j++;U.push(blk('<h3><span style="display:inline-block;width:34px">'+n+"."+j+"</span>"+esc(HT(b))+"</h3>",{keep:1,a:k+"_"+j}));if(b.t==="mach")tblU(U,machTbl(b),"m"+k+"_"+i);if(b.t==="chk")tblU(U,chkTbl(b),"k"+k+"_"+i);}
    else if(b.t==="cmp")cmpTbls(b).forEach(function(t,x){tblU(U,t,"c"+k+"_"+i+"_"+x);U.push(blk('<div style="height:10px"></div>'));});else if(b.t==="perio")tblU(U,perioTbl(b),"p"+k+"_"+i);
-   else if(b.t==="ctrl")ctrlBlocks(b).forEach(function(x,z){if(x.t==="table"){tblU(U,x,"q"+k+"_"+i+"_"+z);U.push(blk('<div style="height:8px"></div>'));}else txtU(U,x.v,x.st);});   /* contrôle périodique : rapport-intervention.js */else if(b.t==="synth")synthU(U,k,i);else if(b.t==="text")txtU(U,b.v,b.st);else if(b.t==="kv")kvU(U,b);else if(b.t==="table")tblU(U,b,"t"+k+"_"+i);
+   else if(b.t==="ctrl")ctrlBlocks(b).forEach(function(x,z){if(x.t==="table"){tblU(U,x,"q"+k+"_"+i+"_"+z);U.push(blk('<div style="height:8px"></div>'));}else txtU(U,x.v,x.st);});   /* contrôle périodique : rapport-intervention.js */else if(b.t==="filt"){tblU(U,filtTbl(b),"f"+k+"_"+i);if(b.items.length){U.push(blk("<p><b>Photo du manomètre :</b></p>",{keep:1}));itemsU(U,b.items,k+"|"+i);}U.push(blk('<div style="height:8px"></div>'));}   /* filtres.js */else if(b.t==="synth")synthU(U,k,i);else if(b.t==="text")txtU(U,b.v,b.st);else if(b.t==="kv")kvU(U,b);else if(b.t==="table")tblU(U,b,"t"+k+"_"+i);
    else if(b.t==="lines")lnU(U,b);else if(b.t==="items")itemsU(U,b.items,k+"|"+i);else if(b.t==="sign")signU(U,b);});});
  return U;}
 /* Pagination en 1 passe si les numéros de page (sommaire) sont inchangés ; sinon on répète (3 passes max) : même résultat qu'avant, 2x moins de mesures. */

@@ -22,14 +22,15 @@ function lnW(b){var o=wp(mr(b.l,{b:1}),{keep:1,bf:120,af:40});if(String(b.v||"")
 function buildWordXml(){var o="",I=state.info;IM=[];
  function H1(n,t,pb){return wp(wr(n+"\t",{b:1,c:BLUE,sz:26})+wr(t,{b:1,c:BLUE,sz:26,u:1}),{style:"Titre1",keep:1,pb:pb,bf:280,af:160,tabs:'<w:tabs><w:tab w:val="left" w:pos="450"/></w:tabs>'});}
  function H2(n,t){return wp(wr(n+"\t"+t,{b:1,c:BLUE,sz:24}),{style:"Titre2",keep:1,bf:160,af:80,tabs:'<w:tabs><w:tab w:val="left" w:pos="567"/></w:tabs>'});}
-  if(state.mode==="interv")o+=coverW();else{String(I.titre).split(/\r?\n/).filter(function(x){return x.trim();}).forEach(function(x,k){o+=wp(wr(x,{b:1,i:1,c:BLUE,sz:40}),{jc:"center",bf:k?160:2400,af:0});});
+  if(state.mode==="interv")o+=coverW();else{String(I.titre).split(/\r?\n/).filter(function(x){return x.trim();}).forEach(function(x,k){o+=wp(wr(x.toUpperCase(),{b:1,i:1,c:BLUE,sz:40}),{jc:"center",bf:k?160:2400,af:0});});
  if(I.sous.trim())o+=wp(wr(I.sous,{i:1,sz:20}),{jc:"center",bf:200,af:240});
  if(I.client)o+=wp(wr(I.client,{b:1,i:1,c:BLUE,sz:26}),{jc:"right",af:60});
- if(I.affaire)o+=wp(wr(I.affaire,{b:1,i:1,c:BLUE,sz:22}),{jc:"right",af:120});}
- if(state.toc){o+=wp(wr("SOMMAIRE",{b:1,c:BLUE,sz:44}),{jc:"center",pb:1,bf:600,af:600});tocEntries().forEach(function(e){var l1=e.l===1;
+ o+=garde2W();}   /* réf. dossier et projet en bas de la page de garde : rapport-intervention.js */
+ var p2=page2W();o+=p2;   /* réf. dossier et projet repris en haut de la 2e page */
+ if(state.toc){o+=wp(wr("SOMMAIRE",{b:1,c:BLUE,sz:44}),{jc:"center",pb:!p2,bf:p2?300:600,af:600});p2="";tocEntries().forEach(function(e){var l1=e.l===1;
   o+=wp(wr(e.n+"\t"+e.t+"\t"+(PM[e.id]||""),{sz:19,b:l1}),{tabs:'<w:tabs><w:tab w:val="left" w:pos="'+(l1?567:1000)+'"/><w:tab w:val="right" w:leader="dot" w:pos="9072"/></w:tabs>',bf:120,af:120,ind:l1?0:283,hang:0});});}
- secList().forEach(function(sc){var S=state.secs[sc.k],n=sc.n,j=0;o+=H1(n+".",ttl(sc.k),S.pb||n===1);
+ secList().forEach(function(sc){var S=state.secs[sc.k],n=sc.n,j=0;o+=H1(n+".",ttl(sc.k),n===1&&p2?0:S.pb||n===1);
   S.blocks.forEach(function(b){
-   if(isH(b)){o+=H2(n+"."+(++j),HT(b));if(b.t==="mach")o+=tbW(machTbl(b));if(b.t==="chk")o+=tbW(chkTbl(b));}else if(b.t==="cmp")o+=cmpTbls(b).map(tbW).join("");else if(b.t==="perio")o+=tbW(perioTbl(b));else if(b.t==="ctrl")o+=ctrlBlocks(b).map(function(x){return x.t==="table"?tbW(x):tW(x.v,x.st);}).join("");else if(b.t==="synth")o+=synthW();else if(b.t==="text")o+=tW(b.v,b.st);else if(b.t==="kv")o+=kvW(b);
+   if(isH(b)){o+=H2(n+"."+(++j),HT(b));if(b.t==="mach")o+=tbW(machTbl(b));if(b.t==="chk")o+=tbW(chkTbl(b));}else if(b.t==="cmp")o+=cmpTbls(b).map(tbW).join("");else if(b.t==="perio")o+=tbW(perioTbl(b));else if(b.t==="ctrl")o+=ctrlBlocks(b).map(function(x){return x.t==="table"?tbW(x):tW(x.v,x.st);}).join("");else if(b.t==="filt"){o+=tbW(filtTbl(b));if(b.items.length)o+=wp(wr("Photo du manomètre :",{b:1}),{keep:1})+itemsW(b.items);}else if(b.t==="synth")o+=synthW();else if(b.t==="text")o+=tW(b.v,b.st);else if(b.t==="kv")o+=kvW(b);
    else if(b.t==="table")o+=tbW(b);else if(b.t==="lines")o+=lnW(b);else if(b.t==="items")o+=itemsW(b.items);else if(b.t==="sign")o+=signW(b);});});
  return o+wp("",{af:0});}

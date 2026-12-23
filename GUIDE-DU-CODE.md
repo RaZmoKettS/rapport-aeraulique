@@ -75,6 +75,7 @@ Une partie = un titre + une liste de **blocs**. Chaque bloc a un type `t` :
 | `chk` | Vérification d'un équipement (intervention) | `CHK("vent")` |
 | `cmp` | Mesures de débit sur plusieurs années | `CMP(nbAnnées)` |
 | `perio` | Tableau de périodicité | `PERIO()` |
+| `filt` | Filtres (type, dimensions, ΔP lue) + photo du manomètre | `FILT()` |
 
 Dans les textes et les cases de tableau, des **codes spéciaux** deviennent des champs de saisie :
 
@@ -109,6 +110,7 @@ js/
 │   ├── intervention.js           cartes propres au rapport d'intervention, annuler/rétablir
 │   ├── base-donnees-ecran.js     écran « 🗂 Base de données » + menus déroulants
 │   ├── controle-periodique.js    écran du contrôle périodique annuel
+│   ├── filtres.js                carte « Filtres et manomètre » (menus type / dimensions, photo)
 │   ├── navigation-parties.js     parties repliables + clic sur un titre de l'aperçu
 │   ├── calcul-debit.js           débit ⇄ vitesse de référence avec le Ø (relevé des mesures)
 │   ├── import-initial.js         import du Word du rapport initial dans le contrôle annuel

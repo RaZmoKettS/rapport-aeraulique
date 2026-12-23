@@ -133,7 +133,7 @@ function appliquer(st, b) {
   if (bruit) { b.bruit = bruit; b.sansBruit = false; }
 
   /* En-tête : on complète seulement ce qui est vide */
-  ["client", "site", "responsable", "affaire"].forEach(function (k) {
+  ["client", "site", "responsable", "affaire", "projet"].forEach(function (k) {
     if (!String(state.info[k] || "").trim() && I[k]) state.info[k] = I[k];
   });
   return b.points.length + " point(s) de débit, "
