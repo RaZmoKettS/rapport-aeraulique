@@ -50,7 +50,11 @@ function open(m){
   var restored=false,when=0,o=draftOf(m);
   if(o){applySaved(o.state);restored=true;when=o.t;
     migrerBrouillon();}   /* anciens brouillons remis à jour : voir la fin de js/donnees/rapport-mesure.js */
-  else if(slotOf(state.mode)!==m)setMode(m,1);       /* nouveau brouillon (l'en-tête est repris) */
+  else{
+    /* un brouillon existe mais n'a pas pu être relu : on le met de côté avant qu'il soit remplacé */
+    if(SLOTS[m])kvSet(slotKey(m)+"-illisible",SLOTS[m],function(){});
+    if(slotOf(state.mode)!==m)setMode(m,1);          /* nouveau brouillon (l'en-tête est repris) */
+  }
   if(HTM){clearTimeout(HTM);HTM=null;}
   HS=[];HI=-1;                                       /* annuler / rétablir repart de zéro */
   page("app");
