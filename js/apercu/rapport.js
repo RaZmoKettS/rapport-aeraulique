@@ -46,11 +46,13 @@ function tblU(U,b,id){TB[id]={cols:"<colgroup>"+widths(b).map(function(x){return
  b.rows.forEach(function(r){U.push(row(id,"<tr>"+r.map(function(v,q){return '<td style="'+B+"text-align:"+(q?"center":"left")+'">'+mk(v)+"&nbsp;</td>";}).join("")+"</tr>"));});}
 function lnU(U,b){U.push(blk("<p><b>"+mk(b.l)+"</b></p>",{keep:1}));
  if(String(b.v||"").trim())U.push(blk("<p>"+mk(b.v)+"</p>"));else for(var i=0;i<(+b.n||0);i++)U.push(blk('<div style="border-bottom:1px solid #777;height:22px"></div>'));}
-function signU(U,b){U.push(blk('<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0"><tr><td style="border:0;width:45%;vertical-align:top;padding:3px 6px"><b>Date :</b> '+fd(b.date)+'</td><td style="border:'+(b.box?"1px solid #000":"0")+';vertical-align:top;padding:3px 6px;height:'+(b.box?"110px":"auto")+'"><b>Visa de l\'opérateur'+(b.box?" / tampon":"")+' :</b>'+(b.img?'<div style="text-align:center"><img src="'+b.img.data+'" style="max-width:100%;max-height:85px"></div>':"")+"</td></tr></table>"));}
-function signW(b){var all="<w:tcBorders>"+["top","left","bottom","right"].map(function(q){return "<w:"+q+' w:val="single" w:sz="6" w:color="000000"/>';}).join("")+"</w:tcBorders>",none=all.replace(/single/g,"nil").replace(/ w:sz="6" w:color="000000"/g,"");
- var l=wcell(4000,wp(wr("Date : ",{b:1,sz:20})+wr(fd(b.date),{sz:20}),{af:20}),{va:"top",bd:none}),
- r=wcell(5072,wp(wr("Visa de l'opérateur"+(b.box?" / tampon":"")+" :",{b:1,sz:20}),{af:20})+(b.img?wimgOf(b.img,200,100):""),{va:"top",bd:b.box?all:none});
- return wtbl([4000,5072],wrow(l+r,0,b.box?1700:0))+wp("",{af:0});}
+/* Date + visa de l'opérateur (b.img) + visa du client (b.imgC) */
+function signU(U,b){var cad=function(titre,im){return '<td style="border:'+(b.box?"1px solid #000":"0")+';vertical-align:top;padding:3px 6px;height:'+(b.box?"110px":"auto")+'"><b>'+titre+' :</b>'+(im?'<div style="text-align:center"><img src="'+im.data+'" style="max-width:100%;max-height:85px"></div>':"")+"</td>";};
+ U.push(blk('<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0"><tr><td style="border:0;width:26%;vertical-align:top;padding:3px 6px"><b>Date :</b> '+fd(b.date)+"</td>"+cad("Visa de l'opérateur"+(b.box?" / tampon":""),b.img)+'<td style="border:0;width:2%"></td>'+cad("Visa du client",b.imgC)+"</tr></table>"));}
+function signW(b){var cad=function(titre,im){return wcell(3486,wp(wr(titre+" :",{b:1,sz:20}),{af:20})+(im?wimgOf(im,200,100):""),{va:"top",bd:b.box?all:none});};var all="<w:tcBorders>"+["top","left","bottom","right"].map(function(q){return "<w:"+q+' w:val="single" w:sz="6" w:color="000000"/>';}).join("")+"</w:tcBorders>",none=all.replace(/single/g,"nil").replace(/ w:sz="6" w:color="000000"/g,"");
+ var l=wcell(1900,wp(wr("Date : ",{b:1,sz:20})+wr(fd(b.date),{sz:20}),{af:20}),{va:"top",bd:none}),
+ g=wcell(200,wp("",{af:0}),{bd:none});
+ return wtbl([1900,3486,200,3486],wrow(l+cad("Visa de l'opérateur"+(b.box?" / tampon":""),b.img)+g+cad("Visa du client",b.imgC),0,b.box?1700:0))+wp("",{af:0});}
 function buildUnits(pm){var U=[],I=state.info;TB={};if(state.mode==="interv")coverU(U);else{String(I.titre).split(/\r?\n/).filter(function(x){return x.trim();}).forEach(function(x,k){U.push(blk('<p style="text-align:center;font-size:20pt;font-weight:bold;font-style:italic;color:#'+BLUE+";margin:"+(k?"8pt":"140pt")+' 0 0">'+esc(x.toUpperCase())+"</p>"));});
  if(I.sous.trim())U.push(blk('<p style="text-align:center;font-style:italic;font-size:10pt;margin:10pt 0 14pt">'+esc(I.sous)+"</p>"));
  if(I.client)U.push(blk('<p style="text-align:right;font-size:13pt;font-weight:bold;font-style:italic;color:#'+BLUE+'">'+esc(I.client)+"</p>"));

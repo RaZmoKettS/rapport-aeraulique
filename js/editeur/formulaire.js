@@ -11,15 +11,17 @@ function slots(path,s){s=String(s);var re=new RegExp(TKS,"g"),out="",last=0,n=0,
   n++;last=m.index+t.length;}
  return '<div class="slots">'+out+st(s.slice(last))+"</div>";}
 function fd(d){return d?fmtDate(d):"[___/___/______]";}
-function initPads(){var c=document.querySelector("canvas[data-pad]");if(!c)return;
- var k=c.getAttribute("data-pad").split("|"),b=state.secs[k[0]].blocks[+k[1]],x=c.getContext("2d"),d=false;
+/* Cadres de signature : data-pad="partie|bloc" (opérateur, b.img) ou "partie|bloc|c" (client, b.imgC) */
+function initPads(){Array.prototype.forEach.call(document.querySelectorAll("canvas[data-pad]"),initPad);}
+function initPad(c){
+ var k=c.getAttribute("data-pad").split("|"),b=state.secs[k[0]].blocks[+k[1]],cl=k[2]==="c"?"imgC":"img",x=c.getContext("2d"),d=false;
  x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
- if(b.img){var im=new Image();im.onload=function(){var r=Math.min(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*r)/2,(c.height-im.height*r)/2,im.width*r,im.height*r);};im.src=b.img.data;}
+ if(b[cl]){var im=new Image();im.onload=function(){var r=Math.min(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*r)/2,(c.height-im.height*r)/2,im.width*r,im.height*r);};im.src=b[cl].data;}
  x.lineWidth=2.6;x.lineCap="round";x.lineJoin="round";x.strokeStyle="#111";
  function pt(e){var r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];}
  c.onpointerdown=function(e){d=true;c.setPointerCapture(e.pointerId);var q=pt(e);x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(q[0]+.1,q[1]);x.stroke();};
  c.onpointermove=function(e){if(!d)return;var q=pt(e);x.lineTo(q[0],q[1]);x.stroke();};
- c.onpointerup=function(){if(!d)return;d=false;b.img={data:c.toDataURL("image/jpeg",0.92),w:c.width,h:c.height};renderPreview();};}
+ c.onpointerup=function(){if(!d)return;d=false;b[cl]={data:c.toDataURL("image/jpeg",0.92),w:c.width,h:c.height};renderPreview();};}
 function blockEd(sid,i,b){if(b.t==="ctrl")return ctrlEd(sid,i,b);if(b.t==="filt")return filtEd(sid,i,b);   /* filtres et manomètre : filtres.js */   /* contrôle périodique : controle-periodique.js */
  if(b.t==="chk"||b.t==="cmp"||b.t==="synth"||b.t==="perio")return itvEd(sid,i,b);var p="secs."+sid+".blocks."+i,h,
  D=function(a,j,m){return ' data-act="'+a+'" data-k="'+sid+'" data-i="'+i+'"'+(j!=null?' data-j="'+j+'"':"")+(m!=null?' data-m="'+m+'"':"")+">";};
@@ -32,7 +34,7 @@ function blockEd(sid,i,b){if(b.t==="ctrl")return ctrlEd(sid,i,b);if(b.t==="filt"
     +'<div class="pg3'+(b.nodp?" nodp":"")+'"><span></span><span class="c">Débit Q<small>m³/h</small></span><span class="c">Vitesse V<small>m/s</small></span>'+(b.nodp?"":'<span class="c">Pression ΔP<small>Pa</small></span>')
     +'<span class="l">Mesuré</span>'+ni("q","Q")+ni("v","V")+(b.nodp?"":ni("p","ΔP"))+'<span class="l">Réf.</span>'+ni("qr","réf.")+ni("vr","réf.")+(b.nodp?"":ni("pr","réf."))
     +'<span class="l">Suit les exig.</span><button class="seg'+(r.ok==="OK"?" on":"")+'"'+D("okset",j,"OK")+'OUI</button><button class="seg'+(r.ok==="NON"?" on no":"")+'"'+D("okset",j,"NON")+"NON</button>"+(b.nodp?"":"<span></span>")+"</div></div>";});
-  return h2+'<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sec"'+D("padd")+'+ Point</button><button class="sec"'+D("mdup")+'⧉ Dupliquer la machine</button><button class="sec"'+D("mdp")+(b.nodp?"+ Remettre les colonnes ΔP":"✕ Retirer les colonnes ΔP")+'</button><button class="del"'+D("bdel")+"✕ Supprimer</button></div></div>";}
+  return h2+'<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sec"'+D("padd")+'+ Point</button><button class="sec"'+D("mdup")+'⧉ Dupliquer la machine</button><button class="sec"'+D("mdp")+(b.nodp?"+ Remettre les colonnes ΔP":"✕ Retirer les colonnes ΔP")+'</button><button class="del"'+D("bdel")+"🗑 Supprimer la machine</button></div></div>";}
  if(b.t==="h")return '<div class="sub">'+esc(F(b.v))+' <button class="del" style="padding:2px 7px" title="Retirer ce sous-titre"'+D("bdel")+"✕</button></div>";
  if(b.t==="text"){var suiv=state.secs[sid].blocks[i+1];if(suiv&&suiv.t==="kv"&&suiv.rows[0]&&suiv.rows[0].ti&&String(b.v).replace(/\s*:\s*$/,"")===suiv.rows[0].ti)return "";}   /* titre en double avec la carte suivante */
  if(b.t==="text")return /\[_{3,}\]|\{\{/.test(b.v)?'<div class="card">'+slots(p+".v",b.v)+"</div>":'<div class="hint" style="margin:6px 0">'+mk(b.v)+"</div>";
@@ -54,7 +56,12 @@ function blockEd(sid,i,b){if(b.t==="ctrl")return ctrlEd(sid,i,b);if(b.t==="filt"
  else if(b.t==="sign")h+="<label>Date (calendrier)</label>"+inp(p+".date",b.date,"date")+"<label>Signature : signez à la souris ou au doigt dans le cadre</label>"
   +'<canvas data-pad="'+sid+"|"+i+'" width="560" height="170" style="width:100%;height:170px;border:2px dashed #7f8c8d;border-radius:6px;background:#fff;touch-action:none;cursor:crosshair"></canvas>'
   +'<div class="row" style="justify-content:flex-start"><button class="sec"'+D("rmsign")+"Effacer la signature</button></div><label>Ou importer une photo de signature / tampon</label>"
-  +'<label class="fbtn">Importer une image <input type="file" accept="image/*" data-img="sign:'+sid+"|"+i+'"></label><label class="fbtn cam">📷 Photographier <input type="file" accept="image/*" capture="environment" data-img="sign:'+sid+"|"+i+'"></label>';
+  +'<label class="fbtn">Importer une image <input type="file" accept="image/*" data-img="sign:'+sid+"|"+i+'"></label><label class="fbtn cam">📷 Photographier <input type="file" accept="image/*" capture="environment" data-img="sign:'+sid+"|"+i+'"></label>'
+  /* Signature du client (b.imgC) */
+  +'<label style="margin-top:14px">Signature du client : faites signer le client dans le cadre</label>'
+  +'<canvas data-pad="'+sid+"|"+i+'|c" width="560" height="170" style="width:100%;height:170px;border:2px dashed #7f8c8d;border-radius:6px;background:#fff;touch-action:none;cursor:crosshair"></canvas>'
+  +'<div class="row" style="justify-content:flex-start"><button class="sec"'+D("rmsign",null,"c")+"Effacer la signature du client</button></div>"
+  +'<label class="fbtn">Importer une image <input type="file" accept="image/*" data-img="signc:'+sid+"|"+i+'"></label>';
  return h+"</div>";}
 function renderEditor(){var NUM={};secList().forEach(function(s){NUM[s.k]=s.n;});var I=state.info,h="",sb='style="font-size:11px;padding:2px 8px"';
  h+='<fieldset><legend>En-tête du rapport</legend><label>Titre (une ligne par ligne)</label><textarea data-p="info.titre">'+esc(I.titre)+'</textarea><label>Phrase réglementaire (sous le titre)</label><textarea data-p="info.sous">'+esc(I.sous)+"</textarea>"
@@ -74,7 +81,7 @@ function renderEditor(){var NUM={};secList().forEach(function(s){NUM[s.k]=s.n;})
   var titrePartie=(NUM[k]?NUM[k]+". ":"")+esc(S.titre);
   if(!partieOuverte(k)){h+='<fieldset id="sec_'+k+'" class="part-pliee"><legend>'+titrePartie+'</legend><button class="part-tete" type="button" data-act="partopen" data-k="'+k+'"><span>'+resumePartie(S)+'</span><b>Ouvrir ▾</b></button></fieldset>';return;}
   h+='<fieldset id="sec_'+k+'" class="part-ouverte"><legend>'+titrePartie+"</legend>"
-   +'<div class="part-outils"><button class="sec" data-act="partclose" data-k="'+k+'" title="Replier cette partie">▴ Replier</button>'+(lk?"":'<button class="sec" data-act="secoff" data-k="'+k+'" title="Retirer toute cette partie du rapport">✕ Retirer cette partie</button>')+"</div>";
+   +'<div class="part-outils"><button class="sec" data-act="partclose" data-k="'+k+'" title="Replier cette partie">▴ Replier</button>'+(lk?"":'<button class="del" data-act="secoff" data-k="'+k+'" title="Retirer toute cette partie du rapport">🗑 Retirer cette partie</button>')+"</div>";
   if(S.fixed){h+='<div class="hint">Partie obligatoire : Date, Opérateur, Site et Responsable viennent de « En-tête du rapport ». Cochez ici la nature de l\'intervention.</div>';
    h+='<div class="pills">'+S.blocks[1].rows[0].o.map(function(x,m){return '<label class="pill"><input type="checkbox" data-p="secs.'+k+'.blocks.1.rows.0.o.'+m+'.c"'+(x.c?" checked":"")+"><span>"+mk(x.l)+"</span></label>";}).join("")+"</div>";}
   else S.blocks.forEach(function(b,i){h+=blockEd(k,i,b);});
@@ -106,7 +113,7 @@ function onChange(e){var t=e.target,p=t.getAttribute("data-p"),sp=t.getAttribute
  if(p==="info.interv"&&e.type==="change"&&/annuel/i.test(t.value)&&state.secs.i_ctrl&&!state.on.i_ctrl){state.on.i_ctrl=true;renderEditor();toast("Partie « Contrôle périodique annuel » ajoutée au rapport.");}
  var m=/^types\.(\w+)$/.exec(p);if(m&&e.type==="change"){syncType(m[1],t.checked);renderEditor();}
  schedulePreview(e.type==="input"&&t.type!=="checkbox"&&t.tagName!=="SELECT"?250:40);}
-function putImg(key,c){if(key.indexOf("sign:")===0){var q=key.slice(5).split("|");state.secs[q[0]].blocks[+q[1]].img=c;}else getItems(key.slice(6)).push({t:"img",img:c});renderEditor();renderPreview();}
+function putImg(key,c){if(key.indexOf("signc:")===0){var qc=key.slice(6).split("|");state.secs[qc[0]].blocks[+qc[1]].imgC=c;}else if(key.indexOf("sign:")===0){var q=key.slice(5).split("|");state.secs[q[0]].blocks[+q[1]].img=c;}else getItems(key.slice(6)).push({t:"img",img:c});renderEditor();renderPreview();}
 var ED=document.getElementById("editor");ED.addEventListener("input",onChange);
 ED.addEventListener("change",function(e){var kp=e.target.getAttribute("data-pdf");
  if(kp){Array.prototype.forEach.call(e.target.files,function(f){importPdf(f,kp);});e.target.value="";return;}
@@ -140,7 +147,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
  else if(a==="odel")K.rows[j].o.splice(+d.m,1);
  else if(a==="tradd"||a==="tradd5"){for(var z=0;z<(a==="tradd"?1:5);z++){var lr=K.rows[K.rows.length-1]||K.cols.map(function(){return "[________]";});
   K.rows.push(lr.map(function(v,q){if(q===0)return /^\{\{\d+\}\}$/.test(v)?"{{"+(K.rows.length+1)+"}}":(/\[_{3,}\]|\{\{/.test(v)?"[________]":"[________]");return v.replace(/\{\{[^}]*\}\}/g,"[________]").replace(/☒/g,"☐");}));}}
- else if(a==="rmsign")K.img=null;
+ else if(a==="rmsign"){if(d.m==="c")K.imgC=null;else K.img=null;}
  else if(a==="mtoggle")K.open=K.open===false;
  else if(a==="mdp"){K.nodp=K.nodp?0:1;if(K.nodp)K.rows.forEach(function(r){r.p=r.pr="";});}   /* retirer / remettre les colonnes ΔP de cette machine */
  /* Dupliquer : copie complète (nom, points, Ø, valeurs, choix ΔP), pratique quand la même machine revient plusieurs fois */
