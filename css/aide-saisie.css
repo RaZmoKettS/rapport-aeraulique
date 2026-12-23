@@ -11,12 +11,12 @@
 #valider-saisie.on { display: block; }
 #valider-saisie:active { transform: scale(.97); }
 
-/* Champs pas encore remplis : violet (couleur du modèle) */
+/* Champs pas encore remplis : case en rouge, pour les voir tout de suite */
 #editor input.a-remplir, #editor textarea.a-remplir, #editor select.a-remplir {
-  border: 2px solid #8e44ad !important;
-  background-color: #f5ecfa !important;
+  border: 2px solid #d32f2f !important;
+  background-color: #ffd5d2 !important;
 }
-#editor input.a-remplir::placeholder, #editor textarea.a-remplir::placeholder { color: #8e44ad; opacity: .75; }
+#editor input.a-remplir::placeholder, #editor textarea.a-remplir::placeholder { color: #b71c1c; opacity: .8; }
 
 /* Boutons de suppression plus visibles : rouge plein, texte blanc */
 #editor button.del, .part-outils button.del {

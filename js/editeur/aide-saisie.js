@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    1. Bouton « ✔ Valider » : il apparaît au-dessus du clavier dès qu'on écrit
       dans un champ. Le toucher enregistre la saisie et ferme le clavier.
-   2. Champs pas encore remplis : bordure et fond violets (classe .a-remplir),
+   2. Champs pas encore remplis : case rouge (classe .a-remplir),
       pour voir d'un coup d'œil ce qui reste à saisir. La couleur part dès
       que le champ est rempli.
    ========================================================================== */
@@ -58,7 +58,7 @@ btn.addEventListener("click", function () {
 });
 
 
-/* ---------- 2. Champs à remplir en violet ---------- */
+/* ---------- 2. Champs à remplir en rouge ---------- */
 function vide(el) {
   if (el.tagName === "SELECT") return !el.value || el.value === "__nouveau";
   return !String(el.value || "").trim();
