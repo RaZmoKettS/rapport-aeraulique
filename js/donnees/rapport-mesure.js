@@ -124,7 +124,8 @@ var BASE = {
 
   mesures: { titre: "RELEVÉ DES MESURES DE RÉFÉRENCE (RÉSEAU ET CAPTAGES)", req: true, blocks: [
     T("Reportez ici les mesures effectuées pour chaque point numéroté sur le schéma.", "i"),
-    MACH()
+    MACH(),
+    FILT()   // filtres et manomètre, avec les mesures (js/editeur/filtres.js)
   ]},
 
   instr: { titre: "INSTRUMENTS DE MESURE ET CERTIFICATS D'ÉTALONNAGE", blocks: [
@@ -220,7 +221,6 @@ var TYPES = [
         ["Débit minimal d'air neuf par local", Z + " m³/h", Z + " m³/h", "☐ OUI ☐ NON"]
       ], 34)
     ].concat(ELEC(["extraction", "soufflage"]), [
-      FILT(),
       KV(1, [
         C("Contrôle des filtres installés", ["OUI", "NON"], { nl: 1,
           v: "Classe d'efficacité : [_____] │ Perte de charge initiale : [____] Pa │ Max admise : [____] Pa │ **Relevée :** [____] Pa. Filtres de rechange adaptés (dimensions, efficacité) ?" }),
@@ -406,6 +406,29 @@ function remettreInstruments(partie, modele) {
   partie.blocks.splice(Math.min(pos, partie.blocks.length), 0, JSON.parse(JSON.stringify(modele.blocks[pos])));
 }
 
+/* Range la carte « Filtres et manomètre » dans la partie des mesures (cible) :
+   les cartes déjà présentes dans les parties « sources » y sont déplacées (avec leur saisie),
+   placées après le dernier bloc de type « apres » (mach ou cmp). Si la partie n'en a
+   aucune, une carte vide est ajoutée. Une seule fois par brouillon (cible.filtMesures). */
+function filtresAvecMesures(cible, sources, apres) {
+  if (!cible || cible.filtMesures) return;   // déjà fait : on ne déplace plus rien
+  var S = state.secs, deplaces = [];
+  sources.forEach(function (k) {
+    if (!S[k]) return;
+    S[k].blocks = S[k].blocks.filter(function (b) {
+      if (b.t !== "filt") return true;
+      deplaces.push(b);
+      return false;
+    });
+  });
+  if (!deplaces.length && cible.blocks.some(function (b) { return b.t === "filt"; })) { cible.filtMesures = 1; return; }
+  if (!deplaces.length) deplaces.push(FILT());
+  cible.filtMesures = 1;
+  var pos = 0;
+  cible.blocks.forEach(function (b, n) { if (b.t === apres || b.t === "filt") pos = n + 1; });
+  Array.prototype.splice.apply(cible.blocks, [pos || cible.blocks.length, 0].concat(deplaces));
+}
+
 function migrerBrouillon() {
   var S = state.secs, I = state.info;
 
@@ -427,14 +450,8 @@ function migrerBrouillon() {
                          : JSON.parse(JSON.stringify(modele.blocks)).concat(C.blocks.slice(1));
       C.o = C.titre + JSON.stringify(C.blocks);
     }
-    /* Bloc « Filtres et manomètre » ajouté après le contrôle (une seule fois) */
-    if (!C.filtAjoute) {
-      C.filtAjoute = 1;
-      if (!C.blocks.some(function (b) { return b.t === "filt"; })) {
-        var posCtrl = C.blocks.map(function (b) { return b.t; }).indexOf("ctrl");
-        C.blocks.splice(posCtrl > -1 ? posCtrl + 1 : C.blocks.length, 0, FILT());
-      }
-    }
+    /* Filtres et manomètre : avec les mesures (partie « Tableau de mesures », après le tableau) */
+    filtresAvecMesures(S.i_mes, ["i_ctrl"], "cmp");
     C.req = true;               // partie obligatoire
     state.on.i_ctrl = true;
     C.blocks.forEach(function (b) {
@@ -480,6 +497,9 @@ function migrerBrouillon() {
     state.order.splice(state.order.indexOf("concl"), 0, "instr");
   }
   remettreInstruments(S.instr, BASE.instr);
+
+  /* Filtres et manomètre : avec les mesures (après les machines) */
+  filtresAvecMesures(S.mesures, Object.keys(S).filter(function (k) { return /^t_/.test(k); }), "mach");
 
   /* Bilan : seul « L'installation SUIT les exigences » est proposé (gardé s'il était coché) */
   Object.keys(S).forEach(function (k) {
