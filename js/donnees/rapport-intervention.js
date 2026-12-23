@@ -385,7 +385,7 @@ function ctrlBlocks(b) {
   out.push(T("**Type de locaux :** " + (loc ? loc[2] : "[________]")
     + "\n**Rapport de mise en service de référence :** " + (ref || "[________]")));
 
-  out.push({ t: "table", w1: 22, title: "Débits : valeurs de référence et mesures du jour",
+  if (!b.sansDebits) out.push({ t: "table", w1: 22, title: "Débits : valeurs de référence et mesures du jour",
     cols: ["Point de mesure", "Ø gaine (mm)", "Q réf. (m³/h)", "V réf. (m/s)", "V mesurée (m/s)", "Q mesuré (m³/h)", "Écart", "Conforme"],
     rows: b.points.map(function (p) {
       var vr = ctrlVRef(p);
@@ -408,7 +408,7 @@ function ctrlBlocks(b) {
   if (!b.sansBruit && b.bruit.length) out.push(tableau("MESURE DE BRUIT", "Point de mesure", "Valeur de référence", "Valeur mesurée", b.bruit));
   if (!b.sansAutres && b.autres.length) out.push(tableau("Autres paramètres", "Paramètre", "Valeur de référence", "Valeur mesurée", b.autres));
 
-  out.push({ t: "table", w1: 44, title: "Examens",
+  if (!b.sansExamens) out.push({ t: "table", w1: 44, title: "Examens",
     cols: ["Examen", "Résultat", "Observation"],
     rows: b.examens.map(function (x) {
       return [tiret(x.l), x.s === "OK" ? "OK" : x.s === "KO" ? "**À reprendre**" : x.s === "NA" ? "N/A" : "—", tiret(x.o)];
@@ -558,7 +558,7 @@ function synthRows() {
     if (!state.on[k]) return;
     state.secs[k].blocks.forEach(function (b) {
       if (b.t === "ctrl") {   // contrôle périodique : points non conformes et examens à reprendre
-        b.points.forEach(function (p) { if (p.ok === "NON") lignes.push(["Contrôle périodique", "Débit : " + (p.n || "point"), "Non conforme " + ctrlEcartTexte(p)]); });
+        (b.sansDebits ? [] : b.points).forEach(function (p) { if (p.ok === "NON") lignes.push(["Contrôle périodique", "Débit : " + (p.n || "point"), "Non conforme " + ctrlEcartTexte(p)]); });
         ctrlMigrer(b);
         (b.sansElec ? [] : b.elec).concat(b.sansBruit ? [] : b.bruit, b.sansAutres ? [] : b.autres).forEach(function (a) {
           if (a.ok === "NON") lignes.push(["Contrôle périodique", a.l || "Paramètre", "Non conforme (mesuré : " + (String(a.m).trim() ? a.m + (a.u ? " " + a.u : "") : "—") + ")"]);
@@ -566,7 +566,7 @@ function synthRows() {
         (b.sansVario ? [] : b.vario).forEach(function (a) {
           if (a.ok === "NON") lignes.push(["Contrôle périodique", a.l || "Paramètre du variateur", "Non conforme (consigne : " + (String(a.r).trim() ? a.r + (a.u ? " " + a.u : "") : "—") + ")"]);
         });
-        b.examens.forEach(function (x) { if (x.s === "KO") lignes.push(["Contrôle périodique", x.l, x.o || "À reprendre"]); });
+        (b.sansExamens ? [] : b.examens).forEach(function (x) { if (x.s === "KO") lignes.push(["Contrôle périodique", x.l, x.o || "À reprendre"]); });
         return;
       }
       if (b.t !== "chk") return;
