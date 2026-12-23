@@ -1,6 +1,6 @@
 /* Sauvegarde automatique (IndexedDB), onglets mobile, partage, écran de démarrage, PWA */
 /* ---- Sauvegarde automatique (IndexedDB, repli localStorage), onglets, partage, PWA ---- */
-var SAVE_V=2,SAVE_KEY="aai-rapport-state",SLOTS={mesure:null,interv:null},DB_NAME="aai-rapport",NOSAVE=false,READY=false,saveT=null,LAST=null,toastT=null;
+var SAVE_V=2,SAVE_KEY="aai-rapport-state",SECOURS="-secours",DIRTY=false,SLOTS={mesure:null,interv:null},DB_NAME="aai-rapport",NOSAVE=false,READY=false,saveT=null,LAST=null,toastT=null;
 var NEEDTAP=(/iPhone|iPod|iPad|Android/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&(navigator.maxTouchPoints||0)>1))&&!!(navigator.canShare&&navigator.share);
 /* un brouillon par type de rapport : clés « aai-rapport-state-mesure » et « …-interv » */
 function slotOf(m){return m==="interv"?"interv":"mesure";}
@@ -14,17 +14,31 @@ function kvGet(key,cb){idb(function(db){
 function kvSet(key,val,cb){idb(function(db){
   if(!db){try{localStorage.setItem(key,val);cb(true);}catch(e){cb(false);}return;}
   try{var tx=db.transaction("kv","readwrite");tx.objectStore("kv").put(val,key);tx.oncomplete=function(){db.close();cb(true);};tx.onerror=tx.onabort=function(){db.close();cb(false);};}catch(e){cb(false);}});}
-function kvDel(key,cb){try{localStorage.removeItem(key);}catch(e){}idb(function(db){
+function kvDel(key,cb){try{localStorage.removeItem(key);localStorage.removeItem(key+SECOURS);}catch(e){}idb(function(db){
   if(!db){cb();return;}
   try{var tx=db.transaction("kv","readwrite");tx.objectStore("kv").delete(key);tx.oncomplete=tx.onerror=tx.onabort=function(){db.close();cb();};}catch(e){db.close();cb();}});}
 function doSave(){if(NOSAVE)return;var j,m=slotOf(state.mode);try{j=JSON.stringify({v:SAVE_V,t:Date.now(),state:state});}catch(e){SV("⚠ Non sauvegardé",1);return;}
-  SLOTS[m]=j;SV("Sauvegarde…");kvSet(slotKey(m),j,function(ok){SV(ok?"✓ Enregistré":"⚠ Non sauvegardé (mémoire pleine ?)",!ok);});}
-function scheduleSave(){if(NOSAVE)return;SV("Modifié…");clearTimeout(saveT);saveT=setTimeout(function(){saveT=null;doSave();},700);}
-function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;doSave();}}
-/* chaque mise à jour de l'aperçu (donc chaque modification) déclenche une sauvegarde différée */
+  DIRTY=false;SLOTS[m]=j;SV("Sauvegarde…");kvSet(slotKey(m),j,function(ok){SV(ok?"✓ Enregistré":"⚠ Non sauvegardé (mémoire pleine ?)",!ok);});return j;}
+/* Chaque touche tapée, case cochée ou liste changée dans le rapport est enregistrée sans attendre l'aperçu :
+   DIRTY = « il y a quelque chose de pas encore enregistré ». */
+function scheduleSave(){if(NOSAVE)return;DIRTY=true;SV("Modifié…");clearTimeout(saveT);saveT=setTimeout(function(){saveT=null;doSave();},400);}
+/* Enregistrer tout de suite ce qui ne l'est pas encore (retour, changement d'appli, fermeture).
+   En plus d'IndexedDB (qui écrit « plus tard »), on garde une copie de secours dans localStorage, écrite immédiatement :
+   si la tablette ferme l'appli juste après (deux appuis sur « retour »), cette copie est relue au prochain démarrage. */
+function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;}if(!DIRTY||NOSAVE)return;var j=doSave();
+  if(j){try{localStorage.setItem(slotKey(state.mode)+SECOURS,j);}catch(e){}}}
+function editing(){return READY&&!NOSAVE&&document.body.getAttribute("data-page")==="app";}
+["input","change"].forEach(function(t){document.addEventListener(t,function(e){
+  if(editing()&&e.target&&e.target.closest&&e.target.closest("#editor"))scheduleSave();},true);});
+/* chaque mise à jour de l'aperçu (donc chaque modification, boutons compris) déclenche aussi une sauvegarde différée */
 var _renderPreview=renderPreview;renderPreview=function(){_renderPreview();if(READY)scheduleSave();};
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flushSave();});
 window.addEventListener("pagehide",flushSave);
+/* bouton « retour » de la tablette : on enregistre AVANT de quitter la page du rapport */
+window.addEventListener("hashchange",flushSave,true);
+window.addEventListener("popstate",flushSave,true);
+function tDe(raw){try{var o=JSON.parse(raw);return o&&o.v===SAVE_V&&okState(o.state)?(+o.t||0):-1;}catch(e){return -1;}}
+function plusRecent(b,a){var tb=tDe(b);return tb>=0&&tb>(a?tDe(a):-1);}
 function okState(s){try{if(!s||typeof s!=="object"||!s.info||!s.secs||!s.on||!s.types||!(s.order instanceof Array))return false;
   for(var i=0;i<s.order.length;i++){var S=s.secs[s.order[i]];if(!S||!(S.blocks instanceof Array))return false;}return true;}catch(e){return false;}}
 function applySaved(s){var k,i;for(k in s){if(!Object.prototype.hasOwnProperty.call(s,k))continue;
@@ -58,6 +72,10 @@ function startApp(){
       if(o&&o.v===SAVE_V&&okState(o.state)){var k=slotOf(o.state.mode);
         if(!raws[k]){raws[k]=raws.leg;kvSet(slotKey(k),raws.leg,function(ok){if(ok)kvDel(SAVE_KEY,function(){});});}
         else kvDel(SAVE_KEY,function(){});}}catch(e){}}
+    /* copie de secours (localStorage) plus récente que la sauvegarde normale : c'est elle qu'on garde */
+    ["mesure","interv"].forEach(function(k){var b=null;try{b=localStorage.getItem(slotKey(k)+SECOURS);}catch(e){}if(!b)return;
+      if(plusRecent(b,raws[k])){raws[k]=b;kvSet(slotKey(k),b,function(){});}
+      else{try{localStorage.removeItem(slotKey(k)+SECOURS);}catch(e){}}});
     SLOTS.mesure=raws.mesure;SLOTS.interv=raws.interv;
     if(timedOut){NOSAVE=true;SV("⚠ Sauvegarde indisponible",1);}
     if(window.AAI)AAI.start();   /* accueil ou page du type demandé (#mesure / #intervention) */
