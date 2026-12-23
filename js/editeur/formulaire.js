@@ -85,7 +85,7 @@ function renderEditor(){var NUM={};secList().forEach(function(s){NUM[s.k]=s.n;})
   if(S.fixed){h+='<div class="hint">Partie obligatoire : Date, Opérateur, Site et Responsable viennent de « En-tête du rapport ». Cochez ici la nature de l\'intervention.</div>';
    h+='<div class="pills">'+S.blocks[1].rows[0].o.map(function(x,m){return '<label class="pill"><input type="checkbox" data-p="secs.'+k+'.blocks.1.rows.0.o.'+m+'.c"'+(x.c?" checked":"")+"><span>"+mk(x.l)+"</span></label>";}).join("")+"</div>";}
   else S.blocks.forEach(function(b,i){h+=blockEd(k,i,b);});
-  h+=extraBar(k)+(S.fixed?"":'<div class="row" style="flex-wrap:wrap;justify-content:flex-start">'+(k==="mesures"?[["mach","+ Ajouter une machine"]]:AB).filter(function(a){return !(a[0]==="items"&&S.blocks.some(function(b){return b.t==="items";}));}).map(function(a){return '<button class="sec" data-act="badd" data-k="'+k+'" data-b="'+a[0]+'">'+a[1]+"</button>";}).join("")+"</div>")+"</fieldset>";});
+  h+=extraBar(k)+(S.fixed?"":'<div class="row" style="flex-wrap:wrap;justify-content:flex-start">'+(k==="mesures"?[["mach","+ Ajouter une machine"],["filt","+ Filtres / manomètre"]]:AB).filter(function(a){return !(a[0]==="items"&&S.blocks.some(function(b){return b.t==="items";}));}).map(function(a){return '<button class="sec" data-act="badd" data-k="'+k+'" data-b="'+a[0]+'">'+a[1]+"</button>";}).join("")+"</div>")+"</fieldset>";});
  /* On redessine sans bouger : la position de lecture (formulaire ET page) est gardée telle quelle */
  var E=document.getElementById("editor"),haut=E.scrollTop,pageY=window.scrollY;
  E.innerHTML=h;initPads();
@@ -130,7 +130,8 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-act]
   var id="c"+(m+1);state.secs[id]={titre:"NOUVELLE PARTIE",blocks:[],pb:false,tag:"",o:"x"};state.on[id]=true;O.splice(i+1,0,id);}
  else if(a==="badd"){var nb=NEWB[d.b](),av=null;if(d.b==="mach")L.forEach(function(x){if(x.t==="mach"){x.open=false;av=x;}});
   if(av&&av.nodp)nb.nodp=1;   /* la machine d'avant n'a pas de ΔP : la nouvelle non plus */
-  L.push(nb);}
+  /* nouvelle machine : avant la carte « Filtres et manomètre » (les filtres restent après les machines) */
+  var fi=d.b==="mach"?L.map(function(x){return x.t;}).indexOf("filt"):-1;if(fi>-1)L.splice(fi,0,nb);else L.push(nb);}
  else if(a==="bup"||a==="bdn")sw(L,i,a==="bup"?i-1:i+1);
  else if(a==="bdel"){if(K&&K.t==="mach"&&!confirm("Supprimer cette machine et toutes ses mesures ?"))return;
   if(K&&K.t==="chk"&&!confirm("Supprimer l'équipement « "+(K.name||"Équipement")+" » et tous ses points de contrôle ?"))return;L.splice(i,1);}

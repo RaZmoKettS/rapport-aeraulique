@@ -234,6 +234,7 @@ function itvSecs(c) {
 
     i_mes: { titre: "TABLEAU DE MESURES", blocks: [
       CMP({ huile: 2, cta: 1, poussiere: 3 }[c]),
+      FILT(),   // filtres et manomètre, avec les mesures (js/editeur/filtres.js)
       LN("Observations et analyse des écarts :", 4)
     ]},
 
@@ -249,8 +250,7 @@ function itvSecs(c) {
        Saisie dans un écran dédié : js/editeur/controle-periodique.js */
     i_ctrl: { titre: "CONTRÔLE PÉRIODIQUE ANNUEL (ARRÊTÉ DU 8 OCTOBRE 1987)", req: true, blocks: [
       T("Comparaison des mesures du jour avec les valeurs de référence du rapport de mise en service (Dossier de Valeurs de Référence).", "i"),
-      CTRL(),
-      FILT()   // filtres : type, dimensions, manomètre (js/editeur/filtres.js)
+      CTRL()
     ]},
 
     i_bon: { titre: "BON D'INTERVENTION", blocks: [IT([])] },
