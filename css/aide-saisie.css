@@ -24,3 +24,10 @@
   border: 0; border-radius: 8px; min-height: 40px; min-width: 44px; padding: 8px 14px;
 }
 #editor button.del:hover:not(:disabled) { background: #96281b !important; }
+
+/* Bloc (carte) qui contient au moins un champ vide : tout le bloc en rouge */
+#editor .bloc-a-remplir {
+  background: #ffe3e1 !important;
+  border: 2px solid #d32f2f !important;
+  border-radius: 10px;
+}

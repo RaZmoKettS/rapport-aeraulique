@@ -3,7 +3,9 @@
    --------------------------------------------------------------------------
    1. Bouton « ✔ Valider » : il apparaît au-dessus du clavier dès qu'on écrit
       dans un champ. Le toucher enregistre la saisie et ferme le clavier.
-   2. Champs pas encore remplis : case rouge (classe .a-remplir),
+      La touche Entrée du clavier devient « OK » et fait la même chose.
+   2. Champs pas encore remplis : case rouge (classe .a-remplir), et tout
+      le bloc qui les contient en rouge (classe .bloc-a-remplir),
       pour voir d'un coup d'œil ce qui reste à saisir. La couleur part dès
       que le champ est rempli.
    ========================================================================== */
@@ -45,7 +47,20 @@ document.addEventListener("focusout", function () {
 
 /* pointerdown + preventDefault : le champ garde la main jusqu'à ce qu'on le quitte nous-mêmes */
 btn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
-btn.addEventListener("click", function () {
+btn.addEventListener("click", valider);
+
+/* Touche « OK » du clavier de la tablette (Samsung, iPad) : même effet que le bouton Valider.
+   enterkeyhint="done" affiche « OK » / « Terminé » sur la touche Entrée du clavier.
+   Écoute en phase de capture : passe avant l'ancien « Entrée = champ suivant » de formulaire.js. */
+document.addEventListener("keydown", function (e) {
+  var el = e.target;
+  if (e.key !== "Enter" || !el || el.tagName !== "INPUT" || !estChamp(el)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  valider();
+}, true);
+
+function valider() {
   var el = document.activeElement;
   if (el && estChamp(el)) {
     el.dispatchEvent(new Event("change", { bubbles: true }));   // même effet que quitter le champ
@@ -55,7 +70,7 @@ btn.addEventListener("click", function () {
   if (typeof flushPreview === "function") flushPreview();
   if (typeof flushSave === "function") flushSave();
   if (typeof toast === "function") toast("Saisie enregistrée ✔");
-});
+}
 
 
 /* ---------- 2. Champs à remplir en rouge ---------- */
@@ -69,13 +84,29 @@ function marquer(el) {
   if (el.type === "search" || el.disabled || el.readOnly) return;
   el.classList.toggle("a-remplir", vide(el));
 }
+/* Tout le bloc (la carte) qui contient un champ vide passe en rouge, pour le voir de loin */
+var BLOC = ".ctl-point,.filt-ligne,.ctl-etape,.card";
+function marquerBloc(bloc) {
+  if (bloc) bloc.classList.toggle("bloc-a-remplir", !!bloc.querySelector(".a-remplir"));
+}
 function marquerTout() {
   var E = document.getElementById("editor");
-  if (E) Array.prototype.forEach.call(E.querySelectorAll("input,textarea,select"), marquer);
+  if (!E) return;
+  Array.prototype.forEach.call(E.querySelectorAll("input,textarea,select"), marquer);
+  Array.prototype.forEach.call(E.querySelectorAll("input"), function (el) { if (estChamp(el)) el.setAttribute("enterkeyhint", "done"); });
+  Array.prototype.forEach.call(E.querySelectorAll(BLOC), marquerBloc);
+}
+function apresSaisie(e) {
+  marquer(e.target);
+  if (e.target.closest) {
+    var bloc = e.target.closest(BLOC);
+    marquerBloc(bloc);
+    if (bloc && bloc.parentElement) marquerBloc(bloc.parentElement.closest(BLOC));   // la carte qui l'entoure
+  }
 }
 
-document.addEventListener("input", function (e) { marquer(e.target); });
-document.addEventListener("change", function (e) { marquer(e.target); });
+document.addEventListener("input", apresSaisie);
+document.addEventListener("change", apresSaisie);
 
 /* Après chaque dessin du formulaire */
 var E = document.getElementById("editor");
