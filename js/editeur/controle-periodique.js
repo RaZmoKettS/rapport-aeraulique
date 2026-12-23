@@ -67,6 +67,7 @@ function calculs(p) {
 /* Une ligne « paramètre » : libellé, référence, mesuré, unité, conforme.
    fixe = libellé non modifiable et pas de ✕ (triphasé, variateur). */
 function ligneParam(P, sid, i, f, a, j, fixe, colRef, colMes) {
+  var sansMes = colMes === null;   // variateur : consigne seulement
   var q = P + f + "." + j + ".";
   return '<div class="ctl-point">'
     + (fixe ? '<div class="ctl-entete"><b>' + html(a.l) + "</b></div>"
@@ -74,8 +75,9 @@ function ligneParam(P, sid, i, f, a, j, fixe, colRef, colMes) {
               + '<button class="del"' + act("ctldel", sid, i, f, null, j) + ' title="Retirer ce paramètre">✕</button></div>')
     + '<div class="ctl-grille ctl-3">'
     +   '<label class="ctl-l-ref">' + (colRef || "Référence") + champU(q + "r", a.r, "réf.", a.u, true, q + "u") + "</label>"
-    +   '<label class="ctl-l-mes">' + (colMes || "Mesuré") + champU(q + "m", a.m, "mesuré", a.u, false, q + "u") + "</label>"
+    +   (sansMes ? "" : '<label class="ctl-l-mes">' + (colMes || "Mesuré") + champU(q + "m", a.m, "mesuré", a.u, false, q + "u") + "</label>")
     +   (fixe ? "<span></span>" : "<label>Unité" + champ(q + "u", a.u, "A, Pa…") + "</label>")
+    +   (sansMes ? "<span></span>" : "")
     + "</div>"
     + conforme(a.ok, sid, i, f + "." + j + ".ok")
     + "</div>";
@@ -140,14 +142,19 @@ function ctrlEd(sid, i, b) {
     return h2 + '<button class="sec"' + act("ctladd", sid, i, f) + ">+ Ajouter une ligne</button>";
   };
 
+  /* Bouton « Retirer cette catégorie » : la catégorie n'est plus imprimée (ses valeurs sont gardées) */
+  var retirer = function (f, texte) {
+    return '<div class="ctl-boutons">' + bouton(b[f] ? "Catégorie retirée du rapport (toucher pour la remettre)" : texte, !!b[f], sid, i, f, "1", "na") + "</div>";
+  };
+
   /* 4. Intensités sur phases */
-  h += etape(4, "Intensités sur phases", "Tension et intensité des 3 phases, pour chaque ventilateur. ✕ pour retirer une ligne (ex. pas de soufflage).",
-    groupes("elec", b.elec));
+  h += etape(4, "Intensités sur phases", "Tension et intensité des 3 phases, pour chaque ventilateur. ✕ pour retirer une ligne (ex. pas de soufflage), ou « Retirer cette catégorie » pour l'enlever du rapport.",
+    retirer("sansElec", "Retirer cette catégorie") + (b.sansElec ? "" : groupes("elec", b.elec)));
 
   /* 5. Variateur de fréquence */
   h += etape(5, "Variateur", "Si le ventilateur n'a pas de variateur, touchez « Pas de variateur » : le tableau n'est pas imprimé.",
     '<div class="ctl-boutons">' + bouton("Pas de variateur", !!b.sansVario, sid, i, "sansVario", "1", "na") + "</div>"
-    + (b.sansVario ? "" : groupes("vario", b.vario, "Référence / consigne", "Valeur relevée")));
+    + (b.sansVario ? "" : groupes("vario", b.vario, "Consigne", null)));
 
   /* 6. Mesure de bruit (acoustique) */
   h += etape(6, "Mesure de bruit", "Touchez « Pas de mesure de bruit » pour la retirer du rapport.",
@@ -155,9 +162,9 @@ function ctrlEd(sid, i, b) {
     + (b.sansBruit ? "" : groupes("bruit", b.bruit)));
 
   /* 7. Autres paramètres */
-  h += etape(7, "Autres paramètres", "",
-    b.autres.map(function (a, j) { return ligneParam(P, sid, i, "autres", a, j, false); }).join("")
-    + '<button class="sec"' + act("ctladd", sid, i, "autres") + ">+ Ajouter un paramètre</button>");
+  h += etape(7, "Autres paramètres", "Touchez « Retirer cette catégorie » pour l'enlever du rapport.",
+    retirer("sansAutres", "Retirer cette catégorie") + (b.sansAutres ? "" : b.autres.map(function (a, j) { return ligneParam(P, sid, i, "autres", a, j, false); }).join("")
+    + '<button class="sec"' + act("ctladd", sid, i, "autres") + ">+ Ajouter un paramètre</button>"));
 
   /* 8. Examens */
   var examens = b.examens.map(function (x, j) {
@@ -203,7 +210,7 @@ document.addEventListener("click", function (e) {
   if (d.act === "ctlset") {   // bouton à bascule
     var chemin = d.f, avant = chemin.indexOf(".") > -1 ? lire(b, chemin) : b[chemin];
     var apres = avant === d.m ? "" : d.m;
-    if (chemin === "sansVario" || chemin === "sansBruit") apres = !b[chemin];   // oui / non
+    if (/^sans/.test(chemin)) apres = !b[chemin];   // sansElec, sansVario, sansBruit, sansAutres : oui / non
     if (chemin.indexOf(".") > -1) ecrire(b, chemin, apres); else b[chemin] = apres;
   } else if (d.act === "ctladd") {
     if (d.f === "points") b.points.push(ctrlPoint(""));

@@ -20,7 +20,7 @@ function initPads(){var c=document.querySelector("canvas[data-pad]");if(!c)retur
  c.onpointerdown=function(e){d=true;c.setPointerCapture(e.pointerId);var q=pt(e);x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(q[0]+.1,q[1]);x.stroke();};
  c.onpointermove=function(e){if(!d)return;var q=pt(e);x.lineTo(q[0],q[1]);x.stroke();};
  c.onpointerup=function(){if(!d)return;d=false;b.img={data:c.toDataURL("image/jpeg",0.92),w:c.width,h:c.height};renderPreview();};}
-function blockEd(sid,i,b){if(b.t==="ctrl")return ctrlEd(sid,i,b);   /* contrôle périodique : controle-periodique.js */
+function blockEd(sid,i,b){if(b.t==="ctrl")return ctrlEd(sid,i,b);if(b.t==="filt")return filtEd(sid,i,b);   /* filtres et manomètre : filtres.js */   /* contrôle périodique : controle-periodique.js */
  if(b.t==="chk"||b.t==="cmp"||b.t==="synth"||b.t==="perio")return itvEd(sid,i,b);var p="secs."+sid+".blocks."+i,h,
  D=function(a,j,m){return ' data-act="'+a+'" data-k="'+sid+'" data-i="'+i+'"'+(j!=null?' data-j="'+j+'"':"")+(m!=null?' data-m="'+m+'"':"")+">";};
  if(b.t==="mach"){var mi=1+state.secs[sid].blocks.slice(0,i).filter(function(x){return x.t==="mach";}).length,nf=b.rows.filter(function(r){return r.q||r.v||r.p;}).length,op=b.open!==false,
@@ -33,7 +33,7 @@ function blockEd(sid,i,b){if(b.t==="ctrl")return ctrlEd(sid,i,b);   /* contrôle
     +'<span class="l">Mesuré</span>'+ni("q","Q")+ni("v","V")+(b.nodp?"":ni("p","ΔP"))+'<span class="l">Réf.</span>'+ni("qr","réf.")+ni("vr","réf.")+(b.nodp?"":ni("pr","réf."))
     +'<span class="l">Suit les exig.</span><button class="seg'+(r.ok==="OK"?" on":"")+'"'+D("okset",j,"OK")+'OUI</button><button class="seg'+(r.ok==="NON"?" on no":"")+'"'+D("okset",j,"NON")+"NON</button>"+(b.nodp?"":"<span></span>")+"</div></div>";});
   return h2+'<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sec"'+D("padd")+'+ Point</button><button class="sec"'+D("mdup")+'⧉ Dupliquer la machine</button><button class="sec"'+D("mdp")+(b.nodp?"+ Remettre les colonnes ΔP":"✕ Retirer les colonnes ΔP")+'</button><button class="del"'+D("bdel")+"✕ Supprimer</button></div></div>";}
- if(b.t==="h")return '<div class="sub">'+esc(F(b.v))+"</div>";
+ if(b.t==="h")return '<div class="sub">'+esc(F(b.v))+' <button class="del" style="padding:2px 7px" title="Retirer ce sous-titre"'+D("bdel")+"✕</button></div>";
  if(b.t==="text"){var suiv=state.secs[sid].blocks[i+1];if(suiv&&suiv.t==="kv"&&suiv.rows[0]&&suiv.rows[0].ti&&String(b.v).replace(/\s*:\s*$/,"")===suiv.rows[0].ti)return "";}   /* titre en double avec la carte suivante */
  if(b.t==="text")return /\[_{3,}\]|\{\{/.test(b.v)?'<div class="card">'+slots(p+".v",b.v)+"</div>":'<div class="hint" style="margin:6px 0">'+mk(b.v)+"</div>";
  if(b.t==="kv"){h="";b.rows.forEach(function(r,j){var q=p+".rows."+j,ed=KVE[sid+"|"+i+"|"+j],O=r.o||[];
@@ -58,7 +58,7 @@ function blockEd(sid,i,b){if(b.t==="ctrl")return ctrlEd(sid,i,b);   /* contrôle
  return h+"</div>";}
 function renderEditor(){var NUM={};secList().forEach(function(s){NUM[s.k]=s.n;});var I=state.info,h="",sb='style="font-size:11px;padding:2px 8px"';
  h+='<fieldset><legend>En-tête du rapport</legend><label>Titre (une ligne par ligne)</label><textarea data-p="info.titre">'+esc(I.titre)+'</textarea><label>Phrase réglementaire (sous le titre)</label><textarea data-p="info.sous">'+esc(I.sous)+"</textarea>"
-  +"<label>Client</label>"+inp("info.client",I.client)+"<label>N° d'affaire</label>"+inp("info.affaire",I.affaire)+"<label>Site</label>"+inp("info.site",I.site)+"<label>Opérateur</label>"+inp("info.operateur",I.operateur)
+  +"<label>Client</label>"+inp("info.client",I.client)+"<label>Réf. dossier (n° d'affaire)</label>"+inp("info.affaire",I.affaire)+"<label>Projet</label>"+inp("info.projet",I.projet)+"<label>Site</label>"+inp("info.site",I.site)+"<label>Opérateur</label>"+inp("info.operateur",I.operateur)
   +"<label>Responsable</label>"+inp("info.responsable",I.responsable)+"<label>Date</label>"+inp("info.date",I.date,"date")
   +"<div class=\"hint\">Sommaire automatique et obligatoire. Date, opérateur, site et responsable se reportent dans tout le rapport.</div></fieldset>";
  h+='<fieldset><legend>Type de locaux</legend><div class="hint">Cochez un ou plusieurs types de locaux : la partie correspondante est ajoutée après « Identification ». Décochez pour la retirer.</div>'

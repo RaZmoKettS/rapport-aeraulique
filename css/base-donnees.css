@@ -135,3 +135,15 @@
   #appbase .ab-verifs { grid-template-columns: 1fr auto; }
   #appbase .ab-verifs .ab-case { grid-column: 1 / -1; }
 }
+
+/* Carte « Filtres et manomètre » (js/editeur/filtres.js) */
+.filt-card .row span { display: flex; gap: 6px; align-items: center; }
+.filt-ligne { border: 1px solid #d5dde5; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.filt-2, .filt-3 { display: grid; gap: 8px; }
+.filt-2 { grid-template-columns: 1fr 1fr; }
+.filt-3 { grid-template-columns: 1fr 1fr 1fr; margin-top: 6px; }
+.filt-ligne label { font-size: 12px; display: flex; flex-direction: column; gap: 3px; }
+.filt-ligne select, .filt-ligne input { width: 100%; }
+.filt-ligne .del { margin-top: 8px; }
+.filt-photo { margin-top: 12px; border-top: 1px dashed #c3ccd5; padding-top: 8px; }
+@media (max-width: 560px) { .filt-2, .filt-3 { grid-template-columns: 1fr; } }

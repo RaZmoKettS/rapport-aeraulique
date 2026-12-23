@@ -74,6 +74,12 @@ function SG() {
   return { t: "sign", date: new Date().toISOString().slice(0, 10), box: 1, img: null };
 }
 
+/* Bloc « Filtres et manomètre » : type, dimensions, quantité, ΔP lue et photo du manomètre.
+   Écran de saisie, menus déroulants et tableau imprimé : js/editeur/filtres.js */
+function FILT() {
+  return { t: "filt", ti: "Filtres et manomètre", rows: [{ ty: "", dim: "", nb: "", dp: "", dpmax: "" }], items: [] };
+}
+
 /* Bloc « Machine » : relevé débit / vitesse / pression pour 4 points (mesuré + référence) */
 function MACH() {
   return {
@@ -190,8 +196,9 @@ function ELEC(ventilos) {
       LIGNES_PHASES.map(function (x) { return [x[0], caseU(x[1]), caseU(x[1]), OUINON]; })));
   });
   ventilos.forEach(function (v) {
-    blocs.push(tblTitre("Variateur – " + v, ["Paramètre du variateur", "Valeur de référence / consigne", "Valeur relevée"],
-      LIGNES_VARIO.map(function (x) { return [x[0], caseU(x[1]), caseU(x[1])]; })));
+    /* Paramètres du variateur : la valeur de consigne seulement (pas de « valeur relevée ») */
+    blocs.push(tblTitre("Variateur – " + v, ["Paramètre du variateur", "Valeur de référence / consigne"],
+      LIGNES_VARIO.map(function (x) { return [x[0], caseU(x[1])]; })));
   });
   blocs.push(tblTitre("Mesure de bruit", ["Point de mesure", "Valeur de référence", "Valeur mesurée", "Suit les exigences"],
     LIGNES_BRUIT.map(function (x) { return [x[0], caseU(x[1]), caseU(x[1]), OUINON]; })));
@@ -214,6 +221,7 @@ var TYPES = [
         ["Débit minimal d'air neuf par local", Z + " m³/h", Z + " m³/h", "☐ OUI ☐ NON"]
       ], 34)
     ].concat(ELEC(["extraction", "soufflage"]), [
+      FILT(),
       KV(1, [
         C("Contrôle des filtres installés", ["OUI", "NON"], { nl: 1,
           v: "Classe d'efficacité : [_____] │ Perte de charge initiale : [____] Pa │ Max admise : [____] Pa │ **Relevée :** [____] Pa. Filtres de rechange adaptés (dimensions, efficacité) ?" }),
@@ -293,9 +301,10 @@ var NEWB = {
   kv:    function () { return KV(2, [C("Champ", [], { v: Z })]); },
   table: function () { return TBL(["Désignation", "Valeur mesurée", "Observation"], R(3, [Z, Z, Z])); },
   lines: function () { return LN("Observations :", 4); },
-  items: function () { return IT([]); }
+  items: function () { return IT([]); },
+  filt:  function () { return FILT(); }
 };
-var AB = [["items", "+ Photo / schéma"]];   // boutons proposés sous chaque partie
+var AB = [["items", "+ Photo / schéma"], ["filt", "+ Filtres / manomètre"]];   // boutons proposés sous chaque partie
 
 
 /* --------------------------------------------------------------------------
@@ -321,7 +330,7 @@ var state = {
   info: {
     titre: TITRE_MESURE,
     sous: SOUS_MESURE,
-    client: "", affaire: "", site: "", operateur: "", responsable: "",
+    client: "", affaire: "", projet: "", site: "", operateur: "", responsable: "",
     date: new Date().toISOString().slice(0, 10)
   },
   mode: "mesure",
@@ -419,6 +428,14 @@ function migrerBrouillon() {
                          : JSON.parse(JSON.stringify(modele.blocks)).concat(C.blocks.slice(1));
       C.o = C.titre + JSON.stringify(C.blocks);
     }
+    /* Bloc « Filtres et manomètre » ajouté après le contrôle (une seule fois) */
+    if (!C.filtAjoute) {
+      C.filtAjoute = 1;
+      if (!C.blocks.some(function (b) { return b.t === "filt"; })) {
+        var posCtrl = C.blocks.map(function (b) { return b.t; }).indexOf("ctrl");
+        C.blocks.splice(posCtrl > -1 ? posCtrl + 1 : C.blocks.length, 0, FILT());
+      }
+    }
     C.req = true;               // partie obligatoire
     state.on.i_ctrl = true;
     C.blocks.forEach(function (b) {
@@ -464,4 +481,13 @@ function migrerBrouillon() {
     state.order.splice(state.order.indexOf("concl"), 0, "instr");
   }
   remettreInstruments(S.instr, BASE.instr);
+
+  /* Variateur : la colonne « Valeur relevée » n'existe plus */
+  Object.keys(S).forEach(function (k) {
+    S[k].blocks.forEach(function (b) {
+      if (b.t !== "table" || b.cols[0] !== "Paramètre du variateur" || b.cols[2] !== "Valeur relevée") return;
+      b.cols.splice(2, 1);
+      b.rows.forEach(function (r) { r.splice(2, 1); });
+    });
+  });
 }

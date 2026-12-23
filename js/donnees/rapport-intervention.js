@@ -249,7 +249,8 @@ function itvSecs(c) {
        Saisie dans un écran dédié : js/editeur/controle-periodique.js */
     i_ctrl: { titre: "CONTRÔLE PÉRIODIQUE ANNUEL (ARRÊTÉ DU 8 OCTOBRE 1987)", req: true, blocks: [
       T("Comparaison des mesures du jour avec les valeurs de référence du rapport de mise en service (Dossier de Valeurs de Référence).", "i"),
-      CTRL()
+      CTRL(),
+      FILT()   // filtres : type, dimensions, manomètre (js/editeur/filtres.js)
     ]},
 
     i_bon: { titre: "BON D'INTERVENTION", blocks: [IT([])] },
@@ -277,7 +278,8 @@ function itvSecs(c) {
    elec    = intensité absorbée des 3 phases (triphasé)  } chaque ligne :
    vario   = paramètres du variateur de fréquence         } l = libellé, u = unité,
    autres  = autres paramètres (ex. pression)             } r = référence, m = mesuré, ok
-   sansVario = true si le ventilateur n'a pas de variateur (tableau non imprimé)
+   sansElec / sansVario / sansBruit / sansAutres = true : catégorie retirée (tableau non imprimé)
+   (le variateur n'a qu'une valeur, la consigne r : pas de « valeur relevée »)
    examens = l = libellé, s = "OK" / "KO" / "NA", o = observation
    bilan   = "OUI" (suit les exigences) / "NON"
    ok      = "OUI" / "NON" (conforme)
@@ -371,9 +373,10 @@ function ctrlBlocks(b) {
   var tiret = function (x) { return String(x == null ? "" : x).trim() || "—"; };
   var ouiNon = function (ok) { return ok === "OUI" ? "OUI" : ok === "NON" ? "**NON**" : "—"; };
   var avecUnite = function (v, u) { return String(v == null ? "" : v).trim() ? v + (u ? " " + u : "") : "—"; };
+  /* col3 = null : pas de colonne « mesuré » (paramètres du variateur : consigne seulement) */
   var tableau = function (titre, col1, col2, col3, lignes) {
-    return { t: "table", w1: 34, title: titre, cols: [col1, col2, col3, "Conforme"],
-      rows: lignes.map(function (a) { return [tiret(a.l), avecUnite(a.r, a.u), avecUnite(a.m, a.u), ouiNon(a.ok)]; }) };
+    return { t: "table", w1: 34, title: titre, cols: [col1, col2].concat(col3 ? [col3] : [], ["Conforme"]),
+      rows: lignes.map(function (a) { return [tiret(a.l), avecUnite(a.r, a.u)].concat(col3 ? [avecUnite(a.m, a.u)] : [], [ouiNon(a.ok)]); }) };
   };
   var loc = CTRL_LOCAUX.filter(function (x) { return x[0] === b.locaux; })[0];
   var ref = [b.refNo ? "n° " + b.refNo : "", b.refDate ? "du " + fmtDate(b.refDate) : ""].filter(Boolean).join(" ");
@@ -399,11 +402,11 @@ function ctrlBlocks(b) {
     });
     groupes.forEach(function (x) { out.push(tableau((titre + (x.g ? " – " + x.g : "")).toUpperCase(), col1, col2, col3, x.lignes)); });
   };
-  parVentilo("Intensités sur phases", "Paramètre", "Valeur de référence", "Valeur mesurée", b.elec);
+  if (!b.sansElec) parVentilo("Intensités sur phases", "Paramètre", "Valeur de référence", "Valeur mesurée", b.elec);
   if (b.sansVario) out.push(T("**Variateur de fréquence :** sans objet (le ventilateur n'en possède pas)."));
-  else parVentilo("Variateur", "Paramètre du variateur", "Valeur de référence / consigne", "Valeur relevée", b.vario);
+  else parVentilo("Variateur", "Paramètre du variateur", "Valeur de référence / consigne", null, b.vario);
   if (!b.sansBruit && b.bruit.length) out.push(tableau("MESURE DE BRUIT", "Point de mesure", "Valeur de référence", "Valeur mesurée", b.bruit));
-  if (b.autres.length) out.push(tableau("Autres paramètres", "Paramètre", "Valeur de référence", "Valeur mesurée", b.autres));
+  if (!b.sansAutres && b.autres.length) out.push(tableau("Autres paramètres", "Paramètre", "Valeur de référence", "Valeur mesurée", b.autres));
 
   out.push({ t: "table", w1: 44, title: "Examens",
     cols: ["Examen", "Résultat", "Observation"],
@@ -557,10 +560,12 @@ function synthRows() {
       if (b.t === "ctrl") {   // contrôle périodique : points non conformes et examens à reprendre
         b.points.forEach(function (p) { if (p.ok === "NON") lignes.push(["Contrôle périodique", "Débit : " + (p.n || "point"), "Non conforme " + ctrlEcartTexte(p)]); });
         ctrlMigrer(b);
-        b.elec.concat(b.sansVario ? [] : b.vario, b.sansBruit ? [] : b.bruit, b.autres).forEach(function (a) {
+        (b.sansElec ? [] : b.elec).concat(b.sansBruit ? [] : b.bruit, b.sansAutres ? [] : b.autres).forEach(function (a) {
           if (a.ok === "NON") lignes.push(["Contrôle périodique", a.l || "Paramètre", "Non conforme (mesuré : " + (String(a.m).trim() ? a.m + (a.u ? " " + a.u : "") : "—") + ")"]);
         });
-        b.autres.forEach(function (a) { if (a.ok === "NON") lignes.push(["Contrôle périodique", a.l, "Non conforme"]); });
+        (b.sansVario ? [] : b.vario).forEach(function (a) {
+          if (a.ok === "NON") lignes.push(["Contrôle périodique", a.l || "Paramètre du variateur", "Non conforme (consigne : " + (String(a.r).trim() ? a.r + (a.u ? " " + a.u : "") : "—") + ")"]);
+        });
         b.examens.forEach(function (x) { if (x.s === "KO") lignes.push(["Contrôle périodique", x.l, x.o || "À reprendre"]); });
         return;
       }
@@ -599,6 +604,7 @@ function coverU(U) {
          + '<td style="' + B + td + '"><i>' + esc(val || "") + "</i></td>";
   };
   var lignes = String(I.titre || "RAPPORT D'INTERVENTION").split(/\r?\n/).filter(function (x) { return x.trim(); });
+  lignes = lignes.map(function (x) { return x.toUpperCase(); });   // titre en majuscules
   var titre = lignes[0] || "RAPPORT D'INTERVENTION", sousTitres = lignes.slice(1);   // lignes suivantes = sous-titres
 
   U.push(blk('<p style="text-align:center;font-size:24pt;font-weight:bold;font-style:italic;color:#' + BLUE + ';margin:140pt 0 0">' + esc(titre) + "</p>"));
@@ -606,24 +612,73 @@ function coverU(U) {
     U.push(blk('<p style="text-align:center;font-size:15pt;font-weight:bold;color:#' + BLUE + ';margin:8pt 0 0">' + esc(x) + "</p>"));
   });
   U.push(blk('<p style="text-align:center;font-size:20pt;font-weight:bold;font-style:italic;color:#' + BLUE + ';margin:70pt 0 0">' + esc(I.interv || "") + "<br>" + d + "</p>"));
-  U.push(blk('<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:150pt 0 0">'
+  U.push(blk('<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:130pt 0 0">'
     + "<tr>" + cellule("Client", I.client) + cellule("Date", d) + "</tr>"
-    + "<tr>" + cellule("Référence AAI", I.affaire) + cellule("Intervenant", I.operateur) + "</tr></table>"));
+    + "<tr>" + cellule("Intervenant", I.operateur) + cellule("Site", I.site) + "</tr>"
+    + "<tr>" + cellule("Réf. dossier", I.affaire) + cellule("Projet", I.projet) + "</tr></table>"));
 }
 
 function coverW() {
   var I = state.info, d = fmtDate(I.date);
   var cellule = function (w, t, gras) { return wcell(w, wp(wr(t || "", { b: gras, i: 1, sz: 20 }), { af: 0 })); };
   var lignes = String(I.titre || "RAPPORT D'INTERVENTION").split(/\r?\n/).filter(function (x) { return x.trim(); });
+  lignes = lignes.map(function (x) { return x.toUpperCase(); });   // titre en majuscules
   var titre = lignes[0] || "RAPPORT D'INTERVENTION", sousTitres = lignes.slice(1);   // lignes suivantes = sous-titres
 
   return wp(wr(titre, { b: 1, i: 1, c: BLUE, sz: 48 }), { jc: "center", bf: 2400, af: 0 })
     + sousTitres.map(function (x) { return wp(wr(x, { b: 1, c: BLUE, sz: 30 }), { jc: "center", bf: 160, af: 0 }); }).join("")
     + wp(wr(I.interv || "", { b: 1, i: 1, c: BLUE, sz: 40 }), { jc: "center", bf: 1400, af: 0 })
     + wp(wr(d, { b: 1, i: 1, c: BLUE, sz: 40 }), { jc: "center", af: 0 })
-    + wp("", { bf: 2600, af: 0 })
+    + wp("", { bf: 2300, af: 0 })
     + wtbl([1500, 3036, 1500, 3036],
         wrow(cellule(1500, "Client", 1) + cellule(3036, I.client) + cellule(1500, "Date", 1) + cellule(3036, d))
-      + wrow(cellule(1500, "Référence AAI", 1) + cellule(3036, I.affaire) + cellule(1500, "Intervenant", 1) + cellule(3036, I.operateur)))
+      + wrow(cellule(1500, "Intervenant", 1) + cellule(3036, I.operateur) + cellule(1500, "Site", 1) + cellule(3036, I.site))
+      + wrow(cellule(1500, "Réf. dossier", 1) + cellule(3036, I.affaire) + cellule(1500, "Projet", 1) + cellule(3036, I.projet)))
     + wp("", { af: 0 });
+}
+
+
+/* --------------------------------------------------------------------------
+   10. RÉF. DOSSIER ET PROJET (les deux types de rapport)
+   - en bas de la page de garde du rapport de mise en service (garde2U / garde2W) ;
+     le rapport d'intervention les a dans le tableau de sa page de garde ;
+   - repris en haut de la 2e page (page2U / page2W), qui commence alors par eux.
+   page2U / page2W renvoient vrai / le XML si quelque chose est affiché, sinon faux / "".
+   -------------------------------------------------------------------------- */
+function refDossierLignes() {
+  var I = state.info, L = [];
+  if (String(I.affaire || "").trim()) L.push(["Réf. dossier", String(I.affaire).trim()]);
+  if (String(I.projet || "").trim()) L.push(["Projet", String(I.projet).trim()]);
+  return L;
+}
+function garde2U(U) {
+  var L = refDossierLignes();
+  if (!L.length) return;
+  var td = "padding:4px 6px;" + B;
+  U.push(blk('<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:' + (state.info.client ? 300 : 330) + 'pt 0 0"><tr>'
+    + L.map(function (x) { return '<td style="' + td + 'width:18%"><b><i>' + x[0] + '</i></b></td><td style="' + td + '"><i>' + esc(x[1]) + "</i></td>"; }).join("")
+    + "</tr></table>"));
+}
+function garde2W() {
+  var L = refDossierLignes();
+  if (!L.length) return "";
+  var lib = L.length === 2 ? 1500 : 2000, val = L.length === 2 ? 3036 : 7072;
+  var cellule = function (w, t, gras) { return wcell(w, wp(wr(t || "", { b: gras, i: 1, sz: 20 }), { af: 0 })); };
+  return wp("", { bf: state.info.client ? 5200 : 5600, af: 0 })
+    + wtbl(L.map(function () { return [lib, val]; }).reduce(function (a, x) { return a.concat(x); }, []),
+        wrow(L.map(function (x) { return cellule(lib, x[0], 1) + cellule(val, x[1]); }).join("")))
+    + wp("", { af: 0 });
+}
+function page2U(U) {
+  var L = refDossierLignes();
+  if (!L.length) return false;
+  U.push(blk('<p style="text-align:right;font-size:11pt;font-weight:bold;font-style:italic;color:#' + BLUE + ';margin:0 0 6pt">'
+    + L.map(function (x) { return x[0] + " : " + esc(x[1]); }).join("<br>") + "</p>", { brk: 1, keep: 1 }));
+  return true;
+}
+function page2W() {
+  var L = refDossierLignes();
+  return L.map(function (x, k) {
+    return wp(wr(x[0] + " : " + x[1], { b: 1, i: 1, c: BLUE, sz: 22 }), { jc: "right", pb: k === 0, af: 40 });
+  }).join("");
 }
