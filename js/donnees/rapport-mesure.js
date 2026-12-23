@@ -138,8 +138,7 @@ var BASE = {
     T("Bilan de l'installation :", "b"),
     KV(1, [
       C("", [
-        "L'installation **SUIT les exigences** de l'Arrêté du 08/10/1987.",
-        "L'installation **NE SUIT PAS les exigences** de l'Arrêté du 08/10/1987 (voir observations et actions correctives)."
+        "L'installation **SUIT les exigences** de l'Arrêté du 08/10/1987."
       ], { ti: "Bilan de l'installation" })
     ], 1),
     LN("Observations et actions correctives nécessaires :", 6),
@@ -481,6 +480,17 @@ function migrerBrouillon() {
     state.order.splice(state.order.indexOf("concl"), 0, "instr");
   }
   remettreInstruments(S.instr, BASE.instr);
+
+  /* Bilan : seul « L'installation SUIT les exigences » est proposé (gardé s'il était coché) */
+  Object.keys(S).forEach(function (k) {
+    S[k].blocks.forEach(function (b) {
+      if (b.t !== "kv") return;
+      b.rows.forEach(function (r) {
+        if (r.ti !== "Bilan de l'installation" || !r.o) return;
+        r.o = r.o.filter(function (x) { return x.c || !/NE SUIT PAS/.test(x.l); });
+      });
+    });
+  });
 
   /* Variateur : la colonne « Valeur relevée » n'existe plus */
   Object.keys(S).forEach(function (k) {

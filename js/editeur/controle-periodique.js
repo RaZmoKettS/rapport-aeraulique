@@ -107,6 +107,11 @@ function ctrlEd(sid, i, b) {
     + '<label class="exp ctl-import">📄 Importer le Word du rapport de mise en service'
     + '<input type="file" accept=".docx" data-ctl-import="' + sid + "|" + i + '"></label>');
 
+  /* Bouton « Retirer cette catégorie » : la catégorie n'est plus imprimée (ses valeurs sont gardées) */
+  var retirer = function (f, texte) {
+    return '<div class="ctl-boutons">' + bouton(b[f] ? "Catégorie retirée du rapport (toucher pour la remettre)" : texte, !!b[f], sid, i, f, "1", "na") + "</div>";
+  };
+
   /* 3. Débits */
   var pts = b.points.map(function (p, j) {
     var q = P + "points." + j + ".", c = calculs(p), cle = sid + "|" + i + "|" + j;
@@ -127,9 +132,10 @@ function ctrlEd(sid, i, b) {
       + "</div>";
   }).join("");
   h += etape(3, "Débits",
-    "Référence : <b>Ø</b> + <b>débit</b> ou <b>vitesse</b> du rapport de mise en service, l'autre se calcule. "
+    "« Retirer cette catégorie » pour l'enlever du rapport. Référence : <b>Ø</b> + <b>débit</b> ou <b>vitesse</b> du rapport de mise en service, l'autre se calcule. "
     + "Mesure du jour : tapez ce que <b>vous mesurez</b> (vitesse et/ou débit) ; l'écart se calcule.",
-    pts + '<button class="sec"' + act("ctladd", sid, i, "points") + ">+ Ajouter un point de mesure</button>");
+    retirer("sansDebits", "Retirer cette catégorie")
+    + (b.sansDebits ? "" : pts + '<button class="sec"' + act("ctladd", sid, i, "points") + ">+ Ajouter un point de mesure</button>"));
 
   /* Lignes « Extraction – PH 1 » rangées sous un petit titre par ventilateur */
   var groupes = function (f, lignes, colRef, colMes) {
@@ -142,10 +148,6 @@ function ctrlEd(sid, i, b) {
     return h2 + '<button class="sec"' + act("ctladd", sid, i, f) + ">+ Ajouter une ligne</button>";
   };
 
-  /* Bouton « Retirer cette catégorie » : la catégorie n'est plus imprimée (ses valeurs sont gardées) */
-  var retirer = function (f, texte) {
-    return '<div class="ctl-boutons">' + bouton(b[f] ? "Catégorie retirée du rapport (toucher pour la remettre)" : texte, !!b[f], sid, i, f, "1", "na") + "</div>";
-  };
 
   /* 4. Intensités sur phases */
   h += etape(4, "Intensités sur phases", "Tension et intensité des 3 phases, pour chaque ventilateur. ✕ pour retirer une ligne (ex. pas de soufflage), ou « Retirer cette catégorie » pour l'enlever du rapport.",
@@ -175,13 +177,14 @@ function ctrlEd(sid, i, b) {
       + champ(P + "examens." + j + ".o", x.o, "Observation (facultatif)")
       + "</div>";
   }).join("");
-  h += etape(8, "Examens", "", examens);
+  h += etape(8, "Examens", "Touchez « Retirer cette catégorie » pour l'enlever du rapport.",
+    retirer("sansExamens", "Retirer cette catégorie") + (b.sansExamens ? "" : examens));
 
   /* 9. Bilan */
   h += etape(9, "Bilan du contrôle", "",
     '<div class="ctl-boutons ctl-bilan">'
     + bouton("✔ SUIT les exigences", b.bilan === "OUI", sid, i, "bilan", "OUI")
-    + bouton("✖ NE SUIT PAS les exigences", b.bilan === "NON", sid, i, "bilan", "NON", "no") + "</div>");
+    + (b.bilan === "NON" ? bouton("✖ NE SUIT PAS les exigences", true, sid, i, "bilan", "NON", "no") : "") + "</div>");
 
   return h + "</div>";
 }

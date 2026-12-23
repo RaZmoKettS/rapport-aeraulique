@@ -1,0 +1,26 @@
+/* Aide à la saisie : js/editeur/aide-saisie.js */
+
+/* Bouton « ✔ Valider » au-dessus du clavier */
+#valider-saisie {
+  position: fixed; right: 16px; bottom: 16px; z-index: 9000;
+  display: none;
+  font-size: 20px; font-weight: 700; padding: 14px 26px; min-height: 56px;
+  border: 0; border-radius: 14px; color: #fff; background: #1e9e57;
+  box-shadow: 0 6px 18px rgba(0,0,0,.28);
+}
+#valider-saisie.on { display: block; }
+#valider-saisie:active { transform: scale(.97); }
+
+/* Champs pas encore remplis : violet (couleur du modèle) */
+#editor input.a-remplir, #editor textarea.a-remplir, #editor select.a-remplir {
+  border: 2px solid #8e44ad !important;
+  background-color: #f5ecfa !important;
+}
+#editor input.a-remplir::placeholder, #editor textarea.a-remplir::placeholder { color: #8e44ad; opacity: .75; }
+
+/* Boutons de suppression plus visibles : rouge plein, texte blanc */
+#editor button.del, .part-outils button.del {
+  background: #c0392b !important; color: #fff !important; font-weight: 700;
+  border: 0; border-radius: 8px; min-height: 40px; min-width: 44px; padding: 8px 14px;
+}
+#editor button.del:hover:not(:disabled) { background: #96281b !important; }
